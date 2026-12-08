@@ -121,6 +121,21 @@ button{font:inherit;color:inherit}
           <b style="font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">{{d.value}}</b>
           <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px"><span style="font-size: 12px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span><b style="font-weight: 600; color: var(--link)">{{d.xirr}} {{c.aYear}}</b></span>
           <span style="font-size: 14px; color: var(--ink2)">{{d.fdLine}}</span>
+          <sc-if value="{{d.hasChart}}" hint-placeholder-val="{{ true }}">
+            <figure style="margin: 8px 0 0; display: grid; gap: 6px">
+              <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink2)">
+                <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="18" height="6" aria-hidden="true"><path d="M1 3H17" stroke="var(--link)" stroke-width="2.5" stroke-linecap="round"></path></svg>{{c.chartYou}} <b style="font-weight: 600; color: var(--ink)">{{d.youEnd}}</b></span>
+                <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="18" height="6" aria-hidden="true"><path d="M1 3H17" stroke="var(--mari-ink)" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round"></path></svg>{{c.chartIdx}} <b style="font-weight: 600; color: var(--ink)">{{d.idxEnd}}</b></span>
+              </div>
+              <svg role="img" aria-label="{{d.chartAria}}" viewBox="0 0 300 96" preserveAspectRatio="none" style="width: 100%; height: 96px; display: block; overflow: visible">
+                <path d="M0 92H300" stroke="var(--hair)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+                <path d="{{d.idxPath}}" fill="none" stroke="var(--mari-ink)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                <path d="{{d.youPath}}" fill="none" stroke="var(--link)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted)"><span>{{d.chartFrom}}</span><span>{{d.chartTo}}</span></div>
+              <figcaption style="font-size: 12.5px; line-height: 1.35; color: var(--muted)">{{c.chartNote}}</figcaption>
+            </figure>
+          </sc-if>
           <a href="Xray.dc.html" style="margin-top: 6px; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; text-decoration: none">{{c.xrayCta}}</a>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted)">
             <span>{{d.casLine}}</span>
@@ -334,7 +349,7 @@ class Component extends DCLogic {
       planCta: 'हर महीने की रक़म तय करें', change: 'बदलें', savedWith: 'मुनीम के साथ बचाए', todayLink: 'आज ›',
       workQ: 'क्या आपका निवेश काम कर रहा है?', aYear: 'सालाना', xrayLink: 'एक्स-रे ›',
       addCasBody: 'अपना म्यूचुअल फ़ंड स्टेटमेंट (CAS) जोड़ें। आपका असली रिटर्न, आपके फ़ंड से उसकी तुलना और फ़ीस का खर्च दिखेगा।', addCas: 'CAS जोड़ें', addCasNote: 'आपके फ़ोन पर ही पढ़ा जाता है; पासवर्ड कभी सेव नहीं होता।',
-      coverQ: 'कुछ अनहोनी हो तो कवर है?', yourInv: 'आपका निवेश', xrayCta: 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', taxShort: 'बच सकने वाला टैक्स', safetyShort: 'इमरजेंसी फ़ंड', coverShort: 'बीमा', coverReviewShort: '2 जाँचनी हैं', seeSteps: 'सभी 5 कदम देखें ›', coverLine: 'टर्म ₹1 करोड़ · हेल्थ ₹10 लाख', coverReview: '2 चीज़ें जाँचनी हैं', navAria: 'मुख्य',
+      coverQ: 'कुछ अनहोनी हो तो कवर है?', yourInv: 'आपका निवेश', chartYou: 'आप', chartIdx: 'निफ़्टी 50', chartNote: 'सैंपल परिवार: काल्पनिक फ़ंड, असली निफ़्टी 50 इंडेक्स फ़ंड के भाव से तुलना, उन्हीं तारीख़ों पर उतनी ही रकम। स्टेटमेंट के बीच की वैल्यू अनुमानित है।', xrayCta: 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', taxShort: 'बच सकने वाला टैक्स', safetyShort: 'इमरजेंसी फ़ंड', coverShort: 'बीमा', coverReviewShort: '2 जाँचनी हैं', seeSteps: 'सभी 5 कदम देखें ›', coverLine: 'टर्म ₹1 करोड़ · हेल्थ ₹10 लाख', coverReview: '2 चीज़ें जाँचनी हैं', navAria: 'मुख्य',
       planTitle: 'अपना इमरजेंसी फ़ंड प्लान करें', close: 'बंद करें', orbitNote: 'आपका Orbit लोन 20 दिसंबर से पहले चुकाया नहीं जा सकता, इसलिए बचा पैसा पहले यहाँ जाए।',
       amtHead: 'हर महीने सैलरी वाले दिन डालें', notCounted: 'नहीं गिना: फ़ूड डिलीवरी, बाहर खाना, शॉपिंग, सब्सक्रिप्शन, ट्रैवल। डेट फ़ंड गिना गया है, क्योंकि उससे कुछ ही दिनों में पैसा निकल सकता है।',
       noMove: 'डेमो में असली पैसा कहीं नहीं जाता। मुनीम सैलरी वाले दिन याद दिलाता है।',
@@ -353,7 +368,7 @@ class Component extends DCLogic {
       planCta: 'Plan a monthly amount', change: 'Change', savedWith: 'Saved with Munim', todayLink: 'Today ›',
       workQ: 'Is your investing working?', aYear: 'a year', xrayLink: 'X-ray ›',
       addCasBody: "Add your mutual fund statement (CAS) to see your real return, how it compares with your funds', and what fees cost you.", addCas: 'Add CAS', addCasNote: 'Read on your phone; the password is never stored.',
-      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', xrayCta: 'See your portfolio X-ray', taxShort: 'Tax you could save', safetyShort: 'Safety net', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
+      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', chartYou: 'You', chartIdx: 'Nifty 50', chartNote: 'Sample family: made-up funds against real Nifty 50 index fund prices, same amounts on the same dates. Values between statements are estimated.', xrayCta: 'See your portfolio X-ray', taxShort: 'Tax you could save', safetyShort: 'Safety net', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
       planTitle: 'Plan your safety net', close: 'Close', orbitNote: "Your Orbit loan can't be prepaid until 20 Dec, so spare money goes here first.",
       amtHead: 'Add on salary day each month', notCounted: 'Not counted: food delivery, dining, shopping, subscriptions, travel. The debt fund counts because it can be withdrawn in a few days.',
       noMove: 'No money moves in the demo. Munim reminds you on salary day.',
@@ -381,6 +396,7 @@ class Component extends DCLogic {
     var SAVED_WITH_MUNIM = 0;
     var DISC = 'Test build on sample data. For education only, not investment advice.';   // the advice mode's disclaimer, from the server
     var CAS_SRC = 'sample';   // whose CAS: 'sample' (the demo family) or 'yours' (read on this phone)
+    var NIFTY = [["2021-01-05",500000,500000,500000,false],["2021-04-05",7000000,6923116,6822373,true],["2021-07-05",8500000,8676316,8960442,true],["2021-10-05",10000000,10570041,11667511,true],["2022-01-05",11500000,12743996,13276815,true],["2022-04-05",18300000,20234099,20790993,true],["2022-07-05",20700000,23901986,20733845,true],["2022-10-05",23100000,27161321,25093067,true],["2023-01-05",25500000,30599139,28521026,true],["2023-04-05",32900000,40841167,35215619,true],["2023-07-05",35700000,42623900,41969255,true],["2023-10-05",38700000,47909026,45414703,true],["2024-01-05",41700000,51408327,53670067,true],["2024-04-05",54700000,63207078,69174614,true],["2024-07-05",57700000,66812514,78260060,true],["2024-10-05",60700000,71361343,83685788,true],["2025-01-05",63700000,79236759,83358147,true],["2025-04-05",66700000,85972265,82681923,true],["2025-07-05",69700000,91535485,95408291,true],["2025-10-05",72700000,99010177,96570610,true],["2026-01-05",75700000,106465520,104973611,true],["2026-04-05",78700000,113662359,93690091,true],["2026-07-05",81700000,122479659,103664711,true],["2026-10-05",84700000,130859811,99426753,true],["2026-10-15",84700000,127828450,101379181,false]];   // [date, invested, value, Nifty 50 index-fund value, estimated] in paise: sample family only (D-111, growthVsIndex)
     var XRS = { count: 5, taxSave: 1562500, feeYr: 834902, fdExtra: 23908946 };   // from the x-ray (xray_v2/v3_numbers.py): things to act on, tax saved later, regular-plan fees/yr, extra vs a 7% FD   // the savings pot: nothing saved through Munim yet in this scenario
     // ---- your own data (15 Nov, "never mix sample data with uploaded data"): only what you added, never a sample figure or line ----
     var own = CAS_SRC === 'yours';
@@ -389,6 +405,7 @@ class Component extends DCLogic {
     if (!bankOn) ESSM = {};
     if (!PF) PF = { asOf: (this.props.data && this.props.data.BANK_ASOF) || new Date().toISOString().slice(0, 10), value: 0, cost: 0, xirr: 0, funds: [], sipGaps: 0, sells: 0, since: '' };
     if (!XRS) XRS = { count: 0, taxSave: 0, feeYr: 0, fdExtra: 0 };
+    if (own || !NIFTY || NIFTY.length < 2) NIFTY = null; // never on your own data: no NAV history for your funds yet
     if (!ENDOW) ENDOW = { irrLo: 0, irrHi: 0 };
     // ---- safety net (D-040) ----
     var months = Object.keys(ESSM), cats = months.length ? Object.keys(ESSM[months[0]]) : [];
@@ -465,6 +482,12 @@ class Component extends DCLogic {
       orbitNote: own ? '' : C.orbitNote // the sample family's loan, never on your data (D-097)
     };
     d.xrayHead = XRS.count + ' things worth acting on';
+    var NP = NIFTY || [], nT0 = NP.length ? Date.parse(NP[0][0]) : 0, nT1 = NP.length ? Date.parse(NP[NP.length - 1][0]) : 1, nLast = NP.length ? NP[NP.length - 1] : ['', 0, 0, 0];
+    var nMax = Math.max.apply(null, NP.map(function (q) { return Math.max(q[2], q[3]); }).concat([1]));
+    var nPath = function (k) { return NP.map(function (q, i) { return (i ? 'L' : 'M') + Math.round((Date.parse(q[0]) - nT0) / (nT1 - nT0 || 1) * 3000) / 10 + ' ' + (Math.round((1 - q[k] / nMax) * 880) / 10 + 4); }).join(' '); };
+    d.hasChart = !!NIFTY; d.youPath = nPath(2); d.idxPath = nPath(3); d.youEnd = R(nLast[2]); d.idxEnd = R(nLast[3]);
+    d.chartFrom = NP.length ? (hi ? MONHI : MON)[+NP[0][0].slice(5, 7) - 1] + ' ' + NP[0][0].slice(0, 4) : ''; d.chartTo = (hi ? asDHi : asD) + (nLast[0] ? ' ' + nLast[0].slice(0, 4) : '');
+    d.chartAria = C.chartYou + ' ' + d.youEnd + ', ' + C.chartIdx + ' ' + d.idxEnd + ' (' + d.chartTo + ')';
     d.value = R(PF.value); d.taxSave = R(XRS.taxSave); d.nextRow = casOn; d.nextFull = !casOn; // investors get the safety net as one row; a first-time saver keeps the full card
     if (hi) {
       var casD = (+PF.asOf.slice(8, 10)) + ' ' + MONHI[+PF.asOf.slice(5, 7) - 1];

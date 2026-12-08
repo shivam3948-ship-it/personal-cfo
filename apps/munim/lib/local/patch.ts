@@ -24,10 +24,10 @@ type View = Record<string, unknown>;
 export async function withMyCasInvest(v: View): Promise<View> {
   // v is the empty frame (?base=empty), never the sample family's view (15 Nov): the safety net comes from your bank statements
   const [c, ds] = await Promise.all([loadCas(), myDataset()]);
-  if (!c && !ds) return { ...v, ...ownMode(v), _state: 'empty', _mine: true };
+  if (!c && !ds) return { ...v, ...ownMode(v), _state: 'empty', NIFTY: null, _mine: true };
   const bank = ds ? latestBankBalance(ds) : null;
   return { ...v, ...ownMode(v), ...(ds ? { ESSM: essentialsByMonth(ds), BANK: bank?.balance ?? 0, BANK_ASOF: bank?.date || null, INCOME_M: monthlyIncome(ds) } : {}),
-    ...(c ? { PF: pfFrom(c), XRS: xrsFrom(xrayFrom(c, {}, 'no fund holdings yet'), await benchRows(c)), MISSING: c.midway ?? [] } : {}), CAS_SRC: 'yours', _mine: true };
+    ...(c ? { PF: pfFrom(c), XRS: xrsFrom(xrayFrom(c, {}, 'no fund holdings yet'), await benchRows(c)), MISSING: c.midway ?? [] } : {}), CAS_SRC: 'yours', NIFTY: null, _mine: true }; // no NAV history for your funds yet: no growth chart (D-111)
 }
 /** How many of your funds can be set against their index (public index NAVs from the server; your funds never leave the phone). */
 const benchSeries = () => fetch('/api/benchmarks').then((r) => r.json()).then((j) => j.series ?? {}).catch(() => ({}));

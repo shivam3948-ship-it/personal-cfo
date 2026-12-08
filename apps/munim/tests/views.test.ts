@@ -20,6 +20,7 @@ describe('view models reproduce the designs from the engine', () => {
     expect(v.TERM_COVER).toBe(d.TERM_COVER);
     expect(v.ENDOW).toEqual(d.ENDOW);
     expect(v.XRS).toEqual(d.XRS);
+    expect(v.NIFTY).toEqual(d.NIFTY); // the growth chart's points (D-111)
     expect(deep(v.PF)).toMatchObject({ value: d.PF.value, cost: d.PF.cost, xirr: d.PF.xirr, sipGaps: 0, sells: 0, since: 'Jan 2021' });
     expect((v.PF!.funds as unknown[][]).map((f) => f.slice(0, 10))).toEqual(d.PF.funds);
     // D-040 change since the design: yearly premiums are spread over 12 months, so fixed costs differ from the mock's actuals.
