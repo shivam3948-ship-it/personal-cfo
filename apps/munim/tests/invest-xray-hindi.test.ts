@@ -41,7 +41,7 @@ describe('Invest and X-ray in Hindi', () => {
     }
     const t = text(render(Invest, { variant: 'bharat', state: 'ready', data: inv }));
     expect(t).toContain(DISCLAIMER.demo.hi);
-    for (const s of ['आपका निवेश', 'XIRR', 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', 'बच सकने वाला टैक्स', 'इमरजेंसी फ़ंड', 'बीमा']) expect(t).toContain(s);
+    for (const s of ['निफ़्टी 50', 'काल्पनिक फ़ंड', 'आपका निवेश', 'XIRR', 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', 'बच सकने वाला टैक्स', 'इमरजेंसी फ़ंड', 'बीमा']) expect(t).toContain(s);
   });
 
   it('X-ray: every advice mode, open state and history has no English left, and carries its Hindi disclaimer', () => {
@@ -71,6 +71,16 @@ describe('Invest and X-ray in Hindi', () => {
     // first-time saver (no CAS yet) still gets the full safety-net card, not the one-line row
     const f = text(render(Invest, { variant: 'standard', state: 'ready', cas: 'none', data: inv }));
     expect(f).toContain('Grow your safety net to 6 months');
+    // growth chart (D-111): the sample family only; both end figures are the engine's, and the "You" end is the hero value
+    const N = inv.NIFTY as [string, number, number, number, boolean][], last = N[N.length - 1];
+    const rs = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
+    expect(rs(last[2])).toBe(rs((inv.PF as { value: number }).value));
+    expect(i).toContain('You ' + rs(last[2])); expect(i).toContain('Nifty 50 ' + rs(last[3]));
+    expect(i).toContain('made-up funds against real Nifty 50 index fund prices');
+    const mine = text(render(Invest, { variant: 'standard', state: 'ready', data: { ...inv, CAS_SRC: 'yours' } }));
+    expect(mine).not.toContain('Nifty 50 ' + rs(last[3])); expect(mine).not.toContain('made-up funds');
+    const noIdx = text(render(Invest, { variant: 'standard', state: 'ready', data: { ...inv, NIFTY: null } }));
+    expect(noIdx).not.toContain('Nifty 50 ₹');
     expect(i).not.toMatch(/[ऀ-ॿ]/);
     for (const mode of MODES) {
       const x = text(render(Xray, { open: 'details', history: 'preview', data: buildXray(ds, { adviceMode: mode }) }));

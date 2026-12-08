@@ -173,6 +173,40 @@ export function vsBenchmarks(holdings: Holding[], series: Partial<Record<BenchKe
   return { rows, notCovered, noData };
 }
 
+/** Your whole portfolio over time against the same money, on the same dates, in one index fund (sample data only for now,
+ *  D-111: real users have no NAV history on the phone yet). Points fall on the 5th of Jan, Apr, Jul and Oct, plus asOf.
+ *  A fund's value between the dates the CAS prints a NAV (each transaction and the statement date) is a straight line
+ *  between those NAVs, so every point but the first and last is marked estimated. Money in paise. */
+export interface GrowthPoint { date: string; invested: Paise; value: Paise; index: Paise; estimated: boolean }
+export function growthVsIndex(holdings: Holding[], s: NavSeries, asOf: string): GrowthPoint[] | null {
+  const hs = holdings.filter((h) => h.flows.length && h.flows.every((f) => f.nav && f.units != null));
+  const flows = hs.flatMap((h) => h.flows).sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (!flows.length || !s.length || flows[0].date < s[0][0] || navOn(s, asOf) === null) return null;
+  const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 864e5;
+  const navAt = (h: Holding, d: string): { nav: number; exact: boolean } => {
+    const pts = [...new Map([...h.flows.map((f) => [f.date, f.nav!] as [string, number]), [h.navDate || asOf, h.nav] as [string, number]]).entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    for (let i = 0; i < pts.length; i++) {
+      if (pts[i][0] === d) return { nav: pts[i][1], exact: true };
+      if (i + 1 < pts.length && pts[i][0] < d && d < pts[i + 1][0]) return { nav: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * days(pts[i][0], d) / days(pts[i][0], pts[i + 1][0]), exact: false };
+    }
+    return { nav: pts[pts.length - 1][1], exact: false };
+  };
+  const dates: string[] = [];
+  for (let y = +flows[0].date.slice(0, 4); y <= +asOf.slice(0, 4); y++) for (const m of ['01', '04', '07', '10']) { const d = `${y}-${m}-05`; if (d >= flows[0].date && d < asOf) dates.push(d); }
+  dates.push(asOf);
+  return dates.map((d) => {
+    let value = 0, estimated = false;
+    for (const h of hs) {
+      const units = h.flows.filter((f) => f.date <= d).reduce((a, f) => a + f.units!, 0);
+      if (units <= 0) continue;
+      const n = navAt(h, d); value += units * n.nav; if (!n.exact) estimated = true;
+    }
+    const upTo = flows.filter((f) => f.date <= d);
+    const idxUnits = upTo.reduce((a, f) => a + -f.amount / 100 / navOn(s, f.date)!, 0); // a buy (negative) adds index units
+    return { date: d, invested: -upTo.reduce((a, f) => a + f.amount, 0), value: Math.round(value * 100), index: Math.round(idxUnits * navOn(s, d)! * 100), estimated };
+  });
+}
+
 /** Same-category duplication (owner, 3 Nov 2026): a stand-in for overlap without fund holdings. Two or more active equity
  *  funds of one kind (say three flexi-cap funds) usually hold many of the same large companies. */
 export function sameCategory(holdings: Holding[]): { category: string; funds: string[]; value: Paise }[] {
