@@ -43,6 +43,8 @@ Evidence column key:
 | Real fund overlap (shared stocks between your funds) | "Am I paying two fees for the same stocks?" | Direct: owner's own CAS shows no overlap card, because a CAS lists what you hold, not what each fund holds | Needs each scheme's monthly portfolio from every AMC (no central source; SEBI makes each AMC publish its own), a monthly refresh job and a holdings table sent to the phone: about 2–3 days. The X-ray's overlap card works today only on the sample family's made-up holdings. The primary user (D-054) holds no funds yet | After the Bachatt share, if investors (the later stage, D-035) are the next segment |
 | ~~Same-category duplication~~ | Built 3 Nov (D-088) | | | |
 | Nominee missing, one scheme spread over several folios, small dormant holdings | Paperwork that bites later (claims, consolidation) | Owner's ask; the CAS prints these | About 1–2 h each | Next X-ray change |
+| Nifty 50 comparison chart on Invest (owner comment on the Dec mocks) | See if your investments beat the market | Direct (owner asked) | Needs each held fund's value history on the phone; only the benchmark series exists server-side. Mock used a real index against synthetic funds | Per-fund NAV history is fetched and tested end to end |
+| Where the 5-step journey lives (D-110) | Know what comes after this step | Direct (owner: "Step 3 of 5" doesn't belong on Invest) | Owner hasn't chosen; reachable from the plan sheet meanwhile. Suggested: a Today-tab card | Owner picks a home |
 
 ## Channels
 | Item | User need it serves | Evidence | Why parked | Comes back when |

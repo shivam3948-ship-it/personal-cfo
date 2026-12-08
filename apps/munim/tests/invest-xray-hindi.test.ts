@@ -41,8 +41,7 @@ describe('Invest and X-ray in Hindi', () => {
     }
     const t = text(render(Invest, { variant: 'bharat', state: 'ready', data: inv }));
     expect(t).toContain(DISCLAIMER.demo.hi);
-    expect(t).toContain('क्या आपका निवेश काम कर रहा है?');
-    expect(t).toContain('जनवरी 2021 से एक भी SIP नहीं रुकी');
+    for (const s of ['आपका निवेश', 'XIRR', 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', 'बच सकने वाला टैक्स', 'इमरजेंसी फ़ंड', 'बीमा']) expect(t).toContain(s);
   });
 
   it('X-ray: every advice mode, open state and history has no English left, and carries its Hindi disclaimer', () => {
@@ -68,12 +67,14 @@ describe('Invest and X-ray in Hindi', () => {
 
   it('standard (English) output is unchanged in its key lines and has no Hindi', () => {
     const i = text(render(Invest, { variant: 'standard', state: 'ready', data: inv }));
-    for (const s of ['Invest', 'As of 15 Oct', 'Is your investing working?', '5 things worth acting on', 'Grow your safety net to 6 months',
-      `SIPs ${(inv.PF as { habit: { sip: number; one: number } }).habit.sip}% a year, one-time ${(inv.PF as { habit: { sip: number; one: number } }).habit.one}% · no SIP paused since Jan 2021`, 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
+    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Tax you could save', 'Safety net', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
+    // first-time saver (no CAS yet) still gets the full safety-net card, not the one-line row
+    const f = text(render(Invest, { variant: 'standard', state: 'ready', cas: 'none', data: inv }));
+    expect(f).toContain('Grow your safety net to 6 months');
     expect(i).not.toMatch(/[ऀ-ॿ]/);
     for (const mode of MODES) {
       const x = text(render(Xray, { open: 'details', history: 'preview', data: buildXray(ds, { adviceMode: mode }) }));
-      for (const s of ['Portfolio x-ray', '5 things worth acting on', 'Your money earned', 'than a 7% FD on the same dates. No SIP paused or sold since Jan 2021.',
+      for (const s of ['Portfolio X-ray', '5 things worth acting on', 'Your money earned', 'than a 7% FD on the same dates.', 'No SIP paused or sold since Jan 2021.',
         '₹1,25,000 of this year’s tax-free gains limit is unused (lapses 31 Mar)', 'Your money vs your funds', DISCLAIMER[mode].en]) expect(x).toContain(s);
       expect(x).not.toMatch(/[ऀ-ॿ]/);
     }
@@ -147,9 +148,9 @@ describe('X-ray on a portfolio like the owner\'s (7 Nov)', () => {
     expect(x).toContain('₹52,532 less');
     expect(x).not.toMatch(/₹-|grown -/);
     const neg = text(render(Xray, { variant: 'standard', data: { ...data, PF: { ...PF, xirr: -2 }, X3 } }));
-    expect(neg).toMatch(/Your money lost\s+2%\s+a year/); expect(neg).not.toContain('earned -2%');
+    expect(neg).toMatch(/Your money lost\s+XIRR\s+2%\s+a year/); expect(neg).not.toContain('earned -2%');
     const negHi = text(render(Xray, { variant: 'bharat', data: { ...data, PF: { ...PF, xirr: -2 }, X3 } }));
-    expect(negHi).toMatch(/आपके पैसे ने\s+2%\s+सालाना\s+गँवाया/); expect(negHi).not.toMatch(/-2%\s+सालाना\s+कमाया/);
+    expect(negHi).toMatch(/आपके पैसे का घाटा\s+XIRR\s+2%\s+सालाना/); expect(negHi).not.toMatch(/-2%\s+सालाना\s+कमाया|पैसे की बढ़त/);
     const inv = buildInvest(ds) as Record<string, any>;
     const iv = text(render(Invest, { variant: 'standard', data: { ...inv, XRS: { ...inv.XRS, fdExtra: -5253200 } } }));
     expect(iv).toContain('₹52,532 less than an FD'); expect(iv).not.toMatch(/₹-/);
