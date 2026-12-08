@@ -47,32 +47,36 @@ button{font:inherit;color:inherit}
       </button>
     </header>
 
-    <section aria-labelledby="sum" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 14px 16px; display: grid; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
-      <h2 id="sum" class="serif" style="margin: 0; font-size: 21px; line-height: 1.2">{{d.countHead}}</h2>
-      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-        <div style="background: var(--mari-tint); border-radius: 14px; padding: 9px 12px; display: grid; gap: 1px"><b class="serif" style="font-size: 21px; color: var(--mari-ink)">{{d.taxSave}}</b><span style="font-size: 12px; color: var(--mari-ink)">{{c.taxTile}}</span></div>
-        <div style="background: var(--tint); border-radius: 14px; padding: 9px 12px; display: grid; gap: 1px"><b class="serif" style="font-size: 21px; color: var(--link)">{{d.feeYr}}</b><span style="font-size: 12px; color: var(--ink2)">{{c.feeTile}}</span></div>
+    <section aria-labelledby="sum" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
+      <span style="display: flex; align-items: center; gap: 8px"><span id="sum" style="font-size: 14px; color: var(--ink2)">{{d.heroHead}}</span><span style="font-size: 12px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span></span>
+      <span style="display: flex; align-items: baseline; gap: 6px"><b style="font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: {{d.heroInk}}">{{d.xirrAbs}}</b><span style="font-size: 16px; color: var(--ink2)">{{c.aYear}}</span></span>
+      <span style="font-size: 14px; color: var(--ink2)">{{d.fdLine}}</span>
+      <span style="font-size: 13px; color: var(--muted)">{{d.sinceLine}}</span>
+      <div role="img" aria-label="{{d.mixAria}}" style="display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; margin-top: 6px">
+        <sc-for list="{{d.mix}}" as="m" hint-placeholder-count="3"><span style="flex: {{m.flex}}; background: {{m.fill}}"></span></sc-for>
       </div>
-      <span style="font-size: 13px; color: var(--ink2)">{{d.e1}} <b style="font-weight: 600; color: var(--ink)">{{d.xirrAbs}} {{c.aYear}}</b>{{d.e2}}<b style="font-weight: 600; color: var(--ink)">{{d.fdExtra}} {{d.fdMore}}</b>{{c.e3}} {{d.sinceLine}}</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink2)">
+        <sc-for list="{{d.mix}}" as="m" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; border-radius: 2px; background: {{m.fill}}"></span>{{m.label}}</span></sc-for>
+      </div>
     </section>
 
+    <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
     <section aria-labelledby="moves" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 12px 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
       <div style="display: flex; justify-content: space-between; align-items: center"><h2 id="moves" style="margin: 0; font-size: 15px; font-weight: 600">{{c.didHead}}</h2>
         <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; font-weight: 600; color: var(--ink2); background: var(--tint); border-radius: 999px; padding: 2px 9px">{{c.preview}}</span></sc-if></div>
-      <sc-if value="{{noHistory}}" hint-placeholder-val="{{ true }}">
-        <span style="font-size: 13px; color: var(--ink2)">{{c.noHist}}</span>
-      </sc-if>
       <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
         <sc-for list="{{d.did}}" as="m" hint-placeholder-count="3">
           <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair)"><span style="display: grid"><span style="font-size: 13.5px">{{m.what}}</span><span style="font-size: 12px; color: var(--muted)">{{m.when}}</span></span><b style="flex: none; font-size: 14px; font-weight: 600; color: var(--link)">{{m.v}}</b></div>
         </sc-for>
       </sc-if>
     </section>
+    </sc-if>
+
+    <h2 style="flex: none; position: relative; margin: 6px 2px 0; font-size: 16px; font-weight: 600">{{d.countHead}}</h2>
 
     <sc-for list="{{d.cards}}" as="c" hint-placeholder-count="5">
       <section aria-label="{{c.title}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 14px 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
-          <span style="font-size: 12px; font-weight: 600; color: var(--muted)">{{c.n}}</span>
+        <div style="display: flex; justify-content: flex-start; align-items: center; gap: 8px">
           <span style="flex: none; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px; color: {{c.tagInk}}; background: {{c.tagBg}}">{{c.tag}}</span>
         </div>
         <h3 class="serif" style="margin: 0; font-size: 18.5px; line-height: 1.25">{{c.title}}</h3>
@@ -102,10 +106,10 @@ button{font:inherit;color:inherit}
         </sc-if>
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 2px">
           <sc-if value="{{c.hasPlan}}" hint-placeholder-val="{{ false }}">
-            <button type="button" onClick="{{openPlan}}" aria-haspopup="dialog" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 14px; font-weight: 600; cursor: pointer">{{seePlan}}</button>
+            <button type="button" onClick="{{openPlan}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 14px; font-weight: 600; cursor: pointer">{{seePlan}}</button>
           </sc-if>
-          <button type="button" onClick="{{c.toggleAdd}}" aria-pressed="{{c.added}}" style="min-height: 40px; padding: 0 12px; border-radius: 999px; border: 0; background: {{c.addBg}}; color: {{c.addInk}}; box-shadow: {{c.addRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{c.addText}}</button>
-          <button type="button" onClick="{{c.toggleOpen}}" aria-expanded="{{c.open}}" style="margin-left: auto; min-height: 40px; padding: 0 2px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--link); cursor: pointer">{{c.moreText}}</button>
+          <button type="button" onClick="{{c.toggleAdd}}" aria-pressed="{{c.added}}" style="min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; background: {{c.addBg}}; color: {{c.addInk}}; box-shadow: {{c.addRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{c.addText}}</button>
+          <button type="button" onClick="{{c.toggleOpen}}" aria-expanded="{{c.open}}" style="margin-left: auto; min-height: 44px; padding: 0 2px; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: var(--link); cursor: pointer">{{c.moreText}}</button>
         </div>
       </section>
     </sc-for>
@@ -129,12 +133,6 @@ button{font:inherit;color:inherit}
     <details style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 4px 16px; box-shadow: 0 0 0 1px var(--hair)">
       <summary style="min-height: 50px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none"><span style="display: grid"><b style="font-size: 15px; font-weight: 600">{{c.ownHead}}</b><span style="font-size: 12.5px; color: var(--muted)">{{d.mixLabel}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
       <div style="padding-bottom: 8px">
-        <div role="img" aria-label="{{d.mixAria}}" style="display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; margin: 2px 0 6px">
-          <sc-for list="{{d.mix}}" as="m" hint-placeholder-count="3"><span style="flex: {{m.flex}}; background: {{m.fill}}"></span></sc-for>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink2); padding-bottom: 8px">
-          <sc-for list="{{d.mix}}" as="m" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; border-radius: 2px; background: {{m.fill}}"></span>{{m.label}}</span></sc-for>
-        </div>
         <sc-if value="{{d.hasMissing}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink2); background: var(--mari-tint); border-radius: 10px; padding: 8px 10px">{{d.missingNote}}</p></sc-if>
         <sc-for list="{{d.funds}}" as="f" hint-placeholder-count="5">
           <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid var(--hair); padding: 6px 0">
@@ -226,7 +224,7 @@ class Component extends DCLogic {
       planNote: 'कदम उठाने से पहले जाँचें: ये यूनिट एक साल से पुरानी हैं, इसलिए एग्ज़िट लोड आम तौर पर नहीं लगता (हर फ़ंड के दस्तावेज़ में पक्का कर लें)। बेचकर वापस खरीदने में 1–3 कामकाजी दिन लगते हैं, तब तक आपका पैसा थोड़े समय बाज़ार से बाहर रहता है। नतीजा मुनीम “क्या फ़ायदा हुआ?” में दिखाता है।',
       walk: 'मुनीम के साथ कदम-दर-कदम समझें'
     } : {
-      backAria: 'Back to Invest', title: 'Portfolio x-ray', saveAria: 'Save or share this report', taxTile: 'less future tax · limit lapses 31 Mar', feeTile: 'a year in regular-plan fees',
+      backAria: 'Back to Invest', title: 'Portfolio X-ray', saveAria: 'Save or share this report', taxTile: 'less future tax · limit lapses 31 Mar', feeTile: 'a year in regular-plan fees',
       e1: 'Your money earned', aYear: 'a year', e2: ': ', more: 'more', e3: ' than a 7% FD on the same dates.',
       didHead: 'Did it work?', preview: 'Preview', noHist: 'Nothing to track yet. Act on a card below and Munim shows what it saved you, month by month.',
       seePlan: 'See the plan', vsHead: 'Your money vs your funds', fund: 'Fund', you: 'You',
@@ -284,13 +282,13 @@ class Component extends DCLogic {
     // each card only when its data is there, numbered in order (same conditions as the Invest summary count)
     var specs = [];
     if (H.harvest > 0) specs.push(['harvest', T('Tax', 'टैक्स'), T(H.daysLeft + ' days left', H.daysLeft + ' दिन बाकी'), 'deadline', T(R(H.left) + ' of this year’s tax-free gains limit is unused (lapses 31 Mar)', 'इस साल की ' + R(H.left) + ' की टैक्स-फ़्री लिमिट अभी इस्तेमाल नहीं हुई (31 मार्च को खत्म होगी)'),
-        named ? T('About ' + R(H.taxSavedLater) + ' less tax when you finally sell.', 'आख़िर में बेचते समय लगभग ' + R(H.taxSavedLater) + ' कम टैक्स।') + (G.feeTotal > 0 && C.lots ? T(' One move does it, together with card 2.', ' कार्ड 2 के साथ एक ही कदम में हो जाता है।') : '') : T('About ' + R(H.taxSavedLater) + ' less tax when you finally sell, if gains are booked before the limit lapses.', 'अगर लिमिट खत्म होने से पहले फ़ायदा बुक हो जाए, तो आख़िर में बेचते समय लगभग ' + R(H.taxSavedLater) + ' कम टैक्स लगेगा।'),
+        named ? T('About ' + R(H.taxSavedLater) + ' less tax when you finally sell.', 'आख़िर में बेचते समय लगभग ' + R(H.taxSavedLater) + ' कम टैक्स।') + (G.feeTotal > 0 && C.lots ? T(' One move does it, together with the regular-plan fees below.', ' नीचे वाली रेगुलर प्लान फ़ीस के साथ एक ही कदम में हो जाता है।') : '') : T('About ' + R(H.taxSavedLater) + ' less tax when you finally sell, if gains are booked before the limit lapses.', 'अगर लिमिट खत्म होने से पहले फ़ायदा बुक हो जाए, तो आख़िर में बेचते समय लगभग ' + R(H.taxSavedLater) + ' कम टैक्स लगेगा।'),
         { hasPlan: named && C.lots > 0, notes: [T('You have ' + R(H.ltGainAll) + ' of long-term gains and haven’t used this year’s limit. Selling and buying back resets your cost; the limit lapses on 31 Mar.', 'आपके पास ' + R(H.ltGainAll) + ' का लॉन्ग-टर्म फ़ायदा है और इस साल की लिमिट अभी इस्तेमाल नहीं हुई। बेचकर वापस खरीदने से आपकी लागत नई हो जाती है; लिमिट 31 मार्च को खत्म होती है।'), T('The saving assumes your gains are above the yearly limit when you finally sell.', 'यह बचत तभी है जब आख़िर में बेचते समय आपका फ़ायदा सालाना लिमिट से ज़्यादा हो।')] }]);
     if (G.feeTotal > 0) specs.push(['direct', T('Costs', 'फ़ीस'), T('Estimate', 'अनुमान'), 'est', T('Regular plans cost you about ' + R(G.feeTotal) + ' a year', 'रेगुलर प्लान में आपके लगभग ' + R(G.feeTotal) + ' सालाना जाते हैं'),
         named ? (G.sipReg ? T('Start here: send your ' + R(G.sipReg) + '-a-month SIPs to direct plans. Costs ₹0.', 'यहाँ से शुरू करें: अपनी ' + R(G.sipReg) + ' महीने की SIP डायरेक्ट प्लान में भेजें। खर्च ₹0।') : T('The direct plan of the same fund costs less; long-term units can move inside the tax-free limit.', 'उसी फ़ंड का डायरेक्ट प्लान सस्ता है; लॉन्ग-टर्म यूनिट टैक्स-फ़्री लिमिट के अंदर ले जा सकते हैं।')) : T('The direct plan of the same fund costs less. Switching means selling, so exit load and tax apply.', 'उसी फ़ंड का डायरेक्ट प्लान सस्ता होता है। स्विच करने का मतलब बेचना है, इसलिए एग्ज़िट लोड और टैक्स लगते हैं।'),
         { opts: !named ? [] : [].concat(
             G.sipReg ? [opt(T('New SIPs to direct', 'नई SIP डायरेक्ट में'), T('Stops commission from the next instalment. Nothing to sell.', 'अगली किस्त से कमीशन बंद। कुछ बेचना नहीं।'), T('START HERE', 'यहाँ से शुरू'), true)] : [],
-            C.lots ? [opt(T('Move ' + R(C.value) + ' within the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर ' + R(C.value) + ' ले जाएँ'), T('Long-term units of ' + C.funds.join(' and ') + ': no tax, about ' + R(C.feeSavedYr) + ' a year less. Same move as card 1.', C.funds.join(' और ') + ' की लॉन्ग-टर्म यूनिट: कोई टैक्स नहीं, सालाना लगभग ' + R(C.feeSavedYr) + ' कम। कार्ड 1 वाला ही कदम।'), T('NO TAX', 'टैक्स नहीं'), true)] : [],
+            C.lots ? [opt(T('Move ' + R(C.value) + ' within the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर ' + R(C.value) + ' ले जाएँ'), T('Long-term units of ' + C.funds.join(' and ') + ': no tax, about ' + R(C.feeSavedYr) + ' a year less. Same move as the tax-free limit above.', C.funds.join(' और ') + ' की लॉन्ग-टर्म यूनिट: कोई टैक्स नहीं, सालाना लगभग ' + R(C.feeSavedYr) + ' कम। ऊपर वाली टैक्स-फ़्री लिमिट वाला ही कदम।'), T('NO TAX', 'टैक्स नहीं'), true)] : [],
             G.ltValueReg ? [opt(T('Move all long-term units (' + R(G.ltValueReg) + ')', 'सारी लॉन्ग-टर्म यूनिट ले जाएँ (' + R(G.ltValueReg) + ')'), T('Tax about ' + R(G.taxIfSwitchAllLT) + ' now; saves about ' + R(G.feeOnLT) + ' a year' + (G.paybackYears ? '; pays back in about ' + G.paybackYears + ' years.' : '.'), 'अभी लगभग ' + R(G.taxIfSwitchAllLT) + ' टैक्स; सालाना लगभग ' + R(G.feeOnLT) + ' बचत' + (G.paybackYears ? '; करीब ' + G.paybackYears + ' साल में भरपाई।' : '।')), T('LATER', 'बाद में'), false)] : []),
           notes: [(stValue ? T('Leave units under a year old (' + R(stValue) + '): exit load and 20% short-term tax. ', 'एक साल से कम पुरानी यूनिट (' + R(stValue) + ') रहने दें: उन पर एग्ज़िट लोड और 20% शॉर्ट-टर्म टैक्स लगेगा। ') : '') + T('The fee gap is an estimate (0.9% a year); check each fund’s expense ratio.', 'फ़ीस का फ़र्क अनुमान है (0.9% सालाना); हर फ़ंड का एक्सपेंस रेशियो देख लें।')] }]);
     if (top) {
@@ -314,7 +312,7 @@ class Component extends DCLogic {
         { notes: SC.map(function (c) { return T(c.funds.join(', ') + ': ' + R(c.value) + ' together.', c.funds.join(', ') + ': कुल ' + R(c.value) + '।'); })
             .concat([T('Munim can\'t see each fund\'s stocks yet, so this is a sign, not a measure of overlap.', 'मुनीम अभी हर फ़ंड के शेयर नहीं देख पाता, इसलिए यह ओवरलैप का इशारा है, नाप नहीं।')]) }]);
     if (E && E.freeValue > 0) specs.push(['elss', T('Lock-in', 'लॉक-इन'), T('Unlocked', 'लॉक-इन खत्म'), 'fact', T(R(E.freeValue) + ' of your tax-saver fund is past its 3-year lock-in', 'आपके टैक्स-सेवर फ़ंड के ' + R(E.freeValue) + ' का 3 साल का लॉक-इन खत्म हो चुका है'),
-        (E.lockedValue > 0 ? T('Units older than 3 years are free; ' + R(E.lockedValue) + ' is still locked.', '3 साल से पुरानी यूनिट अब निकाली जा सकती हैं; ' + R(E.lockedValue) + ' अभी भी लॉक है।') : T('Every unit is past the 3-year lock-in.', 'हर यूनिट का 3 साल का लॉक-इन खत्म हो चुका है।')) + (E.plan === 'Regular' && G.feeTotal > 0 ? T(' It’s a regular plan, so it counts in card 2.', ' यह रेगुलर प्लान है, इसलिए कार्ड 2 में गिना गया है।') : ''),
+        (E.lockedValue > 0 ? T('Units older than 3 years are free; ' + R(E.lockedValue) + ' is still locked.', '3 साल से पुरानी यूनिट अब निकाली जा सकती हैं; ' + R(E.lockedValue) + ' अभी भी लॉक है।') : T('Every unit is past the 3-year lock-in.', 'हर यूनिट का 3 साल का लॉक-इन खत्म हो चुका है।')) + (E.plan === 'Regular' && G.feeTotal > 0 ? T(' It’s a regular plan, so it counts in the fee estimate above.', ' यह रेगुलर प्लान है, इसलिए ऊपर वाली फ़ीस में गिना गया है।') : ''),
         { notes: [(E.freeGain > H.exempt ? T('Its ' + R(E.freeGain) + ' gain alone is more than this year’s tax-free limit. ', 'सिर्फ़ इसका ' + R(E.freeGain) + ' का फ़ायदा ही इस साल की टैक्स-फ़्री लिमिट से ज़्यादा है। ') : '') + T('Buying ELSS again starts a new 3-year lock-in; under the new tax regime ELSS gives no deduction.', 'ELSS दोबारा खरीदने पर नया 3 साल का लॉक-इन शुरू होता है; नई टैक्स व्यवस्था में ELSS पर कोई छूट नहीं मिलती।')] }]);
     // against its index (3 Nov): each active equity fund vs a matching index fund, same money on the same dates
     var BN = XR.bench && XR.bench.rows && XR.bench.rows.length ? XR.bench : null, BL = { nifty50: ['Nifty 50 index fund', 'निफ़्टी 50 इंडेक्स फ़ंड'], nifty500: ['Nifty 500 index fund', 'निफ़्टी 500 इंडेक्स फ़ंड'], midcap150: ['Midcap 150 index fund', 'मिडकैप 150 इंडेक्स फ़ंड'], smallcap250: ['Smallcap 250 index fund', 'स्मॉलकैप 250 इंडेक्स फ़ंड'] };
@@ -340,9 +338,9 @@ class Component extends DCLogic {
     var d = {
       count: cards.length, countHead: T(cards.length + ' things worth acting on', 'ध्यान देने लायक ' + cards.length + ' बातें'), xirr: PF.xirr + '%', since: PF.since, xirrAbs: Math.abs(PF.xirr) + '%', // 7 Nov: a loss reads 'lost 2%', not 'earned -2%'
       e1: PF.xirr < 0 ? T('Your money lost', 'आपके पैसे ने') : T('Your money earned', 'आपके पैसे ने'), e2: PF.xirr < 0 ? T(': ', ' गँवाया: उन्हीं तारीख़ों पर 7% FD से ') : T(': ', ' कमाया: उन्हीं तारीख़ों पर 7% FD से '),
-      sinceLine: T('No SIP paused or sold since ' + PF.since + '.', monHi(PF.since) + ' से न कोई SIP रुकी, न कुछ बेचा गया।'), taxSave: R(H.taxSavedLater), feeYr: R(G.feeTotal), fdExtra: R(Math.abs(FD.extra)), fdMore: FD.extra < 0 ? T('less', 'कम') : T('more', 'ज़्यादा'), cards: cards,
-      did: [{ what: T('Moved ' + R(DID.movedPaise) + ' to direct plans', R(DID.movedPaise) + ' डायरेक्ट प्लान में ले गए'), when: T(DID.months + ' months ago · card 2', DID.months + ' महीने पहले · कार्ड 2'), v: T(R(DID.feeSavedSoFar) + ' less fees so far', 'अब तक ' + R(DID.feeSavedSoFar) + ' कम फ़ीस') },
-        { what: T('Booked gains inside the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर फ़ायदा बुक किया'), when: T('same move · card 1', 'वही कदम · कार्ड 1'), v: T(R(DID.futureTax) + ' less tax later', 'आगे ' + R(DID.futureTax) + ' कम टैक्स') },
+      sinceLine: T('No SIP paused or sold since ' + PF.since + '.', monHi(PF.since) + ' से न कोई SIP रुकी, न कुछ बेचा गया।'), heroHead: PF.xirr < 0 ? T('Your money lost', 'आपके पैसे का घाटा') : T('Your money earned', 'आपके पैसे की बढ़त'), heroInk: PF.xirr < 0 ? 'var(--warn)' : 'var(--link)', fdLine: T(R(Math.abs(FD.extra)) + ' ' + (FD.extra < 0 ? 'less' : 'more') + ' than a 7% FD on the same dates.', 'उन्हीं तारीख़ों पर 7% FD से ' + R(Math.abs(FD.extra)) + ' ' + (FD.extra < 0 ? 'कम' : 'ज़्यादा') + '।'), taxSave: R(H.taxSavedLater), feeYr: R(G.feeTotal), fdExtra: R(Math.abs(FD.extra)), fdMore: FD.extra < 0 ? T('less', 'कम') : T('more', 'ज़्यादा'), cards: cards,
+      did: [{ what: T('Moved ' + R(DID.movedPaise) + ' to direct plans', R(DID.movedPaise) + ' डायरेक्ट प्लान में ले गए'), when: T(DID.months + ' months ago · plan fees', DID.months + ' महीने पहले · प्लान फ़ीस'), v: T(R(DID.feeSavedSoFar) + ' less fees so far', 'अब तक ' + R(DID.feeSavedSoFar) + ' कम फ़ीस') },
+        { what: T('Booked gains inside the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर फ़ायदा बुक किया'), when: T('same move · tax-free limit', 'वही कदम · टैक्स-फ़्री लिमिट'), v: T(R(DID.futureTax) + ' less tax later', 'आगे ' + R(DID.futureTax) + ' कम टैक्स') },
         { what: T('SIPs now go to direct plans', 'SIP अब डायरेक्ट प्लान में जाती हैं'), when: T('since then', 'तब से'), v: T(R(DID.sipDirect) + ' commission-free', R(DID.sipDirect) + ' बिना कमीशन') }],
       vsVerdict: PF && PF.habit ? T('Your SIP instalments are ' + upDown(PF.habit.sip) + ' a year so far; one-time investments ' + upDown(PF.habit.one), 'अब तक नियमित SIP की किश्तें सालाना ' + upDownHi(PF.habit.sip, true) + '; एक बार लगाया पैसा सालाना ' + upDownHi(PF.habit.one, false)) // your own habit, the part you control (2 Nov)
         : T('Ahead of the fund on ' + ahead + ', about even on ' + even + (behind ? ', behind on ' + behind : ''), ahead + ' में फ़ंड से आगे, ' + even + ' में लगभग बराबर' + (behind ? ', ' + behind + ' में पीछे' : '')),
