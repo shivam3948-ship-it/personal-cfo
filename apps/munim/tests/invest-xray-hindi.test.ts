@@ -41,7 +41,7 @@ describe('Invest and X-ray in Hindi', () => {
     }
     const t = text(render(Invest, { variant: 'bharat', state: 'ready', data: inv }));
     expect(t).toContain(DISCLAIMER.demo.hi);
-    for (const s of ['निफ़्टी 50', 'काल्पनिक फ़ंड', 'आपका निवेश', 'XIRR', 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', 'बच सकने वाला टैक्स', 'इमरजेंसी फ़ंड', 'बीमा']) expect(t).toContain(s);
+    for (const s of ['निफ़्टी 50', 'लगाया ₹', 'काल्पनिक फ़ंड', 'आपका निवेश', 'XIRR', 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', 'बच सकने वाला टैक्स', 'इमरजेंसी फ़ंड', 'बीमा']) expect(t).toContain(s);
   });
 
   it('X-ray: every advice mode, open state and history has no English left, and carries its Hindi disclaimer', () => {
@@ -75,7 +75,8 @@ describe('Invest and X-ray in Hindi', () => {
     const N = inv.NIFTY as [string, number, number, number, boolean][], last = N[N.length - 1];
     const rs = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
     expect(rs(last[2])).toBe(rs((inv.PF as { value: number }).value));
-    expect(i).toContain('You ' + rs(last[2])); expect(i).toContain('Nifty 50 ' + rs(last[3]));
+    expect(i).toContain('You ' + rs(last[2])); expect(i).toContain('Nifty 50 ' + rs(last[3])); expect(i).toContain('Put in ' + rs(last[1]));
+    expect(last[1]).toBe((inv.PF as { cost: number }).cost); // money put in = the CAS cost (no redemptions in the sample)
     expect(i).toContain('made-up funds against real Nifty 50 index fund prices');
     const mine = text(render(Invest, { variant: 'standard', state: 'ready', data: { ...inv, CAS_SRC: 'yours' } }));
     expect(mine).not.toContain('Nifty 50 ' + rs(last[3])); expect(mine).not.toContain('made-up funds');
