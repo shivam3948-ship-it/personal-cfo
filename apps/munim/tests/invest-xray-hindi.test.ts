@@ -67,7 +67,7 @@ describe('Invest and X-ray in Hindi', () => {
 
   it('standard (English) output is unchanged in its key lines and has no Hindi', () => {
     const i = text(render(Invest, { variant: 'standard', state: 'ready', data: inv }));
-    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Possible tax saving', 'Emergency fund', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
+    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Tax you may save', 'Emergency fund', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
     // first-time saver (no CAS yet) still gets the full safety-net card, not the one-line row
     const f = text(render(Invest, { variant: 'standard', state: 'ready', cas: 'none', data: inv }));
     expect(f).toContain('Grow your emergency fund to 6 months');

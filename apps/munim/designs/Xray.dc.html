@@ -41,14 +41,14 @@ button{font:inherit;color:inherit}
       <a href="Invest.dc.html" aria-label="{{c.backAria}}" style="width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>
       </a>
-      <span style="flex: 1; display: grid"><h1 class="serif" style="margin: 0; font-size: 26px">{{c.title}}</h1><span style="font-size: 12px; color: var(--ink2)">{{casLine}}</span></span>
+      <span style="flex: 1; display: grid"><h1 class="serif" style="margin: 0; font-size: 26px">{{c.title}}</h1><span style="font-size: 13px; color: var(--ink2)">{{casLine}}</span></span>
       <button type="button" onClick="{{saveReport}}" aria-label="{{c.saveAria}}" style="width: 44px; height: 44px; margin-right: -8px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink)">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
       </button>
     </header>
 
     <section aria-labelledby="sum" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
-      <span style="display: flex; align-items: center; gap: 8px"><span id="sum" style="font-size: 14px; color: var(--ink2)">{{d.heroHead}}</span><span style="font-size: 12px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span></span>
+      <span style="display: flex; align-items: center; gap: 8px"><span id="sum" style="font-size: 14px; color: var(--ink2)">{{d.heroHead}}</span><span style="font-size: 13px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span></span>
       <span style="display: flex; align-items: baseline; gap: 6px"><b style="font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: {{d.heroInk}}">{{d.xirrAbs}}</b><span style="font-size: 16px; color: var(--ink2)">{{c.aYear}}</span></span>
       <span style="font-size: 14px; color: var(--ink2)">{{d.fdLine}}</span>
       <span style="font-size: 13px; color: var(--muted)">{{d.sinceLine}}</span>
@@ -63,10 +63,10 @@ button{font:inherit;color:inherit}
     <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
     <section aria-labelledby="moves" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 12px 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
       <div style="display: flex; justify-content: space-between; align-items: center"><h2 id="moves" style="margin: 0; font-size: 15px; font-weight: 600">{{c.didHead}}</h2>
-        <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; font-weight: 600; color: var(--ink2); background: var(--tint); border-radius: 999px; padding: 2px 9px">{{c.preview}}</span></sc-if></div>
+        <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: var(--ink2); background: var(--tint); border-radius: 999px; padding: 2px 9px">{{c.preview}}</span></sc-if></div>
       <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
         <sc-for list="{{d.did}}" as="m" hint-placeholder-count="3">
-          <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair)"><span style="display: grid"><span style="font-size: 13.5px">{{m.what}}</span><span style="font-size: 12px; color: var(--muted)">{{m.when}}</span></span><b style="flex: none; font-size: 14px; font-weight: 600; color: var(--link)">{{m.v}}</b></div>
+          <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair)"><span style="display: grid"><span style="font-size: 13.5px">{{m.what}}</span><span style="font-size: 13px; color: var(--muted)">{{m.when}}</span></span><b style="flex: none; font-size: 14px; font-weight: 600; color: var(--link)">{{m.v}}</b></div>
         </sc-for>
       </sc-if>
     </section>
@@ -77,7 +77,7 @@ button{font:inherit;color:inherit}
     <sc-for list="{{d.cards}}" as="c" hint-placeholder-count="5">
       <section aria-label="{{c.title}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 14px 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
         <div style="display: flex; justify-content: flex-start; align-items: center; gap: 8px">
-          <span style="flex: none; font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 9px; color: {{c.tagInk}}; background: {{c.tagBg}}">{{c.tag}}</span>
+          <span style="flex: none; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 9px; color: {{c.tagInk}}; background: {{c.tagBg}}">{{c.tag}}</span>
         </div>
         <h3 class="serif" style="margin: 0; font-size: 18.5px; line-height: 1.25">{{c.title}}</h3>
         <span style="font-size: 13.5px; color: var(--ink2)">{{c.line}}</span>
@@ -85,14 +85,14 @@ button{font:inherit;color:inherit}
           <div style="display: grid; gap: 8px; padding-top: 4px">
             <sc-for list="{{c.opts}}" as="o" hint-placeholder-count="0">
               <div style="display: grid; gap: 1px; padding: 9px 12px; border-radius: 14px; background: {{o.bg}}; box-shadow: {{o.ring}}">
-                <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><b style="font-size: 14px; font-weight: 600">{{o.t}}</b><span style="flex: none; font-size: 11px; font-weight: 700; color: var(--link)">{{o.badge}}</span></div>
-                <span style="font-size: 12.5px; color: var(--ink2)">{{o.d}}</span>
+                <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><b style="font-size: 14px; font-weight: 600">{{o.t}}</b><span style="flex: none; font-size: 13px; font-weight: 700; color: var(--link)">{{o.badge}}</span></div>
+                <span style="font-size: 13px; color: var(--ink2)">{{o.d}}</span>
               </div>
             </sc-for>
             <sc-if value="{{c.hasBars}}" hint-placeholder-val="{{ false }}">
               <div role="img" aria-label="{{c.barsLabel}}" style="display: grid; gap: 5px">
                 <sc-for list="{{c.bars}}" as="b" hint-placeholder-count="3">
-                  <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 12.5px">
+                  <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13px">
                     <span style="color: var(--muted)">{{b.l}}</span>
                     <span style="display: flex; align-items: center; gap: 6px"><span style="height: 9px; width: {{b.w}}; min-width: 2px; border-radius: 0 5px 5px 0; background: {{b.fill}}"></span><b style="font-weight: 600; white-space: nowrap">{{b.v}}</b></span>
                   </div>
@@ -100,7 +100,7 @@ button{font:inherit;color:inherit}
               </div>
             </sc-if>
             <sc-for list="{{c.notes}}" as="t" hint-placeholder-count="1">
-              <span style="font-size: 12.5px; color: var(--muted)">{{t}}</span>
+              <span style="font-size: 13px; color: var(--muted)">{{t}}</span>
             </sc-for>
           </div>
         </sc-if>
@@ -115,51 +115,51 @@ button{font:inherit;color:inherit}
     </sc-for>
 
     <details style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 4px 16px; box-shadow: 0 0 0 1px var(--hair)">
-      <summary style="min-height: 50px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none"><span style="display: grid"><b style="font-size: 15px; font-weight: 600">{{c.vsHead}}</b><span style="font-size: 12.5px; color: var(--muted)">{{d.vsVerdict}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+      <summary style="min-height: 50px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none"><span style="display: grid"><b style="font-size: 15px; font-weight: 600">{{c.vsHead}}</b><span style="font-size: 13px; color: var(--muted)">{{d.vsVerdict}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
       <div role="list" style="display: grid; gap: 12px; padding: 4px 0 12px">
         <sc-for list="{{d.rows}}" as="r" hint-placeholder-count="5">
           <div role="listitem" aria-label="{{r.aria}}" style="display: grid; gap: 4px">
-            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 500">{{r.name}}</span><span style="flex: none; white-space: nowrap; font-size: 12.5px; color: {{r.diffInk}}; font-weight: 600">{{r.diff}}</span></div>
-            <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 12px; color: var(--muted)">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="font-weight: 500">{{r.name}}</span><span style="flex: none; white-space: nowrap; font-size: 13px; color: {{r.diffInk}}; font-weight: 600">{{r.diff}}</span></div>
+            <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 8px; align-items: center; font-size: 13px; color: var(--muted)">
               <span>{{c.fund}}</span><span style="display: flex; align-items: center; gap: 6px"><span style="height: 8px; width: {{r.fundW}}; border-radius: 0 4px 4px 0; background: var(--hair2)"></span><span style="color: var(--ink2)">{{r.fund}}</span></span>
               <span>{{c.you}}</span><span style="display: flex; align-items: center; gap: 6px"><span style="height: 8px; width: {{r.youW}}; border-radius: 0 4px 4px 0; background: var(--btn)"></span><b style="color: var(--ink); font-weight: 600">{{r.you}}</b></span>
             </div>
           </div>
         </sc-for>
-        <span style="font-size: 12.5px; color: var(--ink2); background: var(--tint); border-radius: 12px; padding: 10px 12px">{{c.vsNote}}</span>
+        <span style="font-size: 13px; color: var(--ink2); background: var(--tint); border-radius: 12px; padding: 10px 12px">{{c.vsNote}}</span>
       </div>
     </details>
 
     <details style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 4px 16px; box-shadow: 0 0 0 1px var(--hair)">
-      <summary style="min-height: 50px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none"><span style="display: grid"><b style="font-size: 15px; font-weight: 600">{{c.ownHead}}</b><span style="font-size: 12.5px; color: var(--muted)">{{d.mixLabel}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
+      <summary style="min-height: 50px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none"><span style="display: grid"><b style="font-size: 15px; font-weight: 600">{{c.ownHead}}</b><span style="font-size: 13px; color: var(--muted)">{{d.mixLabel}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></summary>
       <div style="padding-bottom: 8px">
-        <sc-if value="{{d.hasMissing}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 8px; font-size: 12.5px; color: var(--ink2); background: var(--mari-tint); border-radius: 10px; padding: 8px 10px">{{d.missingNote}}</p></sc-if>
+        <sc-if value="{{d.hasMissing}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 8px; font-size: 13px; color: var(--ink2); background: var(--mari-tint); border-radius: 10px; padding: 8px 10px">{{d.missingNote}}</p></sc-if>
         <sc-for list="{{d.funds}}" as="f" hint-placeholder-count="5">
           <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; border-top: 1px solid var(--hair); padding: 6px 0">
-            <span style="flex: 1; min-width: 0; display: grid; gap: 2px"><span style="font-size: 14.5px">{{f.name}}</span><span style="font-size: 12.5px; color: var(--muted)">{{f.cat}} · <span style="color: {{f.planInk}}; font-weight: 600">{{f.plan}}</span> · {{f.share}}</span></span>
-            <span style="flex: none; display: grid; justify-items: end; gap: 2px"><b style="font-size: 14.5px; font-weight: 600">{{f.value}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{f.gainInk}}">{{f.gain}}</span></span>
+            <span style="flex: 1; min-width: 0; display: grid; gap: 2px"><span style="font-size: 14.5px">{{f.name}}</span><span style="font-size: 13px; color: var(--muted)">{{f.cat}} · <span style="color: {{f.planInk}}; font-weight: 600">{{f.plan}}</span> · {{f.share}}</span></span>
+            <span style="flex: none; display: grid; justify-items: end; gap: 2px"><b style="font-size: 14.5px; font-weight: 600">{{f.value}}</b><span style="font-size: 13px; font-weight: 600; color: {{f.gainInk}}">{{f.gain}}</span></span>
           </div>
         </sc-for>
       </div>
     </details>
 
     <section aria-label="{{c.ask}}" style="flex: none; position: relative; display: grid; gap: 8px; padding: 4px 2px">
-      <span style="font-size: 12.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{c.ask}}</span>
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted)">{{c.ask}}</span>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <sc-for list="{{d.asks}}" as="q" hint-placeholder-count="3">
-          <a href="Voice.dc.html" style="min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 13.5px; text-decoration: none">{{q}}</a>
+          <a href="Voice.dc.html" style="min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 13.5px; text-decoration: none">{{q}}</a>
         </sc-for>
       </div>
     </section>
 
     <a href="Upload.dc.html" style="flex: none; position: relative; min-height: 44px; display: grid; place-items: center; font-size: 14px; font-weight: 600; color: var(--link); text-decoration: none">{{casCta}}</a>
-    <p style="flex: none; position: relative; margin: 0; padding: 0 4px; font-size: 12px; color: var(--muted)">{{disc}} {{c.taxRules}}</p>
+    <p style="flex: none; position: relative; margin: 0; padding: 0 4px; font-size: 13px; color: var(--muted)">{{disc}} {{c.taxRules}}</p>
   </div>
 
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
     <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; z-index: 6; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 14px">
       <span style="flex: 1">{{c.toast}}</span>
-      <button type="button" onClick="{{hideToast}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer">{{c.ok}}</button>
+      <button type="button" onClick="{{hideToast}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer">{{c.ok}}</button>
     </div>
   </sc-if>
 
@@ -180,10 +180,10 @@ button{font:inherit;color:inherit}
         </ol>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
           <sc-for list="{{d.outcome}}" as="o" hint-placeholder-count="3">
-            <div style="background: var(--tint); border-radius: 12px; padding: 8px 10px; display: grid"><b style="font-size: 16px; font-weight: 700">{{o.v}}</b><span style="font-size: 11.5px; color: var(--ink2)">{{o.l}}</span></div>
+            <div style="background: var(--tint); border-radius: 12px; padding: 8px 10px; display: grid"><b style="font-size: 16px; font-weight: 700">{{o.v}}</b><span style="font-size: 13px; color: var(--ink2)">{{o.l}}</span></div>
           </sc-for>
         </div>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.planNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.planNote}}</span>
         <a href="Voice.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none">{{c.walk}}</a>
       </section>
     </div>

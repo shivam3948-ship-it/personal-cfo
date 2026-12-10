@@ -477,9 +477,9 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
         <div aria-hidden="true" style={S.grab} />
         <header style={S.head}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--muted)' }}>{t.asking(chips.label)}
-            {disc.test && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '2px 8px' }}>{t.test}</span>}
-            {ownerLog && <span title={t.ownerLogTip} style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.ownerLog}</span>}
-            {disc.test && aiOff && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.aiOff}</span>}</span>
+            {disc.test && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '2px 8px' }}>{t.test}</span>}
+            {ownerLog && <span title={t.ownerLogTip} style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.ownerLog}</span>}
+            {disc.test && aiOff && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.aiOff}</span>}</span>
           <a href={back} aria-label={t.close} style={S.close}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></a>
         </header>
 
@@ -503,22 +503,22 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
                 <button type="button" onClick={() => listen(m.spoken ?? m.content, i)} style={S.listen} aria-label={speaking === i ? t.stopAria : t.listenAria} aria-pressed={speaking === i}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>{speaking === i ? t.stop : t.listen}</button>
                 {m.meta && (
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>
                     {m.meta.tools.length ? t.from([...new Set(m.meta.tools.map((k) => (hi ? TOOL_LABEL_HI : TOOL_LABEL)[k] ?? t.yourDocs))].join(', ')) : t.general}
                     {m.meta.checked ? t.checked(m.meta.checked, m.meta.ok) : ''}
                     {` · ${m.meta.engine === 'claude' ? t.byClaude : t.rules}`}{/* always shown: who answered, AI or rules (D-064) */}
                   </span>
                 )}
-                {disc.test && m.lat && <span style={{ fontSize: 12, color: 'var(--muted)' }}>{t.lat(m.lat)}</span>}
+                {disc.test && m.lat && <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.lat(m.lat)}</span>}
                 {canVote && m.meta?.id && (votes[i]
                   ? (votes[i].vote === 'down' && !votes[i].why
                       ? <div role="group" aria-label={t.whatWrong} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                          <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{t.whatWrong}</span>
+                          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.whatWrong}</span>
                           {WHY.map((w) => <button key={w} type="button" className="chip chip-sm" onClick={() => vote(i, m.meta!.id, 'down', w)}>{t.why[w]}</button>)}
                         </div>
-                      : <span role="status" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{t.thanks}</span>)
+                      : <span role="status" style={{ fontSize: 13, color: 'var(--muted)' }}>{t.thanks}</span>)
                   : <div role="group" aria-label={t.helped} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <span style={{ fontSize: 12.5, color: 'var(--muted)', marginRight: 4 }}>{t.helped}</span>
+                      <span style={{ fontSize: 13, color: 'var(--muted)', marginRight: 4 }}>{t.helped}</span>
                       <button type="button" aria-label={t.up} onClick={() => vote(i, m.meta!.id, 'up')} style={S.thumb}><Thumb /></button>
                       <button type="button" aria-label={t.down} onClick={() => vote(i, m.meta!.id, 'down')} style={S.thumb}><Thumb down /></button>
                     </div>)}
@@ -577,7 +577,7 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
                   : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>}
               </button>}
         </form>
-        <span style={{ fontSize: 11.5, color: 'var(--muted)', textAlign: 'center' }}>{hiLast || hi ? disc.hi : disc.en}</span>
+        <span style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>{hiLast || hi ? disc.hi : disc.en}</span>
       </section>
     </div>
   );
@@ -610,10 +610,10 @@ const S: Record<string, React.CSSProperties> = {
   bar: { display: 'flex', alignItems: 'flex-end', gap: 10, background: 'var(--bg)', borderRadius: 24, padding: '6px 6px 6px 16px', boxShadow: 'inset 0 0 0 1px var(--hair)' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, resize: 'none', border: 0, background: 'transparent', color: 'var(--ink)', font: 'inherit', fontSize: 15.5, padding: '11px 0', outline: 'none' },
   send: { position: 'relative', width: 44, height: 44, flex: '0 0 44px', borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' },
-  listen: { justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 10px 0 8px', marginLeft: -8, border: 0, borderRadius: 999, background: 'transparent', color: 'var(--link)', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
+  listen: { justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 10px 0 8px', marginLeft: -8, border: 0, borderRadius: 999, background: 'transparent', color: 'var(--link)', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
   consent: { display: 'grid', gap: 10, background: 'var(--tint)', borderRadius: 18, padding: '12px 14px' },
-  primary: { minHeight: 40, padding: '0 16px', borderRadius: 999, border: 0, background: 'var(--btn)', color: 'var(--on-btn)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
-  ghost: { minHeight: 40, padding: '0 12px', borderRadius: 999, border: 0, background: 'transparent', color: 'var(--link)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  primary: { minHeight: 44, padding: '0 16px', borderRadius: 999, border: 0, background: 'var(--btn)', color: 'var(--on-btn)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  ghost: { minHeight: 44, padding: '0 12px', borderRadius: 999, border: 0, background: 'transparent', color: 'var(--link)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
   thumb: { width: 44, height: 44, display: 'grid', placeItems: 'center', border: 0, borderRadius: '50%', background: 'transparent', color: 'var(--ink2)', cursor: 'pointer' },
   sr: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' },
 };

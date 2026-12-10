@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
     <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="flex: none; position: relative; display: flex; align-items: center; gap: 10px; background: var(--err-tint); color: var(--err-ink); border-radius: 16px; padding: 6px 6px 6px 14px">
         <span style="flex: 1; font-size: 14px">{{c.errLine}}</span>
-        <button type="button" onClick="{{retry}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
+        <button type="button" onClick="{{retry}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
       </div>
     </sc-if>
 
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit}
         <span style="font-size: 15px; color: var(--ink2)">{{c.emptyBody}}</span>
         <button type="button" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.emptyCta}}</button>
         <button type="button" onClick="{{retry}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">{{c.emptyAlt}}</button>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.emptyNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.emptyNote}}</span>
       </section>
     </sc-if>
 
@@ -75,12 +75,12 @@ button{font:inherit;color:inherit}
     <sc-for list="{{sections}}" as="x" hint-placeholder-count="4">
       <sc-if value="{{x.isPath}}" hint-placeholder-val="{{ false }}">
         <section aria-label="{{c.pathAria}}" style="flex: none; position: relative; background: var(--card); border-radius: 18px; padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 0 0 1px var(--hair)">
-          <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px; font-weight: 600">{{c.pathHead}}</b><button type="button" onClick="{{openPath}}" aria-haspopup="dialog" style="min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--link); cursor: pointer">{{c.seeAll}}</button></div>
+          <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px; font-weight: 600">{{c.pathHead}}</b><button type="button" onClick="{{openPath}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 13.5px; font-weight: 600; color: var(--link); cursor: pointer">{{c.seeAll}}</button></div>
           <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
             <sc-for list="{{d.steps}}" as="s" hint-placeholder-count="5"><span style="height: 6px; border-radius: 3px; background: {{s.seg}}; box-shadow: {{s.segRing}}"></span></sc-for>
           </div>
           <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
-            <sc-for list="{{d.steps}}" as="s" hint-placeholder-count="5"><span style="font-size: 11px; line-height: 1.25; color: {{s.labInk}}; font-weight: {{s.labW}}">{{s.short}}</span></sc-for>
+            <sc-for list="{{d.steps}}" as="s" hint-placeholder-count="5"><span style="font-size: 13px; line-height: 1.25; color: {{s.labInk}}; font-weight: {{s.labW}}">{{s.short}}</span></sc-for>
           </div>
         </section>
       </sc-if>
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit}
         <section aria-labelledby="work" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
           <span id="work" style="font-size: 14px; color: var(--ink2)">{{c.yourInv}}</span>
           <b style="font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1">{{d.value}}</b>
-          <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px"><span style="font-size: 12px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span><b style="font-weight: 600; color: var(--link)">{{d.xirr}} {{c.aYear}}</b></span>
+          <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px"><span style="font-size: 13px; font-weight: 700; color: var(--link); background: var(--tint2); border-radius: 6px; padding: 2px 7px">XIRR</span><b style="font-weight: 600; color: var(--link)">{{d.xirr}} {{c.aYear}}</b></span>
           <span style="font-size: 14px; color: var(--ink2)">{{d.fdLine}}</span>
           <sc-if value="{{d.hasChart}}" hint-placeholder-val="{{ true }}">
             <figure style="margin: 8px 0 0; display: grid; gap: 6px">
@@ -134,8 +134,8 @@ button{font:inherit;color:inherit}
                 <path d="{{d.idxPath}}" fill="none" stroke="var(--mari-ink)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
                 <path d="{{d.youPath}}" fill="none" stroke="var(--link)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted)"><span>{{d.chartFrom}}</span><span>{{d.chartTo}}</span></div>
-              <figcaption style="font-size: 12.5px; line-height: 1.35; color: var(--muted)">{{c.chartNote}}</figcaption>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--muted)"><span>{{d.chartFrom}}</span><span>{{d.chartTo}}</span></div>
+              <figcaption style="font-size: 13px; line-height: 1.35; color: var(--muted)">{{c.chartNote}}</figcaption>
             </figure>
           </sc-if>
           <a href="Xray.dc.html" style="margin-top: 6px; display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; text-decoration: none">{{c.xrayCta}}</a>
@@ -159,35 +159,35 @@ button{font:inherit;color:inherit}
           <span style="font-size: 13px; font-weight: 600; color: var(--link)">{{c.workQ}}</span>
           <b style="font-size: 16px; font-weight: 600; line-height: 1.35">{{c.addCasBody}}</b>
           <button type="button" onClick="{{openCas}}" aria-haspopup="dialog" style="justify-self: start; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{c.addCas}}</button>
-          <span style="font-size: 12.5px; color: var(--muted)">{{c.addCasNote}}</span>
+          <span style="font-size: 13px; color: var(--muted)">{{c.addCasNote}}</span>
         </section>
       </sc-if>
 
       <sc-if value="{{x.isCover}}" hint-placeholder-val="{{ true }}">
         <button type="button" onClick="{{openCover}}" aria-haspopup="dialog" style="flex: none; position: relative; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); text-align: left; text-decoration: none; cursor: pointer; color: var(--ink); box-sizing: border-box">
           <span aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--mari-tint); color: var(--mari-ink)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 0 1 18 0z"></path><path d="M12 12v6a2 2 0 0 0 4 0"></path></svg></span>
-          <span style="flex: 1; display: grid; gap: 2px"><b style="font-size: 16px; font-weight: 500">{{c.coverShort}}</b><span style="font-size: 13px; color: var(--ink2)">{{c.coverLine}}</span></span>
+          <b style="flex: 1; font-size: 16px; font-weight: 500">{{c.coverShort}}</b>
           <span style="flex: none; font-size: 15px; color: var(--mari-ink)">{{c.coverReviewShort}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
         </button>
       </sc-if>
     </sc-for>
-    <p style="flex: none; position: relative; margin: 0; padding: 0 4px; font-size: 12px; color: var(--muted)">{{disc}}</p>
+    <p style="flex: none; position: relative; margin: 0; padding: 0 4px; font-size: 13px; color: var(--muted)">{{disc}}</p>
     </sc-if>
   </div>
 
   <nav aria-label="{{c.navAria}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--card); border-top: 1px solid var(--hair)">
     <div style="height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
-      <a href="Main.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Main.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>{{nav.today}}</a>
-      <a href="Invest.dc.html" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="Invest.dc.html" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="m7 14 4-4 3 3 5-6"></path></svg>{{nav.invest}}</a>
-      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <span class="orb-teal" style="position: relative; width: 60px; height: 60px; margin-top: -32px; border-radius: 50%; border: 4px solid var(--card); display: grid; place-items: center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
         </span>{{nav.ask}}</a>
-      <a href="Spends.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Spends.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>{{nav.spends}}</a>
-      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg>{{nav.credit}}</a>
     </div>
   </nav>
@@ -204,18 +204,18 @@ button{font:inherit;color:inherit}
         <b id="amt" style="font-size: 15px; font-weight: 600">{{c.amtHead}}</b>
         <div role="radiogroup" aria-labelledby="amt" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
           <sc-for list="{{d.pills}}" as="p" hint-placeholder-count="3">
-            <button type="button" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="min-height: 56px; border-radius: 12px; border: 0; background: {{p.bg}}; color: {{p.ink}}; box-shadow: {{p.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px"><b style="font-size: 15.5px; font-weight: 700">{{p.amt}}</b><span style="font-size: 11.5px; opacity: .85">{{p.when}}</span></button>
+            <button type="button" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="min-height: 56px; border-radius: 12px; border: 0; background: {{p.bg}}; color: {{p.ink}}; box-shadow: {{p.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px"><b style="font-size: 15.5px; font-weight: 700">{{p.amt}}</b><span style="font-size: 13px; opacity: .85">{{p.when}}</span></button>
           </sc-for>
         </div>
         <button type="button" onClick="{{plan}}" aria-disabled="{{noPick}}" style="min-height: 50px; border-radius: 999px; border: 0; background: {{d.ctaBg}}; color: {{d.ctaInk}}; font-size: 15.5px; font-weight: 600; cursor: pointer">{{d.cta}}</button>
         <details style="border-top: 1px solid var(--hair); padding-top: 8px">
-          <summary style="min-height: 40px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{d.essLink}}</summary>
+          <summary style="min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{d.essLink}}</summary>
           <sc-for list="{{d.essRows}}" as="r" hint-placeholder-count="6">
             <div style="display: flex; justify-content: space-between; min-height: 34px; align-items: center; font-size: 14px; border-bottom: 1px solid var(--hair)"><span>{{r.l}}</span><span>{{r.v}}</span></div>
           </sc-for>
-          <span style="display: block; padding-top: 6px; font-size: 12.5px; color: var(--muted)">{{c.notCounted}}</span>
+          <span style="display: block; padding-top: 6px; font-size: 13px; color: var(--muted)">{{c.notCounted}}</span>
         </details>
-        <span style="font-size: 12px; color: var(--muted)">{{c.noMove}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.noMove}}</span>
       </section>
     </div>
   </sc-if>
@@ -231,7 +231,7 @@ button{font:inherit;color:inherit}
           <sc-for list="{{d.steps}}" as="s" hint-placeholder-count="5">
             <li style="display: flex; gap: 12px; padding: 10px 0; border-bottom: {{s.rule}}">
               <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: {{s.dotBg}}; color: {{s.dotInk}}; box-shadow: {{s.dotRing}}">{{s.mark}}</span>
-              <span style="flex: 1; display: grid; gap: 2px"><span style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 15px; font-weight: 600">{{s.t}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{s.stInk}}">{{s.st}}</span></span><span style="font-size: 13px; color: var(--ink2)">{{s.d}}</span></span>
+              <span style="flex: 1; display: grid; gap: 2px"><span style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 15px; font-weight: 600">{{s.t}}</b><span style="font-size: 13px; font-weight: 600; color: {{s.stInk}}">{{s.st}}</span></span><span style="font-size: 13px; color: var(--ink2)">{{s.d}}</span></span>
             </li>
           </sc-for>
         </ol>
@@ -247,7 +247,7 @@ button{font:inherit;color:inherit}
           <button type="button" aria-label="{{c.close}}" onClick="{{closeSheets}}" style="width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
         <sc-for list="{{d.policies}}" as="p" hint-placeholder-count="3">
           <div style="display: grid; gap: 3px; padding: 10px 0; border-bottom: {{p.rule}}">
-            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><b style="font-size: 15px; font-weight: 600">{{p.name}}</b><span style="flex: none; font-size: 12px; font-weight: 600; color: {{p.tagInk}}; background: {{p.tagBg}}; border-radius: 999px; padding: 2px 8px">{{p.tag}}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><b style="font-size: 15px; font-weight: 600">{{p.name}}</b><span style="flex: none; font-size: 13px; font-weight: 600; color: {{p.tagInk}}; background: {{p.tagBg}}; border-radius: 999px; padding: 2px 8px">{{p.tag}}</span></div>
             <span style="font-size: 13px; color: var(--muted)">{{p.sub}}</span>
             <span style="font-size: 13.5px; color: var(--ink2)">{{p.fact}}</span>
             <sc-if value="{{p.hasAct}}" hint-placeholder-val="{{ true }}">
@@ -264,7 +264,7 @@ button{font:inherit;color:inherit}
             <button type="button" onClick="{{unremind}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.undo}}</button>
           </div>
         </sc-if>
-        <span style="font-size: 12.5px; color: var(--muted); padding-top: 6px">{{c.coverNote}} {{disc}}</span>
+        <span style="font-size: 13px; color: var(--muted); padding-top: 6px">{{c.coverNote}} {{disc}}</span>
         <a href="Voice.dc.html" style="margin-top: 6px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>{{c.askCover}}</a>
       </section>
     </div>
@@ -287,7 +287,7 @@ button{font:inherit;color:inherit}
         </ol>
         <button type="button" onClick="{{addCas}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.casChoose}}</button>
         <button type="button" onClick="{{addCas}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; font-weight: 600; color: var(--link); cursor: pointer">{{c.casSample}}</button>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.casPrivacy}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.casPrivacy}}</span>
       </section>
     </div>
   </sc-if>
@@ -317,7 +317,7 @@ button{font:inherit;color:inherit}
   <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
     <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 14.5px">
       <span style="flex: 1">{{toastText}}</span>
-      <button type="button" onClick="{{hideToast}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer">{{c.ok}}</button>
+      <button type="button" onClick="{{hideToast}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer">{{c.ok}}</button>
     </div>
   </sc-if>
 </div>
@@ -370,7 +370,7 @@ class Component extends DCLogic {
       planCta: 'Plan a monthly amount', change: 'Change', savedWith: 'Saved with Munim', todayLink: 'Today ›',
       workQ: 'Is your investing working?', aYear: 'a year', xrayLink: 'X-ray ›',
       addCasBody: "Add your mutual fund statement (CAS) to see your real return, how it compares with your funds', and what fees cost you.", addCas: 'Add CAS', addCasNote: 'Read on your phone; the password is never stored.',
-      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', chartYou: 'You', chartPut: 'Put in', chartIdx: 'Nifty 50', chartNote: 'Sample family: made-up funds against real Nifty 50 index fund prices, same amounts on the same dates. Values between statements are estimated.', xrayCta: 'See your portfolio X-ray', taxShort: 'Possible tax saving', safetyShort: 'Emergency fund', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
+      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', chartYou: 'You', chartPut: 'Put in', chartIdx: 'Nifty 50', chartNote: 'Sample family: made-up funds against real Nifty 50 index fund prices, same amounts on the same dates. Values between statements are estimated.', xrayCta: 'See your portfolio X-ray', taxShort: 'Tax you may save', safetyShort: 'Emergency fund', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
       planTitle: 'Plan your emergency fund', close: 'Close', orbitNote: "Your Orbit loan can't be prepaid until 20 Dec, so spare money goes here first.",
       amtHead: 'Add on salary day each month', notCounted: 'Not counted: food delivery, dining, shopping, subscriptions, travel. The debt fund counts because it can be withdrawn in a few days.',
       noMove: 'No money moves in the demo. Munim reminds you on salary day.',

@@ -102,7 +102,7 @@ export default function SundayCall(props) {
                   <div style={{"display": "flex", "justifyContent": "space-between", "alignItems": "center", "gap": "8px", "padding": "10px 0", "borderBottom": "1px solid var(--hair)"}}><span style={{"fontSize": "15px"}}>{r?.l}</span><b style={{"fontSize": "15px", "fontWeight": "600"}}>{r?.v}</b></div>
                 </Fragment>))}</div>
             </>)}{!!(V.b?.hasNote) && (<>
-              <span style={{"fontSize": "12.5px", "color": "var(--muted)"}}>{V.b?.note}</span>
+              <span style={{"fontSize": "13px", "color": "var(--muted)"}}>{V.b?.note}</span>
             </>)}{!!(V.b?.isDecision) && (<>
               <div style={{"display": "grid", "marginTop": "6px"}}>{!!(V.notDecided) && (<>
                   <button type="button" onClick={V.decide} style={{"minHeight": "52px", "borderRadius": "999px", "border": "0", "background": "var(--btn)", "color": "var(--on-btn)", "fontSize": "16px", "fontWeight": "600", "cursor": "pointer"}}>{V.c?.review}</button>
@@ -112,7 +112,7 @@ export default function SundayCall(props) {
                 </>)}</div>
             </>)}<div style={{"display": "flex", "justifyContent": "space-between", "marginTop": "auto", "paddingTop": "6px"}}><button type="button" onClick={V.back} aria-label={V.c?.prev} style={{"minHeight": "44px", "padding": "0 10px", "marginLeft": "-10px", "border": "0", "background": "transparent", "fontSize": "14.5px", "fontWeight": "600", "color": V.backInk, "cursor": "pointer"}}>{V.c?.back}</button><button type="button" onClick={V.next} style={{"minHeight": "44px", "padding": "0 18px", "borderRadius": "999px", "border": "0", "background": "var(--tint)", "color": "var(--ink)", "fontSize": "14.5px", "fontWeight": "600", "cursor": "pointer"}}>{V.nextLabel}</button></div></section>
           {!!(V.listening) && (<>
-            <div style={{"flex": "none", "borderLeft": "3px solid var(--link)", "padding": "2px 0 2px 12px", "display": "grid", "gap": "4px", "position": "relative"}}><span style={{"fontSize": "12.5px", "fontWeight": "600", "color": "var(--link)"}}>{V.c?.speaking}</span><span style={{"fontSize": "15.5px", "lineHeight": "1.45", "color": "var(--ink2)"}}>{V.b?.caption}</span></div>
+            <div style={{"flex": "none", "borderLeft": "3px solid var(--link)", "padding": "2px 0 2px 12px", "display": "grid", "gap": "4px", "position": "relative"}}><span style={{"fontSize": "13px", "fontWeight": "600", "color": "var(--link)"}}>{V.c?.speaking}</span><span style={{"fontSize": "15.5px", "lineHeight": "1.45", "color": "var(--ink2)"}}>{V.b?.caption}</span></div>
           </>)}
         </>)}{!!(V.isLoading) && (<>
           <section aria-busy="true" aria-label={V.c?.preparing} style={{"flex": "none", "background": "var(--card)", "borderRadius": "24px", "padding": "18px", "display": "grid", "gap": "12px", "minHeight": "340px", "alignContent": "start", "boxShadow": "0 0 0 1px var(--hair)"}}><span className="skel" style={{"height": "14px", "width": "38%"}}></span><span className="skel" style={{"height": "32px", "width": "75%"}}></span><span className="skel" style={{"height": "14px", "width": "90%"}}></span><span className="skel" style={{"height": "14px", "width": "60%"}}></span><span style={{"marginTop": "18px", "fontSize": "14px", "color": "var(--muted)"}}>{V.c?.loading}</span></section>
@@ -125,7 +125,7 @@ export default function SundayCall(props) {
                 <span className="ring"></span>
                 <span className="ring ring2"></span>
               </>)}<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button><button type="button" style={{"justifySelf": "end", "minHeight": "44px", "padding": "0 12px", "borderRadius": "999px", "border": "0", "boxShadow": "inset 0 0 0 1px var(--hair2)", "background": "transparent", "color": "var(--ink)", "fontSize": "14px", "fontWeight": "600", "cursor": "pointer", "display": "inline-flex", "alignItems": "center", "gap": "6px"}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v7h16v-7" /><path d="M12 3v12M7 8l5-5 5 5" /></svg>{V.c?.voiceNote}</button></div>
-          <span style={{"flex": "none", "textAlign": "center", "fontSize": "12.5px", "color": "var(--muted)", "position": "relative"}}>{V.c?.micHint}</span>
+          <span style={{"flex": "none", "textAlign": "center", "fontSize": "13px", "color": "var(--muted)", "position": "relative"}}>{V.c?.micHint}</span>
         </>)}</div></div>
   </>);
 }
