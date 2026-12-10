@@ -26,6 +26,12 @@ describe('design review fixes (10 Dec)', () => {
       expect(latin(text(render(Recaps, { variant: 'bharat', state }))), `Recaps/${state}`).toEqual([]);
       expect(latin(text(render(MonthClose, { variant: 'bharat', state }))), `MonthClose/${state}`).toEqual([]);
     }
+    // steps 2 to 6 of the month close live in screen state, so also check the designs' own markup: no English text left outside the copy tables
+    for (const f of ['designs/Recaps.dc.html', 'designs/MonthClose.dc.html']) {
+      const d = src(f); const body = d.slice(d.indexOf('</helmet>'), d.indexOf('<script type="text/x-dc"'));
+      const words = body.replace(/<[^>]+>/g, '|').replace(/\{\{[^}]*\}\}/g, '').match(/[A-Za-z]{3,}/g) ?? [];
+      expect(words, f).toEqual([]);
+    }
     expect(text(render(Recaps, { variant: 'standard', state: 'ready' }))).toContain('Next Sunday Money Call'); // English unchanged
     expect(text(render(MonthClose, { variant: 'standard', state: 'ready' }))).toContain('September report card');
   });

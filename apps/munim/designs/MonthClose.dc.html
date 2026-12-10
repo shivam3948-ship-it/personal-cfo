@@ -119,10 +119,10 @@ button{font:inherit;color:inherit}
       <sc-if value="{{is.subs}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 4px">
           <b class="serif" style="font-size: 26px; line-height: 1.12">{{c.k22}}</b>
-          <span style="font-size: 14.5px; color: var(--ink2); margin-bottom: 4px">Keep or cancel each one. {{savedLine}}</span>
+          <span style="font-size: 14.5px; color: var(--ink2); margin-bottom: 4px">{{keepLine}} {{savedLine}}</span>
           <sc-for list="{{subs}}" as="sub" hint-placeholder-count="7">
             <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--hair)">
-              <span style="display: grid; flex: 1; min-width: 0"><b style="font-size: 15px; font-weight: 600; text-decoration: {{sub.strike}}; color: {{sub.ink}}">{{sub.name}}</b><span style="font-size: 13px; color: var(--muted)">{{sub.price}} · {{sub.year}} a year{{sub.note}}</span></span>
+              <span style="display: grid; flex: 1; min-width: 0"><b style="font-size: 15px; font-weight: 600; text-decoration: {{sub.strike}}; color: {{sub.ink}}">{{sub.name}}</b><span style="font-size: 13px; color: var(--muted)">{{sub.price}} · {{sub.year}}{{perYear}}{{sub.note}}</span></span>
               <button type="button" onClick="{{sub.toggle}}" aria-pressed="{{sub.cancel}}" style="min-height: 44px; min-width: 76px; border-radius: 999px; border: 0; background: {{sub.btnBg}}; color: {{sub.btnInk}}; box-shadow: {{sub.btnRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{sub.btn}}</button>
             </div>
           </sc-for>
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit}
             <span aria-hidden="true" style="position: absolute; right: -40px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: #F2A93B"></span>
             <span style="position: relative; font-size: 13px; color: #CFE8E3">{{c.k37}}</span>
             <b class="serif" style="position: relative; font-size: 30px; line-height: 1.1">{{c.k38}}</b>
-            <span style="position: relative; font-size: 15px">14-day streak · {{cutCount}} · autopay every day</span>
+            <span style="position: relative; font-size: 15px">{{streakLine}} · {{cutCount}} · {{autoLine}}</span>
           </div>
           <span style="font-size: 13.5px; color: var(--muted)">{{c.k39}}</span>
           <span style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600">{{c.k40}}</span>
@@ -235,7 +235,7 @@ class Component extends DCLogic {
     var ready = stt === 'ready';
     return {
       theme: this.props.theme ?? 'light', c: C,
-      isReady: ready, isLoading: stt === 'loading', isError: stt === 'error', isEmpty: stt === 'empty',
+      isReady: ready, keepLine: T('Keep or cancel each one.', 'हर एक को रखें या बंद करें।'), perYear: T(' a year', ' सालाना'), streakLine: T('14-day streak', '14 दिन का स्ट्रीक'), autoLine: T('autopay every day', 'रोज़ ऑटोपे'), isLoading: stt === 'loading', isError: stt === 'error', isEmpty: stt === 'empty',
       retry: function () { self.setState({ retried: true }); },
       st: { heading: ready ? heads[s.step] : T('September report card', 'सितंबर का रिपोर्ट कार्ड'), kicker: kick[s.step] }, is: is, subs: subs,
       savedLine: n ? (hi ? n + ' बंद करने से साल में ' + fmt(saved) + ' बचेंगे।' : 'Cancelling ' + n + ' saves ' + fmt(saved) + ' a year.') : '',
