@@ -1,8 +1,11 @@
-// The Credit tab's view (D-094, 8 Nov): what you owe, what's due next, each card and loan, and the credit score when a report
-// exists. Numbers from @core/finance/credit; this file only words them, in English and Hindi. Facts and how card interest
+// The Credit tab's view (D-094, 8 Nov): what's due next, what you owe, each card and loan, and the credit score when a report
+// exists. Since 10 Dec the dates come first, with the expected salary date among them and one line saying whether the bank
+// balance covers what's due before it; that line is the engine's cashflowCheck (the same check Ask answers from), unchanged. Numbers from @core/finance/credit; this file only words them, in English and Hindi. Facts and how card interest
 // works, nothing about which product to take (docs/03 §3 is about securities; no lender or card is suggested).
 import type { Dataset } from '@core/types';
 import { creditPicture } from '@core/finance/credit';
+import { cashflowCheck } from '@core/finance/picture';
+import { addDays } from '@core/dates';
 import { inr } from '@core/money';
 import { billLines } from './todayMine';
 import { cleanMerchant } from './spends';
@@ -42,13 +45,46 @@ export function buildCredit(ds: Dataset, _s?: unknown, today?: string) {
   const seen = c.seenEmis.map((e) => ({
     name: cleanMerchant(e.payee).replace(/[A-Z]{0,4}\d{6,}/gi, '').replace(/\s+/g, ' ').trim(), line: `${R0(e.amount)} every month, around the ${ord(e.day)} · seen in ${e.months} months`, lineHi: `हर महीने क़रीब ${e.day} तारीख़ को ${R0(e.amount)} · ${e.months} महीनों में दिखा`,
   }));
-  const due = c.due.map((d) => ({ date: `${d.approx ? '~' : ''}${dm(d.date)}`, dateHi: `${d.approx ? '~' : ''}${dmHi(d.date)}`, label: d.kind === 'emi' && d.approx ? cleanMerchant(d.label).replace(/[A-Z]{0,4}\d{6,}/gi, '').replace(/\s+/g, ' ').trim() : d.label, what: d.kind === 'card' ? 'Card bill' : 'EMI', whatHi: d.kind === 'card' ? 'कार्ड बिल' : 'EMI', amount: inr(d.amount, 'auto') }));
+  const due = c.due.map((d) => ({ iso: d.date, date: `${d.approx ? '~' : ''}${dm(d.date)}`, dateHi: `${d.approx ? '~' : ''}${dmHi(d.date)}`, label: d.kind === 'emi' && d.approx ? cleanMerchant(d.label).replace(/[A-Z]{0,4}\d{6,}/gi, '').replace(/\s+/g, ' ').trim() : d.label, what: d.kind === 'card' ? 'Card bill' : 'EMI', whatHi: d.kind === 'card' ? 'कार्ड बिल' : 'EMI', amount: inr(d.amount, 'auto') }));
+  // ---- the dates up to payday, and whether the bank covers them ----
+  // The phone's date when the statements are older than it, the way creditPicture counts its due dates.
+  const now = today && today > c.asOf ? today : c.asOf;
+  const cf = cashflowCheck(ds);
+  // The salary marker only while the expected date is still ahead.
+  const payday = cf.nextSalary && cf.nextSalary > now ? { iso: cf.nextSalary, date: dm(cf.nextSalary), dateHi: dmHi(cf.nextSalary) } : null;
+  // The engine's window: after the statements' last date, up to the expected salary; with no salary, the 21 days after that date.
+  const until = cf.nextSalary ?? addDays(c.asOf, 21);
+  const inWindow = (iso: string) => (cf.nextSalary ? iso < until : iso <= until);
+  const ahead = c.due.filter((d) => inWindow(d.date));
+  // The cover line is shown only when it is true as written: there is a bank balance, the window has not passed, and every
+  // card bill and EMI listed above it inside the window is one the engine counted. cashflowCheck does not count EMIs that
+  // are only seen leaving the bank (no loan paper), so with one of those ahead there is no line rather than a wrong one.
+  const counted = ahead.every((d) => cf.dues.some((u) => u.kind === d.kind && u.date === d.date && u.amount === d.amount));
+  const open = cf.nextSalary ? !!payday : now <= until;
+  const A = (p: number) => inr(p, 'auto');
+  const cover = cf.balance !== null && cf.balanceAfterDues !== null && cf.balanceDate && open && ahead.length > 0 && counted ? (() => {
+    const ok = cf.balanceAfterDues! >= 0, stale = cf.balanceDate! !== now, n = cf.dues.length;
+    // whole rupees in the sentence; the math below it keeps the paise, so its three lines add up exactly
+    const g = Math.abs(cf.balanceAfterDues!), bal = inr(cf.balance!), gap = g < 100 ? A(g) : inr(g), bd = dm(cf.balanceDate!), bdHi = dmHi(cf.balanceDate!);
+    const win = cf.nextSalary ? 'before salary' : `by ${dm(until)}`, winHi = cf.nextSalary ? 'सैलरी से पहले' : `${dmHi(until)} तक`;
+    return {
+      ok,
+      line: ok ? `${bal} in the bank${stale ? ` on ${bd}` : ''} covers everything due ${win} ✓` : `Short by ${gap} for what’s due ${win}${stale ? `, going by ${bal} in the bank on ${bd}` : ''}`,
+      lineHi: `${stale ? `${bdHi} को बैंक में ${bal} थे।` : ok ? `बैंक में ${bal} हैं।` : ''} ${winHi} जो भरना है, ${ok ? 'वह सब इससे हो जाएगा ✓' : `उसमें ${gap} कम पड़ेंगे`}`.trim(),
+      bankLabel: `In the bank (${bd})`, bankLabelHi: `बैंक में (${bdHi})`, bank: A(cf.balance!),
+      dueLabel: `Due ${win} · ${n} payment${n === 1 ? '' : 's'}`, dueLabelHi: `${winHi} भरना है · ${n} भुगतान`, total: `−${A(cf.duesTotal)}`,
+      items: cf.dues.map((u) => ({ date: dm(u.date), dateHi: dmHi(u.date), title: u.title, titleHi: u.titleHi, amount: A(u.amount) })),
+      leftLabel: ok ? 'Left' : 'Short', leftLabelHi: ok ? 'बचेंगे' : 'कम पड़ेंगे', left: A(g),
+      note: 'Day-to-day spending (food, cabs, groceries) is not included.', noteHi: 'रोज़मर्रा का खर्च (खाना, आना-जाना, किराना) इसमें नहीं गिना।',
+    };
+  })() : null;
   const sc = c.score;
   const score = sc ? {
     score: sc.score, asOf: sc.asOf,
     change: sc.change === null ? '' : sc.change < 0 ? `down ${-sc.change} since the last report` : sc.change > 0 ? `up ${sc.change} since the last report` : 'no change since the last report',
     changeHi: sc.change === null ? '' : sc.change < 0 ? `पिछली रिपोर्ट से ${-sc.change} कम` : sc.change > 0 ? `पिछली रिपोर्ट से ${sc.change} ज़्यादा` : 'पिछली रिपोर्ट जितना',
     down: (sc.change ?? 0) < 0,
+    short: !sc.change ? '' : sc.change < 0 ? `down ${-sc.change}` : `up ${sc.change}`, shortHi: !sc.change ? '' : sc.change < 0 ? `${-sc.change} कम` : `${sc.change} ज़्यादा`,
     util: sc.utilisationReported !== null ? `Card use on the report: ${sc.utilisationReported}% of your limit` : '', utilHi: sc.utilisationReported !== null ? `रिपोर्ट में कार्ड इस्तेमाल: लिमिट का ${sc.utilisationReported}%` : '',
     enq: sc.enquiriesLast90Days.length ? `${sc.enquiriesLast90Days.length} new loan or card application${sc.enquiriesLast90Days.length === 1 ? '' : 's'} in 90 days` : '',
     enqHi: sc.enquiriesLast90Days.length ? `90 दिन में ${sc.enquiriesLast90Days.length} नए लोन या कार्ड आवेदन` : '',
@@ -59,6 +95,7 @@ export function buildCredit(ds: Dataset, _s?: unknown, today?: string) {
       owe: R0(c.owe.total), oweCards: R0(c.owe.cards), oweLoans: R0(c.owe.loans), hasLoans: c.owe.loans > 0,
       monthly: c.monthlyEmi ? R0(c.monthlyEmi) : '', share: c.emiShareOfSalary,
       due, cards, loans, seen, score, asOf: c.asOf,
+      today: dm(now), todayHi: dmHi(now), payday, cover,
     },
   };
 }

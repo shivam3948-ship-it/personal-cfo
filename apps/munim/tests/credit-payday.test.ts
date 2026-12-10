@@ -1,0 +1,180 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { loadDemo } from '@core/demo';
+import { emptyDataset, type Dataset, type Txn } from '@core/types';
+import { finalise } from '@core/ingest/finalise';
+import { creditPicture } from '@core/finance/credit';
+import { cashflowCheck } from '@core/finance/picture';
+import { inr } from '@core/money';
+import { tellsToExit } from '@/lib/agent/tradeWords';
+import { buildCredit } from '@/lib/views/credit';
+import Credit from '@/screens/Credit';
+
+// The Credit tab since 10 Dec: the dates up to payday first, and one line saying whether the bank covers what's due before it.
+// Every figure on the screen is the engine's (testing rule D-076); the cover line is cashflowCheck, shown only when it is true as written.
+const text = (html: string) => html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+const render = (data: unknown, variant: 'standard' | 'bharat' = 'standard', open = 'none') => text(renderToStaticMarkup(createElement(Credit as never, { theme: 'light', variant, open, data } as never)));
+const A = (p: number) => inr(p, 'auto');
+const paise = (s: string) => Math.round(parseFloat(s.replace(/[−₹,]/g, '')) * 100);
+type Cover = { ok: boolean; line: string; lineHi: string; bank: string; total: string; left: string; dueLabel: string; dueLabelHi: string; leftLabel: string; items: { date: string; title: string; amount: string }[] } | null;
+type CR = { cover: Cover; payday: { iso: string; date: string } | null; due: { iso: string; date: string }[]; today: string };
+const cr = (ds: Dataset, today?: string) => buildCredit(ds, undefined, today).CR as unknown as CR;
+
+// A first-time saver's month: no salary credit, money in and out by UPI, one card. Synthetic, like every test dataset.
+const upi = (o: { balance: number; emi?: boolean }): Dataset => {
+  let n = 0, bal = o.balance + 2000000;
+  const row = (date: string, desc: string, amount: number, dir: 'debit' | 'credit'): Txn => {
+    bal += dir === 'credit' ? amount : -amount;
+    return { id: `u${++n}`, date, desc, amount, dir, balance: bal, account: 'bank:4521', source: 'bank_statement', sourceFile: 'b.pdf' };
+  };
+  const txns: Txn[] = [];
+  const emi = (d: string) => { if (o.emi) txns.push(row(d, 'ACH D- EXAMPLE FINSERV EMI 77120045', 215000, 'debit')); };
+  emi('2026-08-03');
+  txns.push(row('2026-08-06', 'UPI/CR/622011/RAMESH TRADERS', 1450000, 'credit'), row('2026-08-09', 'UPI/622019/KIRANA STORE', 380000, 'debit'), row('2026-08-21', 'UPI/CR/623301/SUNITA DEVI', 600000, 'credit'), row('2026-08-24', 'UPI/623377/MOBILE RECHARGE', 29900, 'debit'));
+  emi('2026-09-03');
+  txns.push(row('2026-09-11', 'UPI/CR/625410/RAMESH TRADERS', 900000, 'credit'), row('2026-09-12', 'UPI/625418/KIRANA STORE', 412000, 'debit'), row('2026-09-28', 'UPI/627001/CHEMIST', 64000, 'debit'));
+  emi('2026-10-03');
+  txns.push(row('2026-10-02', 'UPI/CR/628120/SUNITA DEVI', 1100000, 'credit'), row('2026-10-14', 'UPI/629904/KIRANA STORE', 355000, 'debit'));
+  const last = row('2026-10-20', 'UPI/630017/PETROL PUMP', 50000, 'debit');
+  last.balance = o.balance; // the closing balance this case is about
+  txns.push(last);
+  txns.push({ id: 'c1', date: '2026-10-05', desc: 'CLOTH HOUSE', amount: 420000, dir: 'debit', account: 'card:1234', source: 'card_statement', sourceFile: 'c.pdf' });
+  const d: Dataset = { ...emptyDataset(), accounts: [{ id: 'bank:4521', kind: 'bank', label: 'Example Bank ••4521', last4: '4521' }, { id: 'card:1234', kind: 'card', label: 'Example Bank credit card ••1234', last4: '1234' }],
+    cardStatements: [{ account: 'card:1234', file: 'c.pdf', periodStart: '2026-09-19', periodEnd: '2026-10-18', dueDate: '2026-11-05', prevBalance: 0, payments: 0, purchases: 420000, credits: 0, charges: 0, totalDue: 420000, minDue: 21000 }], txns };
+  finalise(d); return d;
+};
+
+describe('Credit tab: dates up to payday', () => {
+  it('sample family: the salary date sits among the dues, and the cover line and its math are cashflowCheck’s figures', async () => {
+    const ds = await loadDemo(); const cf = cashflowCheck(ds); const c = creditPicture(ds); const v = cr(ds);
+    expect(cf.nextSalary).toBe('2026-11-01'); expect(v.payday?.iso).toBe(cf.nextSalary);
+    const cv = v.cover!;
+    expect(cv.ok).toBe(true);
+    expect(cv.bank).toBe(A(cf.balance!)); expect(cv.total).toBe(`−${A(cf.duesTotal)}`); expect(cv.left).toBe(A(cf.balanceAfterDues!));
+    expect(cv.items.map((i) => i.amount)).toEqual(cf.dues.map((u) => A(u.amount)));
+    expect(cv.items.map((i) => i.title)).toEqual(cf.dues.map((u) => u.title));
+    expect(cv.line).toBe(`${inr(cf.balance!)} in the bank covers everything due before salary ✓`);
+    expect(cv.dueLabel).toBe(`Due before salary · ${cf.dues.length} payments`);
+    // the math adds up exactly, twice over: the listed payments make the total, and bank − total = left
+    expect(cv.items.reduce((a, i) => a + paise(i.amount), 0)).toBe(paise(cv.total));
+    expect(paise(cv.bank) - paise(cv.total)).toBe(paise(cv.left));
+    // every card bill and EMI drawn before the salary marker is one the engine counted
+    for (const d of c.due.filter((x) => x.date < cf.nextSalary!)) expect(cf.dues.some((u) => u.date === d.date && u.amount === d.amount)).toBe(true);
+
+    const en = render(buildCredit(ds));
+    const order = ['Due next', 'Today · 15 Oct', '20 Oct · Orbit Finserv', '24 Oct · Credit card ••9012', 'Around 1 Nov · salary expected', '5 Nov · Kestrel Auto Finance', cv.line, 'Show the math', 'What you owe', 'Cards and loans', '1 card · 2 loans', 'Credit score', '768 · down 23'];
+    const at = order.map((s) => en.indexOf(s));
+    expect(at.every((i) => i >= 0), `missing: ${order.filter((_, i) => at[i] < 0).join(' | ')}`).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at); // the dates first, the total second, the parts last
+    expect(en).not.toContain(cv.left); // the math stays closed until asked for
+
+    const math = render(buildCredit(ds), 'standard', 'math');
+    for (const s of ['Hide math', `In the bank (15 Oct) ${cv.bank}`, `Due before salary · 5 payments ${cv.total}`, `Left ${cv.left}`, 'Day-to-day spending (food, cabs, groceries) is not included.']) expect(math).toContain(s);
+    for (const u of cf.dues) expect(math).toContain(`${u.title} ${A(u.amount)}`);
+  });
+
+  it('sample family in Hindi: the same figures, and none of the English lines', async () => {
+    const ds = await loadDemo(); const cv = cr(ds).cover!;
+    const hi = render(buildCredit(ds), 'bharat', 'math');
+    for (const s of ['आगे क्या भरना है', 'आज · 15 अक्टूबर', 'लगभग 1 नवंबर · सैलरी आने की उम्मीद', cv.lineHi, 'हिसाब छिपाएँ', 'बैंक में (15 अक्टूबर)', 'सैलरी से पहले भरना है · 5 भुगतान', 'बचेंगे', 'कार्ड और लोन', '1 कार्ड · 2 लोन', '768 · 23 कम']) expect(hi).toContain(s);
+    expect(cv.lineHi).toBe(`बैंक में ${cv.line.split(' ')[0]} हैं। सैलरी से पहले जो भरना है, वह सब इससे हो जाएगा ✓`);
+    for (const s of [cv.bank, cv.total, cv.left]) expect(hi).toContain(s);
+    for (const s of ['Due next', 'Today', 'salary expected', 'Show the math', 'Hide math', 'in the bank', 'Left', 'payments', 'Cards and loans', 'What you owe', 'Credit score', 'down 23']) expect(hi).not.toContain(s);
+    expect(hi).not.toMatch(/NaN|undefined|null/);
+  });
+
+  it('the sheets: each card and loan keeps its words, one open at a time; the score keeps its three lines', async () => {
+    const ds = await loadDemo(); const c = creditPicture(ds);
+    for (const v of ['standard', 'bharat'] as const) {
+      const t = render(buildCredit(ds), v, 'parts');
+      for (const l of c.loans) expect(t).toContain(l.lender);
+      expect(t).toContain(inr(Math.round(c.owe.cards / 100) * 100)); expect(t).toContain(inr(Math.round(c.owe.loans / 100) * 100)); // the split moved into the sheet
+      expect(t).not.toMatch(/NaN|undefined|null/);
+    }
+    const en = render(buildCredit(ds), 'standard', 'parts');
+    expect(en).toContain('Minimum ₹1,817. Pay the full ₹36,343 by 24 Oct'); // the card opens first, with the minimum-due line beside the minimum (D-092)
+    expect(en).toContain('₹12,601 a month'); expect(en).not.toContain('left · 29 EMIs'); // the loans are closed rows
+    const score = render(buildCredit(ds), 'standard', 'score');
+    for (const s of ['down 23 since the last report', 'Card use on the report: 28.5% of your limit', '2 new loan or card applications in 90 days']) expect(score).toContain(s);
+  });
+
+  it('irregular income, UPI-heavy: no salary marker; the line is the engine’s 21-day check, dated', () => {
+    const ds = upi({ balance: 930000 }); const cf = cashflowCheck(ds); const v = cr(ds, '2026-10-22');
+    expect(cf.nextSalary).toBeNull(); expect(v.payday).toBeNull();
+    expect(cf.dues.map((u) => u.amount)).toEqual([420000]);
+    const cv = v.cover!;
+    expect(cv.ok).toBe(true);
+    expect(cv.line).toBe('₹9,300 in the bank on 20 Oct covers everything due by 10 Nov ✓'); // 20 Oct + 21 days; the balance is dated because the phone's date is later
+    expect(cv.lineHi).toBe('20 अक्टूबर को बैंक में ₹9,300 थे। 10 नवंबर तक जो भरना है, वह सब इससे हो जाएगा ✓');
+    expect(cv.bank).toBe(A(cf.balance!)); expect(cv.total).toBe(`−${A(cf.duesTotal)}`); expect(cv.left).toBe(A(cf.balanceAfterDues!));
+    expect(paise(cv.bank) - paise(cv.total)).toBe(paise(cv.left));
+    const en = render(buildCredit(ds, undefined, '2026-10-22'));
+    expect(en).toContain('Today · 22 Oct'); expect(en).toContain('5 Nov · Example Bank credit card ••1234'); expect(en).not.toContain('salary');
+    expect(en).toContain('1 card'); expect(en).toContain('Your credit report'); // no report: the fake door stays
+    const hi = render(buildCredit(ds, undefined, '2026-10-22'), 'bharat', 'math');
+    expect(hi).toContain('10 नवंबर तक भरना है · 1 भुगतान'); expect(hi).not.toContain('सैलरी');
+  });
+
+  it('not covered: a fact in words, with the engine’s shortfall and no instruction', () => {
+    const ds = upi({ balance: 250000 }); const cf = cashflowCheck(ds); const cv = cr(ds).cover!;
+    expect(cf.balanceAfterDues).toBe(-170000);
+    expect(cv.ok).toBe(false);
+    expect(cv.line).toBe('Short by ₹1,700 for what’s due by 10 Nov'); expect(cv.lineHi).toBe('10 नवंबर तक जो भरना है, उसमें ₹1,700 कम पड़ेंगे');
+    expect(cv.leftLabel).toBe('Short'); expect(cv.left).toBe(A(-cf.balanceAfterDues!));
+    const en = render(buildCredit(ds), 'standard', 'math');
+    expect(en).toContain('Short ₹1,700');
+    expect(en).not.toMatch(/\b(borrow|take a loan|move money|transfer|should|must)\b/i);
+  });
+
+  it('an EMI only seen leaving the bank is not in the engine’s check, so there is no cover line rather than a wrong one', () => {
+    const ds = upi({ balance: 930000, emi: true }); const cf = cashflowCheck(ds); const c = creditPicture(ds, '2026-10-22'); const v = cr(ds, '2026-10-22');
+    expect(c.seenEmis.length).toBe(1);
+    expect(c.due.some((d) => d.approx && d.date === '2026-11-03')).toBe(true); // drawn on the dates, inside the 21 days
+    expect(cf.dues.some((u) => u.amount === 215000)).toBe(false); // but not counted by cashflowCheck
+    expect(v.cover).toBeNull();
+    const en = render(buildCredit(ds, undefined, '2026-10-22'));
+    expect(en).toContain('~3 Nov'); expect(en).not.toContain('covers everything'); expect(en).not.toContain('Show the math');
+    expect(en).toContain('1 card · 1 other EMI'); expect(en).toContain('Plus 1 loan whose balance Munim can’t see yet');
+    expect(render(buildCredit(ds, undefined, '2026-10-22'), 'standard', 'parts')).toContain('EMI seen in your bank statement');
+  });
+
+  it('old statements: the balance is dated; once the expected salary date has passed there is no marker and no line', async () => {
+    const ds = await loadDemo();
+    const later = cr(ds, '2026-10-22');
+    expect(later.payday?.iso).toBe('2026-11-01'); expect(later.today).toBe('22 Oct');
+    expect(later.cover!.line).toContain('in the bank on 15 Oct covers everything due before salary');
+    expect(later.cover!.lineHi).toContain('15 अक्टूबर को बैंक में');
+    const past = cr(ds, '2026-11-02');
+    expect(past.payday).toBeNull(); expect(past.cover).toBeNull();
+    expect(render(buildCredit(ds, undefined, '2026-11-02'))).not.toMatch(/salary expected|covers everything|Short by/);
+  });
+
+  it('no bank statement: no line; nothing due: it says so, with no salary marker hanging alone', () => {
+    const cardOnly = upi({ balance: 930000 }); cardOnly.txns = cardOnly.txns.filter((t) => t.account.startsWith('card:')); cardOnly.accounts = cardOnly.accounts.filter((a) => a.kind === 'card'); finalise(cardOnly);
+    expect(cashflowCheck(cardOnly).balance).toBeNull(); expect(cr(cardOnly).cover).toBeNull();
+    const paid = upi({ balance: 930000 }); paid.cardStatements[0].payments = 0; paid.cardStatements[0].totalDue = 0; paid.cardStatements[0].minDue = 0; finalise(paid);
+    const v = cr(paid); expect(v.due.length).toBe(0); expect(v.cover).toBeNull();
+    const en = render(buildCredit(paid)); expect(en).toContain('No card bill or EMI ahead that Munim can see.'); expect(en).not.toContain('salary expected');
+    expect(render(buildCredit(paid), 'bharat')).toContain('अभी कोई कार्ड बिल या EMI आगे नहीं दिख रही।');
+  });
+
+  it('no instruction to sell, stop or exit anywhere on the screen or its sheets (D-051), and no lender or card is suggested (D-094)', async () => {
+    const ds = await loadDemo();
+    for (const v of ['standard', 'bharat'] as const) for (const open of ['none', 'math', 'parts', 'score']) {
+      const t = render(buildCredit(ds), v, open);
+      expect(tellsToExit(t), `${v}/${open}`).toBe(false);
+      expect(t).not.toMatch(/prepay|balance transfer|consolidat|refinanc/i);
+    }
+  });
+
+  it('the design keeps the floors: no text under 13px, no control under 44px', () => {
+    const src = readFileSync('designs/Credit.dc.html', 'utf8');
+    const sizes = [...src.matchAll(/font-size: ?([\d.]+)px/g)].map((m) => +m[1]).concat([...src.matchAll(/size: '([\d.]+)px'/g)].map((m) => +m[1]));
+    expect(sizes.length).toBeGreaterThan(20); expect(Math.min(...sizes)).toBeGreaterThanOrEqual(13);
+    const controls = [...src.matchAll(/<button[^>]*style="([^"]*)"/g)].map((m) => m[1]);
+    expect(controls.length).toBeGreaterThanOrEqual(7);
+    for (const s of controls) { const h = /(?:min-)?height: ?(\d+)px/.exec(s); expect(h, s.slice(0, 60)).not.toBeNull(); expect(+h![1]).toBeGreaterThanOrEqual(44); }
+  });
+});
