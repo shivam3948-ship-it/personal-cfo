@@ -31,12 +31,12 @@ class Component extends DCLogic {
     var C = hi ? {
       title: 'निवेश', asOf: asDHi ? asDHi + ' तक' : '', errLine: 'ताज़ा नहीं हो पाया। ' + (asDHi ? asDHi + ' तक के' : 'पिछले') + ' आँकड़े दिख रहे हैं।', retry: 'फिर कोशिश करें', loading: 'आपका पैसा जोड़ा जा रहा है…',
       emptyTitle: 'एक स्टेटमेंट से शुरू करें', emptyBody: 'बैंक स्टेटमेंट से मुनीम आपका इमरजेंसी फ़ंड और अगला कदम निकालता है। CAS से पता चलता है कि आपका निवेश असल में कैसा चल रहा है।',
-      emptyCta: 'बैंक स्टेटमेंट जोड़ें', emptyAlt: 'सैंपल डेटा से देखें', emptyNote: 'सब कुछ आपके फ़ोन पर ही पढ़ा जाता है।',
+      emptyCta: 'बैंक स्टेटमेंट जोड़ें', emptyAlt: 'नमूना डेटा से देखें', emptyNote: 'सब कुछ आपके फ़ोन पर ही पढ़ा जाता है।',
       pathAria: 'पैसे का रास्ता', pathHead: 'पैसे का रास्ता · 5 में से कदम 3', seeAll: 'सब देखें ›', step3: '5 में से कदम 3', nextTitle: 'इमरजेंसी फ़ंड को 6 महीने तक बढ़ाएँ',
       planCta: 'हर महीने की रक़म तय करें', change: 'बदलें', savedWith: 'मुनीम के साथ बचाए', todayLink: 'आज ›',
       workQ: 'क्या आपका निवेश काम कर रहा है?', aYear: 'सालाना', xrayLink: 'एक्स-रे ›',
       addCasBody: 'अपना म्यूचुअल फ़ंड स्टेटमेंट (CAS) जोड़ें। आपका असली रिटर्न, आपके फ़ंड से उसकी तुलना और फ़ीस का खर्च दिखेगा।', addCas: 'CAS जोड़ें', addCasNote: 'आपके फ़ोन पर ही पढ़ा जाता है; पासवर्ड कभी सेव नहीं होता।',
-      coverQ: 'कुछ अनहोनी हो तो कवर है?', yourInv: 'आपका निवेश', chartYou: 'आप', chartPut: 'लगाया', chartIdx: 'निफ़्टी 50', chartNote: 'सैंपल परिवार: काल्पनिक फ़ंड, असली निफ़्टी 50 इंडेक्स फ़ंड के भाव से तुलना, उन्हीं तारीख़ों पर उतनी ही रकम। स्टेटमेंट के बीच की वैल्यू अनुमानित है।', xrayCta: 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', taxShort: 'बच सकने वाला टैक्स', safetyShort: 'इमरजेंसी फ़ंड', coverShort: 'बीमा', coverReviewShort: '2 जाँचनी हैं', seeSteps: 'सभी 5 कदम देखें ›', coverLine: 'टर्म ₹1 करोड़ · हेल्थ ₹10 लाख', coverReview: '2 चीज़ें जाँचनी हैं', navAria: 'मुख्य',
+      coverQ: 'कुछ अनहोनी हो तो कवर है?', yourInv: 'आपका निवेश', chartYou: 'आप', chartPut: 'लगाया', chartIdx: 'निफ़्टी 50', chartNote: 'नमूना परिवार: काल्पनिक फ़ंड, असली निफ़्टी 50 इंडेक्स फ़ंड के भाव से तुलना, उन्हीं तारीख़ों पर उतनी ही रकम। स्टेटमेंट के बीच की वैल्यू अनुमानित है।', xrayCta: 'अपने पोर्टफ़ोलियो का एक्स-रे देखें', taxShort: 'बच सकने वाला टैक्स', safetyShort: 'इमरजेंसी फ़ंड', coverShort: 'बीमा', coverReviewShort: '2 जाँचनी हैं', seeSteps: 'सभी 5 कदम देखें ›', coverLine: 'टर्म ₹1 करोड़ · हेल्थ ₹10 लाख', coverReview: '2 चीज़ें जाँचनी हैं', navAria: 'मुख्य',
       planTitle: 'अपना इमरजेंसी फ़ंड प्लान करें', close: 'बंद करें', orbitNote: 'आपका Orbit लोन 20 दिसंबर से पहले चुकाया नहीं जा सकता, इसलिए बचा पैसा पहले यहाँ जाए।',
       amtHead: 'हर महीने सैलरी वाले दिन डालें', notCounted: 'नहीं गिना: फ़ूड डिलीवरी, बाहर खाना, शॉपिंग, सब्सक्रिप्शन, ट्रैवल। डेट फ़ंड गिना गया है, क्योंकि उससे कुछ ही दिनों में पैसा निकल सकता है।',
       noMove: 'डेमो में असली पैसा कहीं नहीं जाता। मुनीम सैलरी वाले दिन याद दिलाता है।',
@@ -45,18 +45,18 @@ class Component extends DCLogic {
       coverNote: 'ये बातें आपके पॉलिसी दस्तावेज़ों से हैं। सिर्फ़ कैटेगरी के स्तर की जानकारी: मुनीम पॉलिसी नहीं चुनता और पॉलिसी सरेंडर करने पर सलाह नहीं देता; यह काम लाइसेंस वाला सलाहकार कर सकता है।',
       askCover: 'मुनीम से मेरे कवर के बारे में पूछें',
       casTitle: 'अपना CAS जोड़ें', casIntro: 'एक ही PDF में आपके सारे म्यूचुअल फ़ंड होते हैं, हर फ़ंड हाउस के। यह मुफ़्त है और लगभग 5 मिनट लगते हैं।',
-      casChoose: 'CAS की PDF चुनें', casSample: 'सैंपल CAS से देखें', casPrivacy: 'आपके फ़ोन पर ही पढ़ा जाता है। PDF और उसका पासवर्ड फ़ोन से बाहर नहीं जाते; मुनीम सिर्फ़ फ़ंड के कुल आँकड़े रखता है, बिना आपकी पहचान के।',
+      casChoose: 'CAS की PDF चुनें', casSample: 'नमूना CAS से देखें', casPrivacy: 'आपके फ़ोन पर ही पढ़ा जाता है। PDF और उसका पासवर्ड फ़ोन से बाहर नहीं जाते; मुनीम सिर्फ़ फ़ंड के कुल आँकड़े रखता है, बिना आपकी पहचान के।',
       holdAria: 'होल्डिंग गलत दिख रही हैं?', holdTitle: 'क्या गलत लग रहा है?', stop: '।', wrongAria: 'क्या गलत लग रहा है', newerCas: 'नया CAS जोड़ें', ok: 'ठीक है'
     } : {
       title: 'Invest', asOf: asD ? 'As of ' + asD : '', errLine: 'Couldn’t refresh. Showing ' + (asD ? 'numbers as of ' + asD : 'your last numbers') + '.', retry: 'Retry', loading: 'Adding up your money…',
-      emptyTitle: 'Start with one statement', emptyBody: 'From your bank statement, Munim works out your safety net and your next move. From your CAS, how your investing is really doing.',
+      emptyTitle: 'Start with one statement', emptyBody: 'From your bank statement, Munim works out your emergency fund and your next move. From your CAS, how your investing is really doing.',
       emptyCta: 'Add bank statement', emptyAlt: 'Try with sample data', emptyNote: 'Everything is read on your phone.',
-      pathAria: 'Money path', pathHead: 'Money path · step 3 of 5', seeAll: 'See all ›', step3: 'step 3 of 5', nextTitle: 'Grow your safety net to 6 months',
+      pathAria: 'Money path', pathHead: 'Money path · step 3 of 5', seeAll: 'See all ›', step3: 'step 3 of 5', nextTitle: 'Grow your emergency fund to 6 months',
       planCta: 'Plan a monthly amount', change: 'Change', savedWith: 'Saved with Munim', todayLink: 'Today ›',
       workQ: 'Is your investing working?', aYear: 'a year', xrayLink: 'X-ray ›',
       addCasBody: "Add your mutual fund statement (CAS) to see your real return, how it compares with your funds', and what fees cost you.", addCas: 'Add CAS', addCasNote: 'Read on your phone; the password is never stored.',
-      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', chartYou: 'You', chartPut: 'Put in', chartIdx: 'Nifty 50', chartNote: 'Sample family: made-up funds against real Nifty 50 index fund prices, same amounts on the same dates. Values between statements are estimated.', xrayCta: 'See your portfolio X-ray', taxShort: 'Tax you could save', safetyShort: 'Safety net', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
-      planTitle: 'Plan your safety net', close: 'Close', orbitNote: "Your Orbit loan can't be prepaid until 20 Dec, so spare money goes here first.",
+      coverQ: 'Covered if something goes wrong?', yourInv: 'Your investments', chartYou: 'You', chartPut: 'Put in', chartIdx: 'Nifty 50', chartNote: 'Sample family: made-up funds against real Nifty 50 index fund prices, same amounts on the same dates. Values between statements are estimated.', xrayCta: 'See your portfolio X-ray', taxShort: 'Possible tax saving', safetyShort: 'Emergency fund', coverShort: 'Insurance', coverReviewShort: '2 to review', seeSteps: 'See all 5 steps ›', coverLine: 'Term ₹1 crore · health ₹10 lakh', coverReview: '2 things to review', navAria: 'Main',
+      planTitle: 'Plan your emergency fund', close: 'Close', orbitNote: "Your Orbit loan can't be prepaid until 20 Dec, so spare money goes here first.",
       amtHead: 'Add on salary day each month', notCounted: 'Not counted: food delivery, dining, shopping, subscriptions, travel. The debt fund counts because it can be withdrawn in a few days.',
       noMove: 'No money moves in the demo. Munim reminds you on salary day.',
       pathTitle: 'Your money path', pathNote: 'Guidance, never a gate. You can do anything at any step.',
@@ -147,7 +147,7 @@ class Component extends DCLogic {
     var wrongOpts = [['missing', 'A fund is missing'], ['value', 'A value looks off'], ['notmine', 'A fund isn’t mine']].map(function (o) { var on = s.wrong === o[0], cs = chip(on); return { t: hi ? WRONG_HI[o[0]] : o[1], on: on, bg: cs.bg, ink: cs.ink, ring: cs.ring, pick: function () { self.setState({ wrong: o[0] }); } }; });
     var d = {
       nextKicker: casOn ? 'Spare money' : 'Your next move',
-      bankW: pct(BANK), fundW: pct(debtFund), efLabel: 'Safety net ' + R(have) + ' of ' + R(target), efHave: R(have) + ' of ' + R(target), efMonths: mCov + ' of 6 months',
+      bankW: pct(BANK), fundW: pct(debtFund), efLabel: 'Emergency fund ' + R(have) + ' of ' + R(target), efHave: R(have) + ' of ' + R(target), efMonths: mCov + ' of 6 months',
       gapLine: R(gap) + ' to go (' + R(BANK) + ' in the bank' + (debtFund ? ' + ' + R(debtFund) + ' debt fund' : '') + ').',
       pills: pills, cta: s.pick ? 'Plan ' + R(s.pick) + ' a month' : 'Pick an amount', ctaBg: s.pick ? 'var(--btn)' : 'var(--hair2)', ctaInk: s.pick ? 'var(--on-btn)' : 'var(--muted)',
       plannedLine: s.pick ? '✓ ' + R(s.pick) + ' every 1st · ready by ' + landing(Math.ceil(gap / s.pick)) : '',
@@ -171,7 +171,7 @@ class Component extends DCLogic {
     d.hasChart = !!NIFTY; d.youPath = nPath(2); d.idxPath = nPath(3); d.youEnd = R(nLast[2]); d.putPath = nPath(1); d.putEnd = R(nLast[1]); d.idxEnd = R(nLast[3]);
     d.chartFrom = NP.length ? (hi ? MONHI : MON)[+NP[0][0].slice(5, 7) - 1] + ' ' + NP[0][0].slice(0, 4) : ''; d.chartTo = (hi ? asDHi : asD) + (nLast[0] ? ' ' + nLast[0].slice(0, 4) : '');
     d.chartAria = C.chartYou + ' ' + d.youEnd + ', ' + C.chartIdx + ' ' + d.idxEnd + ', ' + C.chartPut + ' ' + d.putEnd + ' (' + d.chartTo + ')';
-    d.value = R(PF.value); d.taxSave = R(XRS.taxSave); d.nextRow = casOn; d.nextFull = !casOn; // investors get the safety net as one row; a first-time saver keeps the full card
+    d.value = R(PF.value); d.taxSave = (hi ? 'लगभग ' : 'about ') + R(XRS.taxSave); d.nextRow = casOn; d.nextFull = !casOn; // investors get the safety net as one row; a first-time saver keeps the full card
     if (hi) {
       var casD = (+PF.asOf.slice(8, 10)) + ' ' + MONHI[+PF.asOf.slice(5, 7) - 1];
       Object.assign(d, {
@@ -185,7 +185,7 @@ class Component extends DCLogic {
         verdict: (HB ? 'SIP ' + HB.sip + '% सालाना, एक बार का पैसा ' + HB.one + '%' : cmp.length + ' में से ' + ahead + ' फ़ंड में आपका रिटर्न फ़ंड से आगे') + ' · ' + monHi(PF.since) + ' से एक भी SIP नहीं रुकी',
         xrayHead: 'ध्यान देने लायक ' + XRS.count + ' बातें', xrayLine: R(XRS.taxSave) + ' कम टैक्स' + (XRS.feeYr > 0 ? ' · फ़ीस में ' + R(XRS.feeYr) + ' सालाना' : ''),
         verdicts: [HB ? 'अब तक नियमित SIP की किश्तें सालाना ' + upDownHi(HB.sip, true) + '; एक बार लगाया पैसा सालाना ' + upDownHi(HB.one, false) + '।' : cmp.length + ' में से ' + ahead + ' फ़ंड में आप फ़ंड की अपनी बढ़त से आगे' + (behind ? '; ' + behind + ' में पीछे' : '') + '।', monHi(PF.since) + ' से न कोई SIP रुकी, न कुछ बेचा गया।'],
-        casLine: (CAS_SRC === 'yours' ? 'आपका CAS, ' : 'सैंपल CAS, ') + casD + ' · ' + PF.funds.length + ' फ़ंड', casCta: CAS_SRC === 'yours' ? 'अपडेट करें ›' : 'अपना जोड़ें ›',
+        casLine: (CAS_SRC === 'yours' ? 'आपका CAS, ' : 'नमूना CAS, ') + casD + ' · ' + PF.funds.length + ' फ़ंड', casCta: CAS_SRC === 'yours' ? 'अपडेट करें ›' : 'अपना जोड़ें ›',
         casSteps: [{ n: '1', t: 'माँगें', d: 'CAMS या KFintech की वेबसाइट या MF Central पर, सभी फ़ंड हाउस का डिटेल्ड स्टेटमेंट (CAS) माँगें। वही ईमेल डालें जो आपके फ़ंड से जुड़ा है।' },
           { n: '2', t: 'पासवर्ड रखें', d: 'माँगते समय आप खुद पासवर्ड चुनते हैं। कुछ ही मिनट में PDF आपके ईमेल पर आ जाती है।' },
           { n: '3', t: 'यहाँ चुनें', d: 'मुनीम इसे आपके फ़ोन पर पढ़ता है और आपका असली रिटर्न दिखाता है।' }],

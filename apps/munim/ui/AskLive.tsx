@@ -60,7 +60,7 @@ const TOOL_LABEL_HI: Record<string, string> = {
 export const UI = {
   en: {
     dialog: 'Ask Munim', asking: (what: string) => <>Asking about <b style={{ color: 'var(--ink2)', fontWeight: 600 }}>{what}</b></>, test: 'Test mode', close: 'Close',
-    title: 'Ask anything about your money', sub: 'Hindi or English. Every number comes from your own statements.',
+    title: 'Ask anything about your money', sub: 'Hindi or English. Every number comes from your own statements.', subSample: 'Hindi or English. Every number comes from the sample family’s statements.',
     listen: 'Listen', stop: 'Stop', listenAria: 'Listen to this answer', stopAria: 'Stop reading this answer',
     from: (s: string) => `From ${s}`, general: 'General help', yourDocs: 'your documents',
     checked: (n: number, ok: boolean) => ` · ${n} number${n > 1 ? 's' : ''} ${ok ? 'checked' : 'could not be checked'}`, rules: 'rules, no AI', byClaude: 'AI (Claude)',
@@ -78,7 +78,7 @@ export const UI = {
   },
   hi: {
     dialog: 'मुनीम से पूछें', asking: (what: string) => <>सवाल <b style={{ color: 'var(--ink2)', fontWeight: 600 }}>{what}</b> के बारे में</>, test: 'टेस्ट मोड', close: 'बंद करें',
-    title: 'अपने पैसे के बारे में कुछ भी पूछें', sub: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा आपके अपने स्टेटमेंट से आता है।',
+    title: 'अपने पैसे के बारे में कुछ भी पूछें', sub: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा आपके अपने स्टेटमेंट से आता है।', subSample: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा नमूना परिवार के स्टेटमेंट से आता है।',
     listen: 'सुनें', stop: 'रोकें', listenAria: 'यह जवाब सुनें', stopAria: 'यह जवाब सुनाना रोकें',
     from: (s: string) => `स्रोत: ${s}`, general: 'आम जानकारी', yourDocs: 'आपके दस्तावेज़',
     checked: (n: number, ok: boolean) => ` · ${n} ${n > 1 ? 'आँकड़े' : 'आँकड़ा'} ${ok ? (n > 1 ? 'जाँचे गए' : 'जाँचा गया') : 'जाँच नहीं हो पाई'}`, rules: 'नियम, AI नहीं', byClaude: 'AI (क्लॉड)',
@@ -89,7 +89,7 @@ export const UI = {
     consentAria: 'आवाज़ चालू करें', consent: 'आपकी आवाज़ एक स्पीच सर्विस (Sarvam, या आपका ब्राउज़र) लिखे हुए शब्दों में बदलती है। बातचीत के दौरान माइक चालू रहता है, मुनीम के बोलते समय भी, ताकि आप बीच में बोल सकें; उसकी आवाज़ मुनीम के वॉइस सर्वर से होकर Sarvam तक जाती है, कुछ भी रिकॉर्ड या रखा नहीं जाता। ■ दबाने पर या 8 सेकंड चुप रहने पर बातचीत ख़त्म हो जाती है।',
     talkHint: 'सुन रहा हूँ… बस बोलिए। ख़त्म करने के लिए ■ दबाएँ।', interruptHint: 'बीच में बोलकर या टैप करके रोक सकते हैं।', cutInTap: 'बोलने के लिए टैप करें', ownerLog: 'मालिक का लॉग चालू', ownerLogTip: 'यह ब्राउज़र हर सवाल-जवाब मालिक के लॉग में रखता है (नाम हटाकर)', talkEnded: 'बातचीत ख़त्म हुई। फिर बात करने के लिए माइक दबाएँ।', endTalk: 'बातचीत ख़त्म करें',
     micOn: 'माइक चालू करें', type: 'लिखकर पूछें', label: 'आपका सवाल', listening: 'सुन रहा हूँ… हिंदी या अंग्रेज़ी', hearing: 'आपकी बात लिख रहा हूँ…',
-    aiOff: 'एआई बंद', placeholder: 'पूछें, या माइक दबाएँ', send: 'पूछें', stopSend: 'रोकें और भेजें', speak: 'बोलकर पूछें',
+    aiOff: 'AI बंद', placeholder: 'पूछें, या माइक दबाएँ', send: 'पूछें', stopSend: 'रोकें और भेजें', speak: 'बोलकर पूछें',
     lat: (l: Lat) => `आवाज़: ${[l.stt !== undefined ? `सुनना ${sec(l.stt, true)}` : '', `जवाब ${sec(l.agent, true)}`, l.speak !== undefined ? `पहला शब्द ${sec(l.speak, true)}` : '', l.cut ? `बीच में बोलना ${l.cut.how === 'voice' ? 'सुना' : l.cut.how === 'tap' ? 'टैप से' : 'नहीं'}: सीमा ${l.cut.need}, सबसे ऊँचा ${l.cut.peak}` : ''].filter(Boolean).join(' · ')}`,
     helped: 'क्या इससे मदद मिली?', up: 'हाँ, मदद मिली', down: 'नहीं, मदद नहीं मिली', whatWrong: 'क्या गड़बड़ हुई?', thanks: 'धन्यवाद। इससे मुनीम बेहतर बनता है।',
     why: { wrong_number: 'कोई आँकड़ा गलत लगता है', not_answered: 'मेरे सवाल का जवाब नहीं मिला', hard_to_follow: 'समझना मुश्किल था' } as Record<Why, string>,
@@ -488,7 +488,7 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
             <div style={{ display: 'grid', gap: 16 }}>
               <div style={{ display: 'grid', gap: 6 }}>
                 <b className="serif" style={{ fontSize: 26, lineHeight: 1.15 }}>{t.title}</b>
-                <span style={{ fontSize: 15, color: 'var(--ink2)' }}>{t.sub}</span>
+                <span style={{ fontSize: 15, color: 'var(--ink2)' }}>{local ? t.sub : t.subSample}</span>
               </div>
               <div style={{ display: 'grid', gap: 8 }}>
                 {chips.q.map((q) => <button key={q} type="button" className="chip" onClick={() => ask(q)}>{q}</button>)}
@@ -536,10 +536,12 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
           {err && (
             <div role="alert" style={S.err}>
               <span style={{ flex: 1, fontSize: 14 }}>{err}</span>
-              {lastUser && msgs.at(-1)?.role === 'user' && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); ask(lastUser); }} style={S.retry}>{t.retry}</button>}
+              {err === NO_DATA || err === NO_DATA_HI
+                ? <a href="/invest/add" style={{ ...S.retry, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>{hi ? 'स्टेटमेंट जोड़ें' : 'Add a statement'}</a> /* retrying can't help: there is nothing to answer from yet */
+                : lastUser && msgs.at(-1)?.role === 'user' && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); ask(lastUser); }} style={S.retry}>{t.retry}</button>}
             </div>
           )}
-          {!!msgs.length && !busy && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{chips.q.filter((q) => !msgs.some((m) => m.content === q)).slice(0, 2).map((q) => <button key={q} type="button" className="chip chip-sm" onClick={() => ask(q)}>{q}</button>)}</div>}
+          {!!msgs.length && !busy && err !== NO_DATA && err !== NO_DATA_HI && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{chips.q.filter((q) => !msgs.some((m) => m.content === q)).slice(0, 2).map((q) => <button key={q} type="button" className="chip chip-sm" onClick={() => ask(q)}>{q}</button>)}</div>}
           <div ref={end} />
         </div>
 
@@ -604,7 +606,7 @@ const S: Record<string, React.CSSProperties> = {
   you: { margin: 0, alignSelf: 'flex-end', maxWidth: '82%', background: 'var(--tint)', borderRadius: '16px 16px 4px 16px', padding: '10px 14px', fontSize: 14.5 },
   ans: { display: 'grid', gap: 8, borderLeft: '3px solid var(--link)', padding: '4px 0 4px 14px' },
   err: { display: 'flex', alignItems: 'center', gap: 10, background: 'var(--err-tint)', color: 'var(--err-ink)', borderRadius: 16, padding: '6px 6px 6px 14px' },
-  retry: { minHeight: 40, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  retry: { minHeight: 44, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
   bar: { display: 'flex', alignItems: 'flex-end', gap: 10, background: 'var(--bg)', borderRadius: 24, padding: '6px 6px 6px 16px', boxShadow: 'inset 0 0 0 1px var(--hair)' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, resize: 'none', border: 0, background: 'transparent', color: 'var(--ink)', font: 'inherit', fontSize: 15.5, padding: '11px 0', outline: 'none' },
   send: { position: 'relative', width: 44, height: 44, flex: '0 0 44px', borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' },

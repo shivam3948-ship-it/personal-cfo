@@ -113,7 +113,7 @@ button{font:inherit;color:inherit}
         <button type="button" onClick="{{notify}}" aria-pressed="{{asked}}" style="min-height: 44px; border-radius: 999px; border: 0; background: {{btnBg}}; color: {{btnInk}}; font-size: 14.5px; font-weight: 600; cursor: pointer">{{btnText}}</button>
       </section>
     </sc-if>
-    <span style="font-size: 12.5px; color: var(--muted); padding: 0 4px">{{c.foot}}</span>
+    <span style="font-size: 12.5px; color: var(--muted); padding: 0 4px">{{foot}}</span>
   </div>
   <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--card); border-top: 1px solid var(--hair)">
     <div style="height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
@@ -146,16 +146,16 @@ class Component extends DCLogic {
       title: 'उधार', oweLabel: 'आप पर कुल उधार', dueTitle: 'आगे क्या भरना है', cardsTitle: 'आपके कार्ड', loansTitle: 'आपके लोन',
       seenTitle: 'आपके बैंक से जाती EMI', seenNote: 'बाक़ी रक़म देखने के लिए लोन के काग़ज़ जोड़ना: जल्द आ रहा है।',
       scoreTitle: 'क्रेडिट स्कोर', tag: 'जल्द आ रहा है', reportHead: 'आपकी क्रेडिट रिपोर्ट', reportSub: 'स्कोर क्यों बदला, कौन-सा आवेदन या देरी असर डाल रही है: रिपोर्ट जोड़ने पर।',
-      notify: 'तैयार होने पर बताएँ', notified: '✓ तैयार होने पर बताएँगे',
-      emptyHead: anyData ? 'आपके स्टेटमेंट में अभी कोई कार्ड या EMI नहीं' : 'अभी दिखाने को कुछ नहीं', emptySub: anyData ? 'क्रेडिट कार्ड का स्टेटमेंट जोड़ें, या जिस बैंक खाते से EMI जाती है उसका: मुनीम उन्हें यहाँ दिखाएगा।' : 'कार्ड या बैंक स्टेटमेंट जोड़ें: मुनीम आपके कार्ड, EMI और आगे क्या भरना है, यहाँ दिखाएगा।', trySample: 'सैंपल डेटा से देखें',
-      foot: 'आपके स्टेटमेंट से। मुनीम पैसे नहीं भेजता और कोई लोन या कार्ड नहीं सुझाता।'
+      notify: 'तैयार होने पर बताएँ', notified: '✓ नोट कर लिया। तैयार होने पर यहीं दिखेगा',
+      emptyHead: anyData ? 'आपके स्टेटमेंट में अभी कोई कार्ड या EMI नहीं' : 'अभी दिखाने को कुछ नहीं', emptySub: anyData ? 'क्रेडिट कार्ड का स्टेटमेंट जोड़ें, या जिस बैंक खाते से EMI जाती है उसका: मुनीम उन्हें यहाँ दिखाएगा।' : 'कार्ड या बैंक स्टेटमेंट जोड़ें: मुनीम आपके कार्ड, EMI और आगे क्या भरना है, यहाँ दिखाएगा।', trySample: 'नमूना डेटा से देखें',
+      foot: 'आपके स्टेटमेंट से। मुनीम पैसे नहीं भेजता और कोई लोन या कार्ड नहीं सुझाता।', footSample: 'नमूना परिवार के स्टेटमेंट से। मुनीम पैसे नहीं भेजता और कोई लोन या कार्ड नहीं सुझाता।'
     } : {
       title: 'Credit', oweLabel: 'What you owe', dueTitle: 'Due next', cardsTitle: 'Your cards', loansTitle: 'Your loans',
       seenTitle: 'EMIs leaving your bank', seenNote: 'To see what’s left on them, adding loan papers is coming soon.',
       scoreTitle: 'Credit score', tag: 'Coming soon', reportHead: 'Your credit report', reportSub: 'Why your score moved, and which application or late payment is weighing on it: once you can add your report.',
-      notify: 'Tell me when it’s ready', notified: '✓ We’ll tell you when it’s ready',
+      notify: 'Tell me when it’s ready', notified: '✓ Noted. You’ll see it here when it’s ready',
       emptyHead: anyData ? 'No cards or EMIs in your statements yet' : 'Nothing to show yet', emptySub: anyData ? 'Add a credit card statement, or the bank account your EMIs leave from, and Munim lists them here.' : 'Add a credit card or bank statement and Munim lists your cards, your EMIs and what’s due next.', trySample: 'See it with sample data',
-      foot: 'From your statements. Munim never moves money or suggests a lender or card.'
+      foot: 'From your statements. Munim never moves money or suggests a lender or card.', footSample: 'From the sample family’s statements. Munim never moves money or suggests a lender or card.'
     };
     var has = !!(CR && CR.has);
     var d = !CR ? { hasScore: false, noScore: true } : {
@@ -177,7 +177,7 @@ class Component extends DCLogic {
       util: CR.score ? (hi ? CR.score.utilHi : CR.score.util) : '', enq: CR.score ? (hi ? CR.score.enqHi : CR.score.enq) : ''
     };
     return {
-      theme: this.props.theme ?? 'light', c: C, d: d, has: has, empty: !!CR && !has, asked: s.asked,
+      theme: this.props.theme ?? 'light', c: C, d: d, foot: this.props.data && this.props.data._mine ? C.foot : C.footSample, has: has, empty: !!CR && !has, asked: s.asked,
       btnText: s.asked ? C.notified : C.notify, btnBg: s.asked ? 'var(--tint)' : 'var(--btn)', btnInk: s.asked ? 'var(--link)' : 'var(--on-btn)',
       notify: function () { if (self.props.onNotify) self.props.onNotify(); self.setState({ asked: true }); },
       trySample: function () { if (self.props.onTrySample) self.props.onTrySample(); },

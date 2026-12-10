@@ -151,7 +151,7 @@ describe('Today in Hindi', async () => {
       for (const k of Object.keys(want)) expect(got[k], k).toBe(want[k]);
     }
     const t = readable(got['new/pending/emergency']);
-    for (const line of ['Rohan, your money’s okay today', 'Bills covered · spent below a usual day', "Today's check-in", 'Save ₹50 a day, automatically', 'Set up autopay', 'Your big picture · net worth', 'Card bill ₹36,343', 'due 24 Oct', 'Thursday, 15 Oct', 'Today', 'Ask Munim'])
+    for (const line of ['Rohan, your money’s okay today', 'Bills covered · spent below a usual day', "Today's check-in", 'Save ₹50 a day, automatically', 'Reserve my autopay', 'Your big picture · net worth', 'Card bill ₹36,343', 'due 24 Oct', 'Thursday, 15 Oct', 'Today', 'Ask Munim'])
       expect(t).toContain(line);
     expect(readable(got['off reasons'])).toContain("What's off about yesterday?");
     expect(readable(got['why emergency'])).toContain('For education only, not investment advice.');

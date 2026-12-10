@@ -67,10 +67,10 @@ describe('Invest and X-ray in Hindi', () => {
 
   it('standard (English) output is unchanged in its key lines and has no Hindi', () => {
     const i = text(render(Invest, { variant: 'standard', state: 'ready', data: inv }));
-    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Tax you could save', 'Safety net', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
+    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Possible tax saving', 'Emergency fund', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
     // first-time saver (no CAS yet) still gets the full safety-net card, not the one-line row
     const f = text(render(Invest, { variant: 'standard', state: 'ready', cas: 'none', data: inv }));
-    expect(f).toContain('Grow your safety net to 6 months');
+    expect(f).toContain('Grow your emergency fund to 6 months');
     // growth chart (D-111): the sample family only; both end figures are the engine's, and the "You" end is the hero value
     const N = inv.NIFTY as [string, number, number, number, boolean][], last = N[N.length - 1];
     const rs = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
@@ -85,7 +85,7 @@ describe('Invest and X-ray in Hindi', () => {
     expect(i).not.toMatch(/[ऀ-ॿ]/);
     for (const mode of MODES) {
       const x = text(render(Xray, { open: 'details', history: 'preview', data: buildXray(ds, { adviceMode: mode }) }));
-      for (const s of ['Portfolio X-ray', '5 things worth acting on', 'Your money earned', 'than a 7% FD on the same dates.', 'No SIP paused or sold since Jan 2021.',
+      for (const s of ['Portfolio X-ray', '5 things to know', 'Your money earned', 'than a 7% FD on the same dates.', 'No SIP paused or sold since Jan 2021.',
         '₹1,25,000 of this year’s tax-free gains limit is unused (lapses 31 Mar)', 'Your money vs your funds', DISCLAIMER[mode].en]) expect(x).toContain(s);
       expect(x).not.toMatch(/[ऀ-ॿ]/);
     }

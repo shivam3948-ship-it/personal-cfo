@@ -35,7 +35,7 @@ class Component extends DCLogic {
     var HI = { 'Shops & businesses': 'दुकानें और कारोबार', 'Paid to people': 'लोगों को भेजे पैसे', 'Regular payments': 'नियमित भुगतान', 'Tax': 'टैक्स', 'Mobile & internet': 'मोबाइल-इंटरनेट', 'Food delivery': 'फ़ूड डिलीवरी', 'Subscriptions': 'सब्सक्रिप्शन', 'Fuel': 'पेट्रोल', 'Utilities': 'बिजली-पानी', 'Cabs': 'कैब', 'Insurance': 'बीमा', 'Cash withdrawal': 'कैश निकासी', 'Fitness': 'जिम', 'Family support': 'परिवार को', 'Quick commerce': 'क्विक कॉमर्स', 'Shopping': 'शॉपिंग', 'Loan EMI': 'लोन EMI', 'Investments': 'निवेश', 'Dining': 'बाहर खाना', 'Self transfer': 'अपने खाते में', 'Rent': 'किराया', 'Salary': 'सैलरी', 'Groceries': 'किराना', 'Household help': 'घरेलू मदद', 'Gift': 'तोहफ़ा', 'Other': 'अन्य', 'Card bill payment': 'कार्ड बिल', 'Other income': 'दूसरी आमदनी', 'Refund': 'रिफ़ंड' };
     var catName = function (c) { return hi ? (HI[c] || c) : c; };
     var acctOf = function (a) { var k = a.split(':'); return (k[0] === 'bank' ? (hi ? 'बैंक' : 'Bank') : (hi ? 'कार्ड' : 'Card')) + ' ••' + k[1]; };
-    var BL = hi ? { everyday: 'रोज़ का', fixed: 'तय खर्च', others: 'अन्य', not: 'गिना नहीं गया', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed', others: 'Others', not: 'Not counted', income: 'Money in' };
+    var BL = hi ? { everyday: 'रोज़मर्रा', fixed: 'तय खर्च', others: 'अन्य', not: 'गिना नहीं गया', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed', others: 'Others', not: 'Not counted', income: 'Money in' };
     // ---- the user's fixes: one-off overrides, then merchant rules, then the original category ----
     var ruleFor = function (m) { var r = s.rules.filter(function (x) { return x.merchant === m; }); return r.length ? r[r.length - 1].cat : null; };
     var rows = TX.map(function (t, i) {
@@ -86,7 +86,7 @@ class Component extends DCLogic {
       var chip = function (on) { return { bg: on ? 'var(--btn)' : 'var(--card)', ink: on ? 'var(--on-btn)' : 'var(--ink)', ring: on ? 'none' : 'inset 0 0 0 1px var(--hair2)' }; };
       var p2p = r.merchant === 'Person-to-person' || r.merchant === 'OWN A';
       var same = rows.filter(function (q) { return q.merchant === r.merchant && q.dir === r.dir; }).length;
-      var GL = hi ? { everyday: 'रोज़ का खर्च', fixed: 'तय खर्च', others: 'अन्य', not: 'गिना नहीं गया', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', not: 'Not counted', income: 'Money in' };
+      var GL = hi ? { everyday: 'रोज़मर्रा का खर्च', fixed: 'तय खर्च', others: 'अन्य', not: 'गिना नहीं गया', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', not: 'Not counted', income: 'Money in' };
       var src = r.dir === 'credit' ? [['income', INCOME_CATS]] : GROUPS;
       groups = src.map(function (g) { return { label: GL[g[0]], cats: g[1].map(function (k) { var on = k === r.cat, cs = chip(on);
         return { label: catName(k), on: on, bg: cs.bg, ink: cs.ink, ring: cs.ring, pick: function () { if (k === r.cat) { self.setState({ view: 'detail' }); return; } if (p2p) apply('once', k); else self.setState({ pickCat: k, view: 'scope' }); } }; }) }; });
