@@ -23,7 +23,7 @@ type CR = { cover: Cover; payday: { iso: string; date: string } | null; due: { i
 const cr = (ds: Dataset, today?: string) => buildCredit(ds, undefined, today).CR as unknown as CR;
 
 // A first-time saver's month: no salary credit, money in and out by UPI, one card. Synthetic, like every test dataset.
-const upi = (o: { balance: number; emi?: boolean }): Dataset => {
+const upi = (o: { balance: number; emi?: boolean; cardDue?: string; after?: Txn[]; secondBank?: boolean }): Dataset => {
   let n = 0, bal = o.balance + 2000000;
   const row = (date: string, desc: string, amount: number, dir: 'debit' | 'credit'): Txn => {
     bal += dir === 'credit' ? amount : -amount;
@@ -41,8 +41,11 @@ const upi = (o: { balance: number; emi?: boolean }): Dataset => {
   last.balance = o.balance; // the closing balance this case is about
   txns.push(last);
   txns.push({ id: 'c1', date: '2026-10-05', desc: 'CLOTH HOUSE', amount: 420000, dir: 'debit', account: 'card:1234', source: 'card_statement', sourceFile: 'c.pdf' });
+  if (o.secondBank) txns.push({ id: 's1', date: '2026-10-20', desc: 'UPI/630020/TEA STALL', amount: 2000, dir: 'debit', balance: 50000, account: 'bank:7788', source: 'bank_statement', sourceFile: 'b2.pdf' });
+  txns.push(...(o.after ?? []));
   const d: Dataset = { ...emptyDataset(), accounts: [{ id: 'bank:4521', kind: 'bank', label: 'Example Bank ••4521', last4: '4521' }, { id: 'card:1234', kind: 'card', label: 'Example Bank credit card ••1234', last4: '1234' }],
-    cardStatements: [{ account: 'card:1234', file: 'c.pdf', periodStart: '2026-09-19', periodEnd: '2026-10-18', dueDate: '2026-11-05', prevBalance: 0, payments: 0, purchases: 420000, credits: 0, charges: 0, totalDue: 420000, minDue: 21000 }], txns };
+    cardStatements: [{ account: 'card:1234', file: 'c.pdf', periodStart: '2026-09-19', periodEnd: '2026-10-18', dueDate: o.cardDue ?? '2026-11-05', prevBalance: 0, payments: 0, purchases: 420000, credits: 0, charges: 0, totalDue: 420000, minDue: 21000 }], txns };
+  if (o.secondBank) d.accounts.push({ id: 'bank:7788', kind: 'bank', label: 'Other Bank ••7788', last4: '7788' });
   finalise(d); return d;
 };
 
@@ -71,7 +74,7 @@ describe('Credit tab: dates up to payday', () => {
     expect(en).not.toContain(cv.left); // the math stays closed until asked for
 
     const math = render(buildCredit(ds), 'standard', 'math');
-    for (const s of ['Hide math', `In the bank (15 Oct) ${cv.bank}`, `Due before salary · 5 payments ${cv.total}`, `Left ${cv.left}`, 'Day-to-day spending (food, cabs, groceries) is not included.']) expect(math).toContain(s);
+    for (const s of ['Hide math', `In the bank (15 Oct) ${cv.bank}`, `Due before salary · 5 payments ${cv.total}`, `Left ${cv.left}`, 'Day-to-day spending (food, cabs, groceries) and money coming in are not counted.']) expect(math).toContain(s);
     for (const u of cf.dues) expect(math).toContain(`${u.title} ${A(u.amount)}`);
   });
 
@@ -117,15 +120,18 @@ describe('Credit tab: dates up to payday', () => {
     expect(hi).toContain('10 नवंबर तक भरना है · 1 भुगतान'); expect(hi).not.toContain('सैलरी');
   });
 
-  it('not covered: a fact in words, with the engine’s shortfall and no instruction', () => {
+  it('not covered: today’s fact (the balance against what is due), not a forecast; the engine’s shortfall and no instruction', () => {
     const ds = upi({ balance: 250000 }); const cf = cashflowCheck(ds); const cv = cr(ds).cover!;
     expect(cf.balanceAfterDues).toBe(-170000);
     expect(cv.ok).toBe(false);
-    expect(cv.line).toBe('Short by ₹1,700 for what’s due by 10 Nov'); expect(cv.lineHi).toBe('10 नवंबर तक जो भरना है, उसमें ₹1,700 कम पड़ेंगे');
+    expect(cv.line).toBe('₹2,500 in the bank is ₹1,700 less than what’s due by 10 Nov'); expect(cv.lineHi).toBe('बैंक में ₹2,500 हैं, जो 10 नवंबर तक के भुगतान से ₹1,700 कम हैं');
+    const later = cr(ds, '2026-10-22').cover!; // the phone's date is past the statements: the balance is dated in both languages
+    expect(later.line).toBe('₹2,500 in the bank on 20 Oct is ₹1,700 less than what’s due by 10 Nov'); expect(later.lineHi).toBe('20 अक्टूबर को बैंक में ₹2,500 थे, जो 10 नवंबर तक के भुगतान से ₹1,700 कम हैं');
     expect(cv.leftLabel).toBe('Short'); expect(cv.left).toBe(A(-cf.balanceAfterDues!));
     const en = render(buildCredit(ds), 'standard', 'math');
-    expect(en).toContain('Short ₹1,700');
-    expect(en).not.toMatch(/\b(borrow|take a loan|move money|transfer|should|must)\b/i);
+    expect(en).toContain('Short ₹1,700'); expect(en).toContain('money coming in are not counted');
+    expect(en).not.toMatch(/\b(borrow|take a loan|move money|transfer|should|must|will fall short)\b/i);
+    expect(render(buildCredit(ds), 'bharat', 'math')).not.toContain('पड़ेंगे');
   });
 
   it('an EMI only seen leaving the bank is not in the engine’s check, so there is no cover line rather than a wrong one', () => {
@@ -138,6 +144,35 @@ describe('Credit tab: dates up to payday', () => {
     expect(en).toContain('~3 Nov'); expect(en).not.toContain('covers everything'); expect(en).not.toContain('Show the math');
     expect(en).toContain('1 card · 1 other EMI'); expect(en).toContain('Plus 1 loan whose balance Munim can’t see yet');
     expect(render(buildCredit(ds, undefined, '2026-10-22'), 'standard', 'parts')).toContain('EMI seen in your bank statement');
+    // once its day has passed the EMI rolls to next month and off the window, but it still left the bank inside it: still no line (review, 10 Dec)
+    const rolled = cr(upi({ balance: 500000, emi: true }), '2026-11-04');
+    expect(rolled.due.some((d) => d.iso === '2026-12-03')).toBe(true); expect(rolled.cover).toBeNull();
+  });
+
+  it('no line when the balance is not the whole, current picture: a second bank account, or statements that run past the bank’s last day', () => {
+    // latestBankBalance is one account's balance, so with two accounts neither "covers" nor "less than" is safe to say
+    const two = upi({ balance: 930000, secondBank: true });
+    expect(cashflowCheck(two).balance).not.toBeNull(); expect(cr(two).cover).toBeNull();
+    // a card row after the bank statement ends: the balance is older than the date the engine counts dues from
+    const gap = upi({ balance: 930000, cardDue: '2026-11-20', after: [{ id: 'c2', date: '2026-11-02', desc: 'SHOE SHOP', amount: 90000, dir: 'debit', account: 'card:1234', source: 'card_statement', sourceFile: 'c.pdf' }] });
+    const cf = cashflowCheck(gap);
+    expect(cf.balanceDate).toBe('2026-10-20'); expect(cf.dues.length).toBeGreaterThan(0); expect(cr(gap).cover).toBeNull();
+    for (const ds of [two, gap]) expect(render(buildCredit(ds))).not.toMatch(/covers everything|less than what|Show the math/);
+  });
+
+  it('the printed "by" date is the engine’s own 21-day window: a bill on day 21 is counted, on day 22 it is not', () => {
+    expect(cashflowCheck(upi({ balance: 930000, cardDue: '2026-11-10' })).dues.length).toBe(1);
+    expect(cr(upi({ balance: 930000, cardDue: '2026-11-10' })).cover!.line).toContain('due by 10 Nov');
+    expect(cashflowCheck(upi({ balance: 930000, cardDue: '2026-11-11' })).dues.length).toBe(0);
+    expect(cr(upi({ balance: 930000, cardDue: '2026-11-11' })).cover).toBeNull();
+  });
+
+  it('a card whose bill needs a look says so on the row, not only inside the sheet', () => {
+    const ds = upi({ balance: 930000, cardDue: '2026-10-12' }); // due before the bank statement ends, and no payment in it
+    const k = (buildCredit(ds).CR as unknown as { cards: { warn: boolean; status: string }[] }).cards[0];
+    expect(k.status).toBe('not_seen'); expect(k.warn).toBe(true);
+    expect(render(buildCredit(ds))).toContain('Cards and loans 1 card to check'); expect(render(buildCredit(ds), 'bharat')).toContain('1 कार्ड देख लें');
+    expect(render(buildCredit(ds), 'standard', 'parts')).toContain('No payment to this card by 12 Oct in the statements you added');
   });
 
   it('old statements: the balance is dated; once the expected salary date has passed there is no marker and no line', async () => {

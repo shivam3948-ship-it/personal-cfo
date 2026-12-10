@@ -56,26 +56,32 @@ export function buildCredit(ds: Dataset, _s?: unknown, today?: string) {
   const until = cf.nextSalary ?? addDays(c.asOf, 21);
   const inWindow = (iso: string) => (cf.nextSalary ? iso < until : iso <= until);
   const ahead = c.due.filter((d) => inWindow(d.date));
-  // The cover line is shown only when it is true as written: there is a bank balance, the window has not passed, and every
-  // card bill and EMI listed above it inside the window is one the engine counted. cashflowCheck does not count EMIs that
-  // are only seen leaving the bank (no loan paper), so with one of those ahead there is no line rather than a wrong one.
+  // The cover line is shown only when it is true as written (review, 10 Dec). No line when:
+  // - there is no bank balance, or more than one bank account (latestBankBalance is one account's balance, not their total);
+  // - the balance is older than the statements' last date (what left the bank in between is not subtracted);
+  // - the window has passed (the expected salary date is behind the phone's date, or the 21 days are over);
+  // - an EMI is only seen leaving the bank (no loan paper): cashflowCheck does not count those, on any date;
+  // - a card bill or EMI listed above inside the window is not one the engine counted.
+  const banks = new Set([...ds.accounts.filter((a) => a.kind === 'bank').map((a) => a.id), ...ds.txns.filter((t) => t.account.startsWith('bank:')).map((t) => t.account)]).size;
   const counted = ahead.every((d) => cf.dues.some((u) => u.kind === d.kind && u.date === d.date && u.amount === d.amount));
   const open = cf.nextSalary ? !!payday : now <= until;
   const A = (p: number) => inr(p, 'auto');
-  const cover = cf.balance !== null && cf.balanceAfterDues !== null && cf.balanceDate && open && ahead.length > 0 && counted ? (() => {
+  const cover = cf.balance !== null && cf.balanceAfterDues !== null && banks === 1 && cf.balanceDate === c.asOf && open && c.seenEmis.length === 0 && ahead.length > 0 && counted ? (() => {
     const ok = cf.balanceAfterDues! >= 0, stale = cf.balanceDate! !== now, n = cf.dues.length;
     // whole rupees in the sentence; the math below it keeps the paise, so its three lines add up exactly
     const g = Math.abs(cf.balanceAfterDues!), bal = inr(cf.balance!), gap = g < 100 ? A(g) : inr(g), bd = dm(cf.balanceDate!), bdHi = dmHi(cf.balanceDate!);
     const win = cf.nextSalary ? 'before salary' : `by ${dm(until)}`, winHi = cf.nextSalary ? 'सैलरी से पहले' : `${dmHi(until)} तक`;
+    const inBank = `${bal} in the bank${stale ? ` on ${bd}` : ''}`, inBankHi = stale ? `${bdHi} को बैंक में ${bal} थे` : `बैंक में ${bal} हैं`;
     return {
       ok,
-      line: ok ? `${bal} in the bank${stale ? ` on ${bd}` : ''} covers everything due ${win} ✓` : `Short by ${gap} for what’s due ${win}${stale ? `, going by ${bal} in the bank on ${bd}` : ''}`,
-      lineHi: `${stale ? `${bdHi} को बैंक में ${bal} थे।` : ok ? `बैंक में ${bal} हैं।` : ''} ${winHi} जो भरना है, ${ok ? 'वह सब इससे हो जाएगा ✓' : `उसमें ${gap} कम पड़ेंगे`}`.trim(),
+      // not covered is said as today's fact (the balance against what is due), not as a forecast: money coming in is not counted (D-092)
+      line: ok ? `${inBank} covers everything due ${win} ✓` : `${inBank} is ${gap} less than what’s due ${win}`,
+      lineHi: ok ? `${inBankHi}। ${winHi} जो भरना है, वह सब इससे हो जाएगा ✓` : `${inBankHi}, जो ${winHi} के भुगतान से ${gap} कम हैं`,
       bankLabel: `In the bank (${bd})`, bankLabelHi: `बैंक में (${bdHi})`, bank: A(cf.balance!),
       dueLabel: `Due ${win} · ${n} payment${n === 1 ? '' : 's'}`, dueLabelHi: `${winHi} भरना है · ${n} भुगतान`, total: `−${A(cf.duesTotal)}`,
       items: cf.dues.map((u) => ({ date: dm(u.date), dateHi: dmHi(u.date), title: u.title, titleHi: u.titleHi, amount: A(u.amount) })),
-      leftLabel: ok ? 'Left' : 'Short', leftLabelHi: ok ? 'बचेंगे' : 'कम पड़ेंगे', left: A(g),
-      note: 'Day-to-day spending (food, cabs, groceries) is not included.', noteHi: 'रोज़मर्रा का खर्च (खाना, आना-जाना, किराना) इसमें नहीं गिना।',
+      leftLabel: ok ? 'Left' : 'Short', leftLabelHi: ok ? 'बचेंगे' : 'कम', left: A(g),
+      note: 'Day-to-day spending (food, cabs, groceries) and money coming in are not counted.', noteHi: 'रोज़मर्रा का खर्च (खाना, आना-जाना, किराना) और आने वाला पैसा इसमें नहीं गिना।',
     };
   })() : null;
   const sc = c.score;

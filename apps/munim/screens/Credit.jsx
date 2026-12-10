@@ -72,6 +72,8 @@ class Component extends DCLogic {
       if (nC) sum.push(T(nC + (nC === 1 ? ' card' : ' cards'), nC + ' कार्ड'));
       if (nL) sum.push(T(nL + (nL === 1 ? ' loan' : ' loans'), nL + ' लोन'));
       if (nS) sum.push(T(nS + (nL || nC ? ' other EMI' : ' EMI') + (nS === 1 ? '' : 's'), nS + (nL || nC ? ' और EMI' : ' EMI')));
+      // a card whose bill needs a look (part-paid, or no payment seen) says so on the row, so the warning is not left behind a tap
+      var nW = CR.cards.filter(function (k) { return k.warn; }).length;
       var sc = CR.score;
       d = {
         rows: rows, noDue: CR.due.length === 0,
@@ -86,7 +88,7 @@ class Component extends DCLogic {
         unseen: CR.unseenLoans ? T('Plus ' + CR.unseenLoans + ' loan' + (CR.unseenLoans === 1 ? '' : 's') + ' whose balance Munim can’t see yet', 'और ' + CR.unseenLoans + (CR.unseenLoans === 1 ? ' लोन जिसकी' : ' लोन जिनकी') + ' बाक़ी रक़म अभी नहीं दिखती') : '',
         hasMonthly: !!CR.monthly,
         monthly: CR.monthly ? T('EMIs: ' + CR.monthly + ' a month' + (CR.share !== null ? ' · ' + CR.share + '% of your salary' : ''), 'EMI: हर महीने ' + CR.monthly + (CR.share !== null ? ' · आपकी सैलरी का ' + CR.share + '%' : '')) : '',
-        parts: parts, partsSum: sum.join(' · '), partsRule: sc ? '1px solid var(--hair)' : '0',
+        parts: parts, partsSum: nW ? T(nW + (nW === 1 ? ' card to check' : ' cards to check'), nW + ' कार्ड देख लें') : sum.join(' · '), partsInk: nW ? 'var(--warn)' : 'var(--ink2)', partsRule: sc ? '1px solid var(--hair)' : '0',
         hasScore: !!sc, noScore: !sc,
         score: sc ? String(sc.score) : '', scoreSum: sc ? String(sc.score) + ((hi ? sc.shortHi : sc.short) ? ' · ' + (hi ? sc.shortHi : sc.short) : '') : '',
         change: sc ? (hi ? sc.changeHi : sc.change) : '', changeInk: sc && sc.down ? 'var(--warn)' : 'var(--ink2)',
@@ -132,7 +134,7 @@ export default function Credit(props) {
             </>)}{!!(V.d?.hasUnseen) && (<>
               <span style={{"fontSize": "14.5px", "color": "var(--ink2)"}}>{V.d?.unseen}</span>
             </>)}</section>
-          <section style={{"background": "var(--card)", "borderRadius": "18px", "boxShadow": "0 0 0 1px var(--hair)", "padding": "0 18px", "display": "grid"}}><button type="button" onClick={V.openParts} aria-haspopup="dialog" style={{"display": "flex", "alignItems": "center", "gap": "10px", "minHeight": "60px", "width": "100%", "padding": "8px 0", "border": "0", "borderBottom": V.d?.partsRule, "background": "transparent", "textAlign": "left", "cursor": "pointer", "color": "var(--ink)"}}><b style={{"flex": "1", "minWidth": "0", "fontSize": "16px", "fontWeight": "600"}}>{V.c?.partsTitle}</b><span style={{"fontSize": "14.5px", "color": "var(--ink2)", "textAlign": "right"}}>{V.d?.partsSum}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none", "color": "var(--muted)"}}><path d="m9 6 6 6-6 6" /></svg></button>{!!(V.d?.hasScore) && (<>
+          <section style={{"background": "var(--card)", "borderRadius": "18px", "boxShadow": "0 0 0 1px var(--hair)", "padding": "0 18px", "display": "grid"}}><button type="button" onClick={V.openParts} aria-haspopup="dialog" style={{"display": "flex", "alignItems": "center", "gap": "10px", "minHeight": "60px", "width": "100%", "padding": "8px 0", "border": "0", "borderBottom": V.d?.partsRule, "background": "transparent", "textAlign": "left", "cursor": "pointer", "color": "var(--ink)"}}><b style={{"flex": "1", "minWidth": "0", "fontSize": "16px", "fontWeight": "600"}}>{V.c?.partsTitle}</b><span style={{"fontSize": "14.5px", "color": V.d?.partsInk, "textAlign": "right"}}>{V.d?.partsSum}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none", "color": "var(--muted)"}}><path d="m9 6 6 6-6 6" /></svg></button>{!!(V.d?.hasScore) && (<>
               <button type="button" onClick={V.openScore} aria-haspopup="dialog" style={{"display": "flex", "alignItems": "center", "gap": "10px", "minHeight": "60px", "width": "100%", "padding": "8px 0", "border": "0", "background": "transparent", "textAlign": "left", "cursor": "pointer", "color": "var(--ink)"}}><b style={{"flex": "1", "minWidth": "0", "fontSize": "16px", "fontWeight": "600"}}>{V.c?.scoreTitle}</b><span style={{"fontSize": "14.5px", "color": V.d?.changeInk, "textAlign": "right"}}>{V.d?.scoreSum}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none", "color": "var(--muted)"}}><path d="m9 6 6 6-6 6" /></svg></button>
             </>)}</section>
         </>)}{!!(V.d?.noScore) && (<>
