@@ -3,10 +3,11 @@
 // ones they asked to hear about. Counts of the same go out as usage events (no amounts, no names).
 import { idbGet, idbPut } from './idb';
 
-/** Sheet keys on Today → the feature name used in events. */
+/** Sheet keys on Today and Spends → the feature name used in events. */
 export const FEATURE: Record<string, string> = {
   autopay: 'autopay', once: 'save_once', topup: 'topup', now: 'save_now', pay: 'bill_pay', debt: 'card_extra',
   tool_goals: 'goals', tool_fire: 'fire', tool_ins: 'insurance', tool_fam: 'family',
+  spends_save: 'save_now', // the Save button on Spends: the same door as Today's "save now"
 };
 export type IntentLog = Record<string, { opened: number; notifyAt?: string }>;
 const KEY = 'intents';

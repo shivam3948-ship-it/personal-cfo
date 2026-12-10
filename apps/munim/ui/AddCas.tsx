@@ -14,7 +14,7 @@ import { getProfile } from '@/lib/local/profile';
 
 
 // a file Munim can't read yet: say what it can read (D-068)
-const CANT = { en: 'Can’t read this one yet. Munim reads HDFC, SBI, Canara and Federal Bank savings, HDFC and Axis cards, and the CAMS or KFintech CAS.', hi: 'इसे अभी नहीं पढ़ सकते। मुनीम HDFC, SBI, Canara और Federal Bank सेविंग्स, HDFC और Axis कार्ड, और CAMS या KFintech का CAS पढ़ता है।' };
+const CANT = { en: 'Can’t read this one yet. Munim reads HDFC, SBI, Canara and Federal Bank savings, HDFC, Axis and ICICI cards, and the CAMS or KFintech CAS.', hi: 'इसे अभी नहीं पढ़ सकते। मुनीम HDFC, SBI, Canara और Federal Bank सेविंग्स, HDFC, Axis और ICICI कार्ड, और CAMS या KFintech का CAS पढ़ता है।' };
 type Step = 'intro' | 'password' | 'reading' | 'done' | 'summary' | 'partial' | 'mismatch' | 'unknown' | 'bank' | 'batch';
 /** One file's result when several were chosen together. */
 interface Item { name: string; kind: 'bank' | 'cas' | 'unknown' | 'skipped'; ok: boolean; title: string; detail: string }
@@ -181,7 +181,7 @@ export default function AddCas() {
             <b className="serif" style={{ fontSize: 22, lineHeight: 1.2 }}>{L('Bank, card and mutual fund statements, all at once', 'बैंक, कार्ड और म्यूचुअल फ़ंड स्टेटमेंट, सब एक साथ')}</b>
             <span style={S.sub}>{L('Bank and card statements, and your mutual fund CAS. Choose one or several PDFs together: Munim works out which is which, and checks each against its own totals before using it.', 'बैंक और कार्ड के स्टेटमेंट, और आपका म्यूचुअल फ़ंड CAS। एक या कई PDF एक साथ चुनें: मुनीम ख़ुद पहचान लेता है कि कौन क्या है, और हर एक को इस्तेमाल करने से पहले उसके अपने टोटल से मिलाता है।')}</span>
             <button type="button" onClick={choose} style={S.primary}>{L('Choose files', 'फ़ाइलें चुनें')}</button>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{L('Reads today: HDFC, SBI, Canara and Federal Bank savings · HDFC and Axis credit cards · the detailed CAS from CAMS or KFintech. ICICI and other banks: coming next.', 'अभी पढ़ता है: HDFC, SBI, Canara और Federal Bank सेविंग्स · HDFC और Axis क्रेडिट कार्ड · CAMS या KFintech का डिटेल्ड CAS। ICICI और दूसरे बैंक: जल्द आ रहे हैं।')}</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{L('Reads today: HDFC, SBI, Canara and Federal Bank savings · HDFC, Axis and ICICI credit cards · the detailed CAS from CAMS or KFintech. Other banks: coming next.', 'अभी पढ़ता है: HDFC, SBI, Canara और Federal Bank सेविंग्स · HDFC, Axis और ICICI क्रेडिट कार्ड · CAMS या KFintech का डिटेल्ड CAS। दूसरे बैंक: जल्द आ रहे हैं।')}</span>
             <button type="button" onClick={() => setHow(!how)} aria-expanded={how} style={S.link}>{how ? L('Hide', 'छिपाएँ') : L('How do I get my CAS?', 'CAS कैसे मिलेगा?')}</button>
             {how && <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6, fontSize: 14, color: 'var(--ink2)' }}>
               <li>{L('On the CAMS website, open the consolidated account statement (CAS) request for CAMS and KFintech funds.', 'CAMS की वेबसाइट पर CAMS और KFintech फ़ंड का CAS (कंसॉलिडेटेड अकाउंट स्टेटमेंट) माँगने वाला पेज खोलें।')}</li>
@@ -232,7 +232,7 @@ export default function AddCas() {
           {(lang === 'hi' ? ['फ़ाइल खुल रही है', 'आपके फ़ंड ढूँढे जा रहे हैं', 'हर फ़ंड की यूनिट मिलाई जा रही हैं', 'स्टेटमेंट का टोटल मिलाया जा रहा है'] : ['Opening the file', 'Finding your funds', 'Checking every fund’s units add up', 'Matching the statement’s total']).map((t, i) => {
             const done = i < progress, now = i === progress;
             return <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14.5, color: done || now ? 'var(--ink)' : 'var(--muted)' }}>
-              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', display: 'grid', placeItems: 'center', background: done ? 'var(--btn)' : now ? 'var(--link)' : 'var(--hair2)', color: 'var(--on-btn)', fontSize: 12, fontWeight: 700 }}>{done ? '✓' : now ? '…' : ''}</span>{t}</div>;
+              <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', display: 'grid', placeItems: 'center', background: done ? 'var(--btn)' : now ? 'var(--link)' : 'var(--hair2)', color: 'var(--on-btn)', fontSize: 13, fontWeight: 700 }}>{done ? '✓' : now ? '…' : ''}</span>{t}</div>;
           })}
           <span style={{ fontSize: 13, color: 'var(--muted)' }}>{L('Usually under 10 seconds. Nothing is uploaded.', 'आम तौर पर 10 सेकंड से कम। कुछ भी अपलोड नहीं होता।')}</span>
         </section>}
@@ -250,7 +250,7 @@ export default function AddCas() {
             <a href="/invest/xray" style={{ ...S.primary, display: 'grid', placeItems: 'center', textDecoration: 'none' }}>{L('See your X-ray', 'अपना X-ray देखें')}</a>
           </section>
           <section style={{ ...S.card, gap: 8, padding: '14px 16px' }}>
-            <span style={S.lock}><Lock />{L('Saved on this phone only, without your name, PAN or folio numbers. Ask Munim uses sample data until bank statements arrive.', 'सिर्फ़ इसी फ़ोन पर सेव, आपके नाम, PAN या फ़ोलियो नंबर के बिना। बैंक स्टेटमेंट आने तक मुनीम से पूछें सैंपल डेटा इस्तेमाल करता है।')}</span>
+            <span style={S.lock}><Lock />{L('Saved on this phone only, without your name, PAN or folio numbers. Ask Munim uses sample data until bank statements arrive.', 'सिर्फ़ इसी फ़ोन पर सेव, आपके नाम, PAN या फ़ोलियो नंबर के बिना। बैंक स्टेटमेंट आने तक मुनीम से पूछें नमूना डेटा इस्तेमाल करता है।')}</span>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               <button type="button" onClick={choose} style={{ ...S.inlineLink, padding: 0 }}>{L('Add a newer CAS', 'नया CAS जोड़ें')}</button>
               <button type="button" onClick={del} style={{ ...S.inlineLink, padding: 0, color: 'var(--err-ink)' }}>{L('Delete from this phone', 'इस फ़ोन से मिटाएँ')}</button>
@@ -258,7 +258,7 @@ export default function AddCas() {
           </section>
           <section style={{ ...S.card, gap: 8, padding: '14px 16px' }}>
             <b style={{ fontSize: 15, fontWeight: 600 }}>{L('Bank and card statements', 'बैंक और कार्ड स्टेटमेंट')}</b>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{L('HDFC, SBI, Canara and Federal Bank savings; HDFC and Axis credit cards', 'HDFC, SBI, Canara और Federal Bank सेविंग्स; HDFC और Axis क्रेडिट कार्ड')}</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{L('HDFC, SBI, Canara and Federal Bank savings; HDFC, Axis and ICICI credit cards', 'HDFC, SBI, Canara और Federal Bank सेविंग्स; HDFC, Axis और ICICI क्रेडिट कार्ड')}</span>
             <button type="button" onClick={choose} style={{ ...S.inlineLink, padding: 0, justifySelf: 'start' }}>{L('Add a statement', 'स्टेटमेंट जोड़ें')}</button>
           </section>
           <StatementList list={stmts} onDelete={delStmt} hi={lang === 'hi'} />
@@ -310,7 +310,7 @@ function StatementList({ list, onDelete, hi }: { list: SavedStatement[]; onDelet
         <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: i ? '1px solid var(--hair)' : 0 }}>
           <span style={{ color: 'var(--link)', fontWeight: 700 }} aria-hidden="true">✓</span>
           <span style={{ flex: 1, minWidth: 0, display: 'grid', gap: 2 }}><b style={{ fontSize: 14.5, fontWeight: 600 }}>{s.account.label}</b>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{s.period ? `${day(s.period.from)} – ${day(s.period.to)} · ` : ''}{s.txns.length} {hi ? 'लेन-देन' : 'transactions'}</span></span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>{s.period ? `${day(s.period.from)} – ${day(s.period.to)} · ` : ''}{s.txns.length} {hi ? 'लेन-देन' : 'transactions'}</span></span>
           <button type="button" onClick={() => onDelete(s.key)} aria-label={hi ? `${s.account.label} का स्टेटमेंट मिटाएँ` : `Delete ${s.account.label} statement`} style={{ ...S.inlineLink, color: 'var(--err-ink)' }}>{hi ? 'मिटाएँ' : 'Delete'}</button>
         </div>))}
       <a href="/spends" style={{ ...S.inlineLink, display: 'block', padding: '10px 0', textDecoration: 'none' }}>{hi ? 'अपना खर्च देखें ›' : 'See your spends ›'}</a>
@@ -329,17 +329,17 @@ const S: Record<string, React.CSSProperties> = {
   head: { display: 'flex', alignItems: 'center', gap: 4 },
   back: { width: 44, height: 44, marginLeft: -10, display: 'grid', placeItems: 'center', borderRadius: '50%', textDecoration: 'none', color: 'var(--ink)' },
   card: { background: 'var(--card)', borderRadius: 22, padding: '18px 16px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12, boxShadow: '0 0 0 1px var(--hair)' },
-  kicker: { fontSize: 12.5, fontWeight: 600, color: 'var(--link)' },
+  kicker: { fontSize: 13, fontWeight: 600, color: 'var(--link)' },
   sub: { fontSize: 14.5, color: 'var(--ink2)' },
   primary: { minHeight: 50, borderRadius: 999, border: 0, background: 'var(--btn)', color: 'var(--on-btn)', fontSize: 15.5, fontWeight: 600, cursor: 'pointer' },
-  link: { justifySelf: 'center', minHeight: 40, border: 0, background: 'transparent', fontSize: 14, fontWeight: 600, color: 'var(--link)', cursor: 'pointer' },
-  inlineLink: { minHeight: 40, padding: '0 10px', border: 0, background: 'transparent', fontSize: 13.5, fontWeight: 600, color: 'var(--link)', cursor: 'pointer' },
-  soon: { fontSize: 12, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '3px 10px' },
+  link: { justifySelf: 'center', minHeight: 44, border: 0, background: 'transparent', fontSize: 14, fontWeight: 600, color: 'var(--link)', cursor: 'pointer' },
+  inlineLink: { minHeight: 44, padding: '0 10px', border: 0, background: 'transparent', fontSize: 13.5, fontWeight: 600, color: 'var(--link)', cursor: 'pointer' },
+  soon: { fontSize: 13, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '3px 10px' },
   fileChip: { display: 'flex', alignItems: 'center', gap: 10, background: 'var(--tint)', borderRadius: 14, padding: '6px 4px 6px 12px' },
   field: { display: 'flex', alignItems: 'center', minHeight: 52, padding: '0 6px 0 14px', borderRadius: 14, background: 'var(--card)' },
   input: { flex: 1, minWidth: 0, border: 0, outline: 0, background: 'transparent', color: 'var(--ink)', font: 'inherit', fontSize: 15.5 },
   lock: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, color: 'var(--muted)' },
-  okTag: { justifySelf: 'start', fontSize: 12, fontWeight: 600, color: 'var(--link)', background: 'var(--tint2)', borderRadius: 999, padding: '3px 10px' },
-  warnTag: { justifySelf: 'start', fontSize: 12, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '3px 10px' },
+  okTag: { justifySelf: 'start', fontSize: 13, fontWeight: 600, color: 'var(--link)', background: 'var(--tint2)', borderRadius: 999, padding: '3px 10px' },
+  warnTag: { justifySelf: 'start', fontSize: 13, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '3px 10px' },
   err: { margin: 0, background: 'var(--err-tint)', color: 'var(--err-ink)', borderRadius: 14, padding: '10px 14px', fontSize: 14 },
 };

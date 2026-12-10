@@ -111,6 +111,6 @@ describe('Ask Munim live sheet', () => {
   });
   test('English sheet is unchanged', () => {
     const h = text(renderToStaticMarkup(createElement(AskLive, { hi: false })));
-    for (const l of ['Asking about your money', 'Ask anything about your money', 'Hindi or English. Every number comes from your own statements.', 'What should I fix first?', DISCLAIMER.guided.en]) expect(h).toContain(l);
+    for (const l of ['Asking about your money', 'Ask anything about your money', 'Hindi or English. Every number comes from the sample family’s statements.', 'What should I fix first?', DISCLAIMER.guided.en]) expect(h).toContain(l);
   });
 });

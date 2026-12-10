@@ -41,20 +41,20 @@ button{font:inherit;color:inherit}
   <div style="position: absolute; inset: 0 0 80px 0; overflow-y: auto; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
     <header style="flex: none; display: flex; justify-content: space-between; align-items: center; position: relative">
       <h1 class="serif" style="margin: 0; font-size: 30px">{{c.title}}</h1>
-      <button type="button" onClick="{{openMonths}}" aria-haspopup="dialog" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); box-shadow: 0 0 0 1px var(--hair); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">{{c.period}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+      <button type="button" onClick="{{openMonths}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); box-shadow: 0 0 0 1px var(--hair); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">{{c.period}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
     </header>
 
     <sc-if value="{{isPast}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="flex: none; position: relative; display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 4px 4px 4px 14px; box-shadow: 0 0 0 1px var(--hair)">
         <span style="flex: 1; font-size: 14px; color: var(--ink2)">{{d.pastBanner}}</span>
-        <button type="button" onClick="{{toCurrent}}" style="min-height: 40px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.backToNow}}</button>
+        <button type="button" onClick="{{toCurrent}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.backToNow}}</button>
       </div>
     </sc-if>
 
     <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="flex: none; position: relative; display: flex; align-items: center; gap: 10px; background: var(--err-tint); color: var(--err-ink); border-radius: 16px; padding: 6px 6px 6px 14px">
         <span style="flex: 1; font-size: 14px">{{c.errLine}}</span>
-        <button type="button" onClick="{{retry}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
+        <button type="button" onClick="{{retry}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
       </div>
     </sc-if>
 
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit}
         <span style="font-size: 15px; color: var(--ink2)">{{c.emptyBody}}</span>
         <a href="Upload.dc.html" style="margin-top: 4px; min-height: 52px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; display: grid; place-items: center; text-decoration: none">{{c.emptyCta}}</a>
         <button type="button" onClick="{{trySample}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">{{c.emptyAlt}}</button>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.emptyNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.emptyNote}}</span>
       </section>
     </sc-if>
 
@@ -83,7 +83,19 @@ button{font:inherit;color:inherit}
       <section aria-labelledby="hero" style="flex: none; position: relative; background: var(--card); border-radius: 24px; padding: 16px 16px 12px; display: grid; gap: 4px; box-shadow: 0 0 0 1px var(--hair)">
         <span id="hero" style="font-size: 14px; color: var(--muted)">{{c.heroLabel}}</span>
         <b class="serif" style="font-size: 36px; line-height: 1.05">{{d.outTotal}}</b>
-        <button type="button" onClick="{{paceClick}}" aria-haspopup="dialog" style="justify-self: start; min-height: 36px; border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; font-weight: 600; color: {{d.paceInk}}">{{d.paceLine}} <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}"><span style="color: var(--link)">· {{c.how}} ›</span></sc-if></button>
+        <button type="button" onClick="{{paceClick}}" aria-haspopup="dialog" style="justify-self: start; min-height: 44px; border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; font-weight: 600; color: {{d.paceInk}}">{{d.paceLine}} <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}"><span style="color: var(--link)">· {{c.how}} ›</span></sc-if></button>
+        <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{d.canSave}}" hint-placeholder-val="{{ true }}">
+        <div style="background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 8px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: var(--link)">{{c.saveKicker}}</span><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap">{{c.soonTag}}</span></div>
+          <b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.saveTitle}}</b>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{d.saveCta}}</button>
+            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer">{{c.otherAmount}}</button>
+          </div>
+        </div>
+        </sc-if>
+        </sc-if>
         <figure style="margin: 2px 0 0; position: relative">
           <svg width="326" height="104" viewBox="0 0 326 104" role="img" aria-label="{{d.chartLabel}}" style="display: block; overflow: visible">
             <line x1="0" y1="88" x2="326" y2="88" stroke="var(--hair)" stroke-width="1"></line>
@@ -96,25 +108,25 @@ button{font:inherit;color:inherit}
             </sc-if>
             <rect x="0" y="0" width="326" height="88" fill="transparent" onPointerMove="{{onMove}}" onPointerDown="{{onMove}}" onPointerLeave="{{onLeave}}" style="cursor: crosshair"></rect>
           </svg>
-          <span aria-hidden="true" style="position: absolute; left: {{d.youLabelX}}px; top: {{d.youLabelY}}px; transform: {{d.youLabelT}}; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink2); pointer-events: none">{{d.youLabel}}</span>
-          <span aria-hidden="true" style="position: absolute; left: {{d.usualLabelX}}px; top: {{d.usualLabelY}}px; transform: {{d.usualLabelT}}; white-space: nowrap; font-size: 12px; color: var(--ink2); pointer-events: none">{{c.legendUsual}}</span>
-          <span aria-hidden="true" style="position: absolute; left: 0; top: 91px; font-size: 11px; color: var(--muted)">{{c.day1}}</span>
-          <span aria-hidden="true" style="position: absolute; left: {{d.youX}}px; top: 91px; transform: translateX(-50%); font-size: 11px; color: var(--muted)">{{d.todayLbl}}</span>
-          <span aria-hidden="true" style="position: absolute; right: 0; top: 91px; font-size: 11px; color: var(--muted)">{{d.lastDay}}</span>
+          <span aria-hidden="true" style="position: absolute; left: {{d.youLabelX}}px; top: {{d.youLabelY}}px; transform: {{d.youLabelT}}; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--ink2); pointer-events: none">{{d.youLabel}}</span>
+          <span aria-hidden="true" style="position: absolute; left: {{d.usualLabelX}}px; top: {{d.usualLabelY}}px; transform: {{d.usualLabelT}}; white-space: nowrap; font-size: 13px; color: var(--ink2); pointer-events: none">{{c.legendUsual}}</span>
+          <span aria-hidden="true" style="position: absolute; left: 0; top: 91px; font-size: 13px; color: var(--muted)">{{c.day1}}</span>
+          <span aria-hidden="true" style="position: absolute; left: {{d.youX}}px; top: 91px; transform: translateX(-50%); font-size: 13px; color: var(--muted)">{{d.todayLbl}}</span>
+          <span aria-hidden="true" style="position: absolute; right: 0; top: 91px; font-size: 13px; color: var(--muted)">{{d.lastDay}}</span>
           <sc-if value="{{hov.on}}" hint-placeholder-val="{{ false }}">
-            <div role="status" style="position: absolute; top: -10px; left: {{hov.left}}; transform: translateX(-50%); background: var(--ink); color: var(--on-btn); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; white-space: nowrap; pointer-events: none">{{hov.text}}</div>
+            <div role="status" style="position: absolute; top: -10px; left: {{hov.left}}; transform: translateX(-50%); background: var(--ink); color: var(--on-btn); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: none">{{hov.text}}</div>
           </sc-if>
         </figure>
         <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); display: grid; gap: 8px">
-          <span style="font-size: 12.5px; color: var(--muted)">{{c.outLabel}}</span>
+          <span style="font-size: 13px; color: var(--muted)">{{c.outLabel}}</span>
           <div role="img" aria-label="{{d.splitLabel}}" style="display: flex; gap: 2px; height: 10px">
             <sc-for list="{{d.split}}" as="b" hint-placeholder-count="3">
-              <span style="flex: {{b.flex}}; border-radius: 4px; background: {{b.fill}}"></span>
+              <span style="flex: {{b.flex}}; border-radius: 4px; background: {{b.fill}}; box-shadow: inset 0 0 0 1px var(--muted)"></span>
             </sc-for>
           </div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start">
             <sc-for list="{{d.split}}" as="b" hint-placeholder-count="3">
-              <span style="display: grid; gap: 1px"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted)"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{b.fill}}"></span>{{b.l}}</span><b style="font-size: 16px; font-weight: 600">{{b.v}}</b><span style="font-size: 11.5px; color: var(--muted)">{{b.sub}}</span></span>
+              <span style="display: grid; gap: 1px"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted)"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{b.fill}}; box-shadow: inset 0 0 0 1px var(--muted)"></span>{{b.l}}</span><b style="font-size: 16px; font-weight: 600">{{b.v}}</b><span style="font-size: 13px; color: var(--muted)">{{b.sub}}</span></span>
             </sc-for>
           </div>
         </div>
@@ -123,7 +135,7 @@ button{font:inherit;color:inherit}
           <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></sc-if>
         </button>
       </section>
-      <button type="button" onClick="{{openData}}" style="flex: none; position: relative; margin-top: -4px; min-height: 36px; border: 0; background: transparent; padding: 0 2px; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink2); cursor: pointer; text-align: left">
+      <button type="button" onClick="{{openData}}" style="flex: none; position: relative; margin-top: -4px; min-height: 44px; border: 0; background: transparent; padding: 0 2px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); cursor: pointer; text-align: left">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>{{c.trust}} <b style="font-weight: 600; color: var(--link)">{{c.yourData}} ›</b>
       </button>
 
@@ -141,23 +153,13 @@ button{font:inherit;color:inherit}
           <span style="flex: 1; display: grid; gap: 1px"><b style="font-size: 16px; font-weight: 600">{{c.changeHead}}</b><span style="font-size: 13px; color: var(--muted)">{{d.changeSummary}}</span></span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chev}}); transition: transform .2s"><path d="m6 9 6 6 6-6"></path></svg>
         </button>
-        <sc-if value="{{d.canSave}}" hint-placeholder-val="{{ true }}">
-        <div style="background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 8px">
-          <span style="font-size: 12.5px; font-weight: 600; color: var(--link)">{{c.saveKicker}}</span>
-          <b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.saveTitle}}</b>
-          <div style="display: flex; gap: 8px; align-items: center">
-            <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{d.saveCta}}</button>
-            <button type="button" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer">{{c.otherAmount}}</button>
-          </div>
-        </div>
-        </sc-if>
         <sc-if value="{{changeOpen}}" hint-placeholder-val="{{ false }}">
           <div role="list">
             <sc-for list="{{d.fixes}}" as="f" hint-placeholder-count="5">
               <a href="{{f.href}}" role="listitem" class="row" style="border-bottom: {{f.rule}}">
                 <span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: {{f.iconBg}}; color: {{f.iconInk}}; display: grid; place-items: center; font-size: 15px; font-weight: 700">{{f.icon}}</span>
                 <span style="flex: 1; min-width: 0; display: grid; gap: 1px"><b style="font-size: 15px; font-weight: 600; line-height: 1.3">{{f.title}}</b><span style="font-size: 13px; color: var(--muted)">{{f.sub}}</span>
-                  <sc-if value="{{f.hasTag}}" hint-placeholder-val="{{ false }}"><span style="justify-self: start; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--link); background: var(--tint2); border-radius: 999px; padding: 2px 8px">{{f.tag}}</span></sc-if>
+                  <sc-if value="{{f.hasTag}}" hint-placeholder-val="{{ false }}"><span style="justify-self: start; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--link); background: var(--tint2); border-radius: 999px; padding: 2px 8px">{{f.tag}}</span></sc-if>
                 </span>
                 <b style="flex: none; font-size: 14.5px; font-weight: 600; color: var(--link)">{{f.gain}}</b>
               </a>
@@ -187,15 +189,15 @@ button{font:inherit;color:inherit}
           <sc-for list="{{d.cats}}" as="k" hint-placeholder-count="6">
             <sc-if value="{{k.link}}" hint-placeholder-val="{{ true }}">
               <a href="{{k.href}}" aria-label="{{k.aria}}" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 9px 0; text-decoration: none; color: var(--ink)">
-                <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px"><span>{{k.name}}</span><span><b style="font-weight: 600">{{k.amt}}</b><span style="margin-left: 8px; font-size: 12.5px; color: {{k.deltaInk}}">{{k.delta}}</span></span></span>
+                <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px"><span>{{k.name}}</span><span><b style="font-weight: 600">{{k.amt}}</b><span style="margin-left: 8px; font-size: 13px; color: {{k.deltaInk}}">{{k.delta}}</span></span></span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="grid-row: span 2"><path d="m9 6 6 6-6 6"></path></svg>
                 <span style="height: 6px; border-radius: 3px; background: var(--tint)"><span style="display: block; height: 6px; width: {{k.w}}; border-radius: 3px; background: {{k.bar}}"></span></span>
-                <sc-if value="{{k.hasNote}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 12.5px; color: var(--muted)">{{k.note}}</span></sc-if>
+                <sc-if value="{{k.hasNote}}" hint-placeholder-val="{{ false }}"><span style="grid-column: 1 / -1; font-size: 13px; color: var(--muted)">{{k.note}}</span></sc-if>
               </a>
             </sc-if>
             <sc-if value="{{k.plain}}" hint-placeholder-val="{{ false }}">
               <div style="display: grid; gap: 4px; padding: 9px 0">
-                <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px"><span>{{k.name}}</span><span><b style="font-weight: 600">{{k.amt}}</b><span style="margin-left: 8px; font-size: 12.5px; color: {{k.deltaInk}}">{{k.delta}}</span></span></span>
+                <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px"><span>{{k.name}}</span><span><b style="font-weight: 600">{{k.amt}}</b><span style="margin-left: 8px; font-size: 13px; color: {{k.deltaInk}}">{{k.delta}}</span></span></span>
                 <span style="height: 6px; border-radius: 3px; background: var(--tint)"><span style="display: block; height: 6px; width: {{k.w}}; border-radius: 3px; background: {{k.bar}}"></span></span>
               </div>
             </sc-if>
@@ -209,30 +211,30 @@ button{font:inherit;color:inherit}
         <div style="display: grid; margin-top: 4px">
           <sc-for list="{{d.recent}}" as="t" hint-placeholder-count="4">
             <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--hair); color: var(--ink)">
-              <span style="flex: 1; min-width: 0; display: grid"><span style="font-size: 15px; font-weight: 500">{{t.name}}</span><span style="font-size: 12.5px; color: var(--muted)">{{t.sub}}</span></span>
+              <span style="flex: 1; min-width: 0; display: grid"><span style="font-size: 15px; font-weight: 500">{{t.name}}</span><span style="font-size: 13px; color: var(--muted)">{{t.sub}}</span></span>
               <b style="font-size: 15px; font-weight: 600; color: {{t.ink}}">{{t.amt}}</b>
             </div>
           </sc-for>
         </div>
         <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}"><a href="Transactions.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 14.5px; font-weight: 600; color: var(--link); text-decoration: none">{{d.seeAll}}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a></sc-if>
-        <sc-if value="{{isPast}}" hint-placeholder-val="{{ false }}"><span style="display: block; padding: 10px 0 12px; font-size: 12.5px; color: var(--muted)">{{c.pastTxNote}}</span></sc-if>
+        <sc-if value="{{isPast}}" hint-placeholder-val="{{ false }}"><span style="display: block; padding: 10px 0 12px; font-size: 13px; color: var(--muted)">{{c.pastTxNote}}</span></sc-if>
       </section>
     </sc-if>
   </div>
 
   <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--card); border-top: 1px solid var(--hair)">
     <div style="height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
-      <a href="Main.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Main.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>{{nav.today}}</a>
-      <a href="Invest.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Invest.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="m7 14 4-4 3 3 5-6"></path></svg>{{nav.invest}}</a>
-      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <span class="orb-teal" style="position: relative; width: 60px; height: 60px; margin-top: -32px; border-radius: 50%; border: 4px solid var(--card); display: grid; place-items: center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
         </span>{{nav.ask}}</a>
-      <a href="#" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="#" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>{{nav.spends}}</a>
-      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg>{{nav.credit}}</a>
     </div>
   </nav>
@@ -269,7 +271,27 @@ button{font:inherit;color:inherit}
             <span style="width: 18px; color: var(--link); font-weight: 700">{{mo.mark}}</span>
           </button>
         </sc-for>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.monthsNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.monthsNote}}</span>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{soonOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: var(--scrim)">
+      <section class="sheet" role="dialog" aria-label="{{d.saveTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
+        <span aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; background: var(--hair2); justify-self: center"></span>
+        <span style="justify-self: start; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px">{{c.soonTag}}</span>
+        <h2 class="serif" style="margin: 0; font-size: 24px; line-height: 1.2">{{d.saveTitle}}</h2>
+        <sc-if value="{{soonTodo}}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 15px; color: var(--ink2)">{{c.soonBody}}</span>
+          <button type="button" onClick="{{soonNotify}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.soonCta}}</button>
+          <button type="button" onClick="{{closeSheets}}" style="min-height: 44px; border: 0; background: transparent; font-size: 15px; color: var(--muted); cursor: pointer">{{c.soonNo}}</button>
+        </sc-if>
+        <sc-if value="{{soonDone}}" hint-placeholder-val="{{ false }}">
+          <span aria-live="polite" style="font-size: 15px; font-weight: 600; color: var(--link)">{{c.soonOk}}</span>
+          <button type="button" onClick="{{closeSheets}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.soonDoneBtn}}</button>
+        </sc-if>
+        <span style="font-size: 13px; color: var(--muted); text-align: center">{{c.soonNoMove}}</span>
       </section>
     </div>
   </sc-if>
@@ -284,12 +306,12 @@ button{font:inherit;color:inherit}
         <sc-for list="{{d.files}}" as="f" hint-placeholder-count="4">
           <div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--hair)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--link)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>
-            <span style="display: grid; gap: 1px"><b style="font-size: 14.5px; font-weight: 600">{{f.name}}</b><span style="font-size: 13px; color: var(--muted)">{{f.what}}</span><span style="font-size: 12.5px; color: var(--link)">{{f.check}}</span></span>
+            <span style="display: grid; gap: 1px"><b style="font-size: 14.5px; font-weight: 600">{{f.name}}</b><span style="font-size: 13px; color: var(--muted)">{{f.what}}</span><span style="font-size: 13px; color: var(--link)">{{f.check}}</span></span>
           </div>
         </sc-for>
         <div style="display: grid; margin-top: 4px">
           <a href="Upload.dc.html" style="min-height: 52px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; display: grid; place-items: center; text-decoration: none">{{c.addStatement}}</a>
-          <span style="font-size: 12.5px; color: var(--muted); text-align: center; padding-top: 8px">{{c.dataPrivacy}}</span>
+          <span style="font-size: 13px; color: var(--muted); text-align: center; padding-top: 8px">{{c.dataPrivacy}}</span>
         </div>
       </section>
     </div>
@@ -306,7 +328,7 @@ button{font:inherit;color:inherit}
         <div>
           <sc-for list="{{m.rows}}" as="r" hint-placeholder-count="2">
             <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--hair)">
-              <span style="flex: 1; min-width: 0; display: grid"><span style="font-size: 15px; font-weight: 500">{{r.name}}</span><span style="font-size: 12.5px; color: var(--muted)">{{r.sub}}</span></span>
+              <span style="flex: 1; min-width: 0; display: grid"><span style="font-size: 15px; font-weight: 500">{{r.name}}</span><span style="font-size: 13px; color: var(--muted)">{{r.sub}}</span></span>
               <b style="font-size: 15px; font-weight: 600; color: var(--link)">{{r.amt}}</b>
             </div>
           </sc-for>
@@ -320,13 +342,13 @@ button{font:inherit;color:inherit}
           <div role="img" aria-label="{{m.chartLabel}}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; height: 92px; border-bottom: 1px solid var(--hair)">
             <sc-for list="{{m.bars}}" as="b" hint-placeholder-count="4">
               <div style="display: grid; justify-items: center; gap: 4px; align-content: end; height: 100%">
-                <span style="font-size: 12px; color: var(--ink2)">{{b.v}}</span>
+                <span style="font-size: 13px; color: var(--ink2)">{{b.v}}</span>
                 <span style="width: 100%; max-width: 44px; height: {{b.h}}; border-radius: 4px 4px 0 0; background: {{b.fill}}"></span>
               </div>
             </sc-for>
           </div>
           <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 6px">
-            <sc-for list="{{m.bars}}" as="b" hint-placeholder-count="4"><span style="text-align: center; font-size: 12px; color: var(--muted)">{{b.l}}</span></sc-for>
+            <sc-for list="{{m.bars}}" as="b" hint-placeholder-count="4"><span style="text-align: center; font-size: 13px; color: var(--muted)">{{b.l}}</span></sc-for>
           </div>
         </figure>
         <div style="display: grid; gap: 6px; font-size: 14px; padding-top: 4px">
@@ -334,7 +356,7 @@ button{font:inherit;color:inherit}
           <div style="display: flex; justify-content: space-between"><span style="color: var(--ink2)">{{c.spentSoFar}}</span><span>−{{d.outTotal}}</span></div>
           <div style="display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--hair2)"><b style="font-weight: 600">{{c.leftLabel}}</b><b style="font-weight: 600; color: var(--link)">{{m.left}}</b></div>
         </div>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.notIncome}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.notIncome}}</span>
       </section>
     </div>
   </sc-if>
@@ -349,17 +371,17 @@ button{font:inherit;color:inherit}
           <div style="border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--hair2); display: grid; gap: 2px">
             <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><b style="font-size: 16px; font-weight: 600">{{u.cur.name}}</b><b class="serif" style="font-size: 22px; color: {{u.cur.ink}}">{{u.cur.amt}}</b></div>
             <span style="font-size: 13px; color: var(--muted)">{{u.cur.sub}}</span>
-            <span style="font-size: 12px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">{{u.cur.raw}}</span>
+            <span style="font-size: 13px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; overflow-wrap: anywhere">{{u.cur.raw}}</span>
           </div>
           <b style="font-size: 15.5px; font-weight: 600">{{u.cur.q}}</b>
           <div role="radiogroup" aria-label="{{u.cur.q}}" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{u.opts}}" as="o" hint-placeholder-count="6">
-              <button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 52px; border-radius: 12px; border: 0; background: {{o.bg}}; color: {{o.ink}}; box-shadow: {{o.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px; padding: 4px 8px"><b style="font-size: 14.5px; font-weight: 600">{{o.label}}</b><span style="font-size: 11.5px; opacity: .8">{{o.counts}}</span></button>
+              <button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-height: 52px; border-radius: 12px; border: 0; background: {{o.bg}}; color: {{o.ink}}; box-shadow: {{o.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px; padding: 4px 8px"><b style="font-size: 14.5px; font-weight: 600">{{o.label}}</b><span style="font-size: 13px; opacity: .8">{{o.counts}}</span></button>
             </sc-for>
           </div>
           <sc-if value="{{u.canRemember}}" hint-placeholder-val="{{ false }}">
             <button type="button" role="switch" aria-checked="{{u.remember}}" onClick="{{toggleRemember}}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: var(--ink)">
-              <span style="flex: 1; display: grid"><span style="font-size: 14.5px; font-weight: 600">{{u.rememberLabel}}</span><span style="font-size: 12.5px; color: var(--muted)">{{c.rememberSub}}</span></span>
+              <span style="flex: 1; display: grid"><span style="font-size: 14.5px; font-weight: 600">{{u.rememberLabel}}</span><span style="font-size: 13px; color: var(--muted)">{{c.rememberSub}}</span></span>
               <span aria-hidden="true" style="flex: none; width: 44px; height: 26px; border-radius: 999px; background: {{u.swBg}}; position: relative"><span style="position: absolute; top: 3px; left: {{u.swX}}; width: 20px; height: 20px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.2)"></span></span>
             </button>
           </sc-if>
@@ -367,14 +389,14 @@ button{font:inherit;color:inherit}
             <button type="button" onClick="{{saveSort}}" aria-disabled="{{u.noPick}}" style="flex: 1; min-height: 50px; border-radius: 999px; border: 0; background: {{u.ctaBg}}; color: {{u.ctaInk}}; font-size: 15.5px; font-weight: 600; cursor: pointer">{{u.cta}}</button>
             <button type="button" onClick="{{skipSort}}" style="min-height: 50px; padding: 0 14px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">{{c.skipForNow}}</button>
           </div>
-          <span style="font-size: 12.5px; color: var(--muted)">{{u.cur.note}}</span>
+          <span style="font-size: 13px; color: var(--muted)">{{u.cur.note}}</span>
         </sc-if>
         <sc-if value="{{u.allDone}}" hint-placeholder-val="{{ false }}">
           <b style="font-size: 17px; font-weight: 600; color: var(--link)">{{u.doneTitle}}</b>
           <div>
             <sc-for list="{{u.doneRows}}" as="r" hint-placeholder-count="3">
               <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid var(--hair)">
-                <span style="flex: 1; display: grid"><span style="font-size: 15px; font-weight: 500">{{r.name}}</span><span style="font-size: 12.5px; color: var(--muted)">{{r.sub}}</span></span>
+                <span style="flex: 1; display: grid"><span style="font-size: 15px; font-weight: 500">{{r.name}}</span><span style="font-size: 13px; color: var(--muted)">{{r.sub}}</span></span>
                 <b style="font-size: 15px; font-weight: 600; color: {{r.ink}}">{{r.amt}}</b>
               </div>
             </sc-for>
@@ -427,11 +449,11 @@ class Component extends DCLogic {
       legendYou: 'इस महीने', legendUsual: 'आम महीना', how: 'कैसे?', day1: '1', today: 'आज', paceTitle: 'रफ़्तार का हिसाब', close: 'बंद करें',
       moneyTitle: 'आमदनी', moneyPeriod: curFull + ' 1–' + DAY, last3: 'पिछले 3 महीने और यह महीना', spentSoFar: 'इस महीने कुल खर्च', leftLabel: 'बचे', notIncome: 'आमदनी में नहीं गिना: रिफ़ंड (ये उसी कैटेगरी का खर्च घटाते हैं), कार्ड कैशबैक, कार्ड बिल भुगतान और अपने ही खातों के बीच ट्रांसफ़र।',
       moneyIn: 'पैसा आया', leftAfter: 'खर्च के बाद बचे', trust: 'हर स्टेटमेंट का हिसाब मिलता है ·', yourData: 'आपका डेटा', dataTitle: 'आपका डेटा', dataIntro: 'मुनीम ने ये फ़ाइलें आपके फ़ोन पर पढ़ीं। हर स्टेटमेंट के टोटल रुपये तक मिलाए गए।', addStatement: 'नया स्टेटमेंट जोड़ें', dataPrivacy: 'फ़ाइलें आपके फ़ोन से बाहर नहीं जातीं।',
-      monthsTitle: 'महीने', monthsNote: 'पिछला महीना चुनने पर उसका रिपोर्ट कार्ड खुलता है।', mathHead: DAY + ' तारीख़ तक रोज़ का खर्च, पिछले ' + META.pastN + ' महीने', mathFoot: 'बीच वाला महीना ही "आम तौर" है।', notCounted: 'गिना नहीं गया', notCountedWhat: 'अपने खातों में ट्रांसफ़र, कार्ड बिल भुगतान और निवेश।',
-      outLabel: 'पैसा कहाँ गया', everyday: 'रोज़ का', fixed: 'तय खर्च', others: 'अन्य', othersSub: 'परिवार, बिना कैटेगरी',
-      changeHead: 'आप क्या बदल सकते हैं', saveKicker: 'सबसे पहले बचत', otherAmount: 'दूसरी रक़म', whereHead: 'पैसा कहाँ गया', vsUsual: 'आम तौर से तुलना', recentHead: 'हाल के लेन-देन',
+      monthsTitle: 'महीने', monthsNote: 'पिछला महीना चुनने पर उसका रिपोर्ट कार्ड खुलता है।', mathHead: DAY + ' तारीख़ तक रोज़मर्रा का खर्च, पिछले ' + META.pastN + ' महीने', mathFoot: 'बीच वाला महीना ही "आम तौर" है।', notCounted: 'गिना नहीं गया', notCountedWhat: 'अपने खातों में ट्रांसफ़र, कार्ड बिल भुगतान और निवेश।',
+      outLabel: 'पैसा कहाँ गया', everyday: 'रोज़मर्रा', fixed: 'तय खर्च', others: 'अन्य', othersSub: 'परिवार, बिना कैटेगरी',
+      soonTag: 'जल्द आ रहा है', soonBody: 'मुनीम से सीधे बचत करना अभी बना नहीं है। बताइए, और शुरू होने पर आपको यहीं app में दिखेगा।', soonCta: 'मुझे भी चाहिए', soonNo: 'अभी नहीं', soonOk: '✓ नोट कर लिया। शुरू होने पर आपको यहीं app में दिखेगा।', soonDoneBtn: 'हो गया', soonNoMove: 'मुनीम अभी आपका पैसा ख़ुद कहीं नहीं भेजता।', changeHead: 'आप क्या बदल सकते हैं', saveKicker: 'सबसे पहले बचत', otherAmount: 'दूसरी रक़म', whereHead: 'कैटेगरी के हिसाब से', vsUsual: 'आम तौर से तुलना', recentHead: 'हाल के लेन-देन',
       retry: 'फिर कोशिश करें', errLine: 'ताज़ा नहीं हो पाया। 7:40 बजे तक का हिसाब दिख रहा है।', loading: 'आपका खर्च जोड़ा जा रहा है…',
-      emptyTitle: 'अपना पहला बैंक स्टेटमेंट जोड़ें', emptyBody: 'मुनीम स्टेटमेंट आपके फ़ोन पर ही पढ़ता है और बताता है पैसा कहाँ गया।', emptyCta: 'बैंक स्टेटमेंट जोड़ें', emptyAlt: 'सैंपल डेटा से देखें', emptyNote: 'अभी HDFC, SBI और केनरा खाते, HDFC और एक्सिस क्रेडिट कार्ड।'
+      emptyTitle: 'अपना पहला बैंक स्टेटमेंट जोड़ें', emptyBody: 'मुनीम स्टेटमेंट आपके फ़ोन पर ही पढ़ता है और बताता है पैसा कहाँ गया।', emptyCta: 'बैंक स्टेटमेंट जोड़ें', emptyAlt: 'नमूना डेटा से देखें', emptyNote: 'अभी पढ़ता है: HDFC, SBI, Canara और Federal Bank सेविंग्स · HDFC, Axis और ICICI क्रेडिट कार्ड।'
     } : {
       title: 'Spends', period: curFull + ' · 1–' + DAY, heroLabel: 'Spent, 1–' + DAY + ' ' + cur3, show: 'Show the math', hide: 'Hide the math',
       paceBelow: function (x) { return x + ' below your usual pace'; }, paceAbove: function (x) { return x + ' above your usual pace'; },
@@ -440,9 +462,9 @@ class Component extends DCLogic {
       moneyIn: 'Money in', leftAfter: 'left after spending', trust: 'Every statement balances to the rupee ·', yourData: 'Your data', dataTitle: 'Your data', dataIntro: 'Munim read these files on your phone and matched every statement\u2019s totals to the rupee.', addStatement: 'Add a statement', dataPrivacy: 'Files never leave your phone.',
       monthsTitle: 'Months', monthsNote: 'Picking a past month opens its report card.', mathHead: 'Everyday spending by the ' + th(DAY) + ', last ' + (META.pastN === 1 ? 'month' : META.pastN + ' months'), mathFoot: 'The middle month is your usual pace.', notCounted: 'Not counted', notCountedWhat: 'Transfers between your own accounts, card bill payments and investments.',
       outLabel: 'Where it went', everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', othersSub: 'Family, uncategorised',
-      changeHead: 'What you can change', saveKicker: 'Savings first', otherAmount: 'Other amount', whereHead: 'Where it went', vsUsual: 'vs a usual month', recentHead: 'Recent',
+      soonTag: 'Coming soon', soonBody: 'Saving from inside Munim isn’t built yet. Ask, and you’ll see it here in the app when it’s live.', soonCta: 'Count me in', soonNo: 'Not now', soonOk: '✓ Noted. You’ll see it here in the app when it’s live.', soonDoneBtn: 'Done', soonNoMove: 'Munim doesn’t move your money yet.', changeHead: 'What you can change', saveKicker: 'Savings first', otherAmount: 'Other amount', whereHead: 'By category', vsUsual: 'vs a usual month', recentHead: 'Recent',
       retry: 'Retry', errLine: 'Couldn’t refresh. Showing numbers from 7:40 am.', loading: 'Adding up your spending…',
-      emptyTitle: 'Add your first bank statement', emptyBody: 'Munim reads it on your phone and shows where your money went, and what you can change.', emptyCta: 'Add bank statement', emptyAlt: 'Try with sample data', emptyNote: 'Supported now: HDFC, SBI and Canara accounts, HDFC and Axis credit cards.'
+      emptyTitle: 'Add your first bank statement', emptyBody: 'Munim reads it on your phone and shows where your money went, and what you can change.', emptyCta: 'Add bank statement', emptyAlt: 'Try with sample data', emptyNote: 'Reads today: HDFC, SBI, Canara and Federal Bank savings · HDFC, Axis and ICICI credit cards.'
     };
     if (META.sms) C.trust = hi ? 'SMS वाले लेन-देन अस्थायी हैं ·' : 'SMS rows are provisional ·';   // SMS have no totals to check (D-055)
     Object.assign(C, hi ? {
@@ -471,7 +493,7 @@ class Component extends DCLogic {
         back: ['पैसे लौटाए', 'not'], igift: ['तोहफ़ा मिला', 'not'], loan: ['उधार मिला', 'not'], side: ['साइड इनकम', 'income'], sale: ['कुछ बेचा', 'not'], iother: ['कुछ और', 'not'] }
       : { groc: ['Groceries', 'everyday', 'Groceries'], shop: ['Shopping', 'everyday', 'Shopping'], help: ['Household help', 'fixed'], family: ['Family', 'others'], gift: ['Gift', 'others'], other: ['Something else', 'uncat'],
         back: ['Paid me back', 'not'], igift: ['A gift to me', 'not'], loan: ['A loan to me', 'not'], side: ['Side income', 'income'], sale: ['Sold something', 'not'], iother: ['Something else', 'not'] };
-    var BUCKETL = hi ? { everyday: 'रोज़ का', fixed: 'तय खर्च', others: 'अन्य', uncat: 'अन्य', not: 'आमदनी नहीं', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', uncat: 'Others', not: 'Not income', income: 'Money in' };
+    var BUCKETL = hi ? { everyday: 'रोज़मर्रा', fixed: 'तय खर्च', others: 'अन्य', uncat: 'अन्य', not: 'आमदनी नहीं', income: 'आमदनी' } : { everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', uncat: 'Others', not: 'Not income', income: 'Money in' };
     var ORDER = { shop: ['groc', 'shop', 'help', 'family', 'gift', 'other'], person: ['help', 'family', 'gift', 'groc', 'shop', 'other'], in: ['back', 'side', 'igift', 'loan', 'sale', 'iother'] };
     var cat2 = Object.assign({}, CAT), cum2 = OCTCUM.slice(), fixedAdd = 0, famAdd = 0, uncatV = UNCAT || 0, incAdd = 0, pendOut = 0, pendIn = 0;
     UNS.forEach(function (u, i) {
@@ -518,7 +540,7 @@ class Component extends DCLogic {
     }
     var months = MONTHS.slice().reverse().map(function (mm) { var key = mm[4] ? String(M3.indexOf(mm[0]) + 1).padStart(2, '0') : null, on = key === past;
       var ev = key ? sumv(PAST[key].ev) : everyday, fx = key ? PAST[key].fx : fixedV, ot = key ? PAST[key].fam + PAST[key].unc : famV + uncV;
-      return { name: MN[mm[0]] + (mm[4] ? '' : (hi ? ' · 1–' + DAY : ' · 1–' + DAY + ' so far')), sub: (hi ? 'रोज़ का ' : 'Everyday ') + R(ev) + (hi ? ' · तय ' : ' · fixed ') + R(fx), total: R(ev + fx + ot), mark: on ? '✓' : '', on: on,
+      return { name: MN[mm[0]] + (mm[4] ? '' : (hi ? ' · 1–' + DAY : ' · 1–' + DAY + ' so far')), sub: (hi ? 'रोज़मर्रा ' : 'Everyday ') + R(ev) + (hi ? ' · तय ' : ' · fixed ') + R(fx), total: R(ev + fx + ot), mark: on ? '✓' : '', on: on,
         pick: function () { self.setState({ month: key, sheet: null, hov: null, allCats: false }); } }; });
     var files = !hi && META.files ? META.files : hi ? [
       { name: 'बैंक स्टेटमेंट ••4521 · 1 जुलाई–30 सितंबर', what: '133 लेन-देन', check: '✓ हर लाइन पर बैलेंस मिला · ओपनिंग + जमा − निकासी = क्लोज़िंग' },
@@ -541,7 +563,7 @@ class Component extends DCLogic {
       var note = yearly ? (hi ? 'LingoPro का सालाना ₹4,999 इसी महीने कटा' : META.subNote) : '';
       var name = hi ? (HI_CAT[k] || k) : k;
       var delta = yearly ? (hi ? 'सालाना चार्ज' : 'yearly charge') : (past && prevEv && !u) ? (hi ? 'नया' : 'new') : (past && !prevEv) || (!past && noHist) ? '' : dl === null || dl === 0 ? (hi ? 'जैसा' : 'usual') : (dl > 0 ? '↑ ' + dl + '%' : '↓ ' + (-dl) + '%');
-      return { name: name, amt: R(catMap[k]), w: Math.round(catMap[k] / maxC * 100) + '%', href: yearly ? 'Subscriptions.dc.html' : (CATPAGE[k] || 'Transactions.dc.html'), aria: name + ', ' + R(catMap[k]) + (hi ? ', खोलें' : ', open'),
+      return { name: name, amt: R(catMap[k]), w: Math.round(catMap[k] / maxC * 100) + '%', href: CATPAGE[k] || 'Transactions.dc.html', aria: name + ', ' + R(catMap[k]) + (hi ? ', खोलें' : ', open'),
         delta: delta, deltaInk: big && dl > 0 ? 'var(--warn)' : 'var(--muted)', bar: big && dl > 0 ? 'var(--warn)' : 'var(--btn)', hasNote: !!note, note: note, link: !past, plain: !!past };
     });
     var fixes = hi ? [
@@ -624,8 +646,8 @@ class Component extends DCLogic {
     }
     u.doneRows = UNS.map(function (x, i) { var a = s.sorted[i]; return a ? { name: x.name, sub: USE[a.use][0] + ' · ' + BUCKETL[USE[a.use][1]] + (a.remember ? (hi ? ' · नियम बना' : ' · rule saved') : ''), amt: (x.dir === 'credit' ? '+' : '−') + R(x.amt), ink: x.dir === 'credit' ? 'var(--link)' : 'var(--ink)' } : null; }).filter(Boolean);
     var d = {
-      everyday: R(everyday), paceLine: (hi ? 'रोज़ का खर्च ' : 'Everyday ') + R(everyday) + ' · ' + paceLine, paceInk: paceInk,
-      chartLabel: past ? (hi ? 'रोज़ का खर्च दिन-ब-दिन, ' : 'Everyday spending by day, ') + MN[PSHORT[past]] + ' ' + R(everyday) : (hi ? 'रोज़ का खर्च, दिन-ब-दिन: इस महीने ' : 'Everyday spending by day: this month ') + R(everyday) + (hi ? ', आम महीना ' : ' by the ' + th(DAY) + ', usual month ') + R(med),
+      everyday: R(everyday), paceLine: (hi ? 'रोज़मर्रा का खर्च ' : 'Everyday ') + R(everyday) + ' · ' + paceLine, paceInk: paceInk,
+      chartLabel: past ? (hi ? 'रोज़मर्रा का खर्च दिन-ब-दिन, ' : 'Everyday spending by day, ') + MN[PSHORT[past]] + ' ' + R(everyday) : (hi ? 'रोज़मर्रा का खर्च, दिन-ब-दिन: इस महीने ' : 'Everyday spending by day: this month ') + R(everyday) + (hi ? ', आम महीना ' : ' by the ' + th(DAY) + ', usual month ') + R(med),
       months: months, files: files,
       usualPts: noHist && !past ? '' : pts(USUALCUM), usualR: noHist && !past ? 0 : 3.5, youPts: pts(cumV), youX: youX, youY: youY, usualY: Y(USUALCUM[li]),
       youLabel: past ? MN[PSHORT[past]] : C.legendYou, youLabelX: lab.yx, youLabelY: lab.yy, youLabelT: lab.yt, usualLabelX: lab.ux, usualLabelY: lab.uy, usualLabelT: lab.ut,
@@ -657,7 +679,10 @@ class Component extends DCLogic {
       changeOpen: s.changeOpen, chev: s.changeOpen ? '180deg' : '0deg', toggleChange: function () { self.setState({ changeOpen: !s.changeOpen }); },
       allCatsOpen: !!s.allCats, toggleCats: function () { self.setState({ allCats: !s.allCats }); },
       toCurrent: function () { self.setState({ month: null, hov: null, allCats: false }); },
-      paceOpen: s.sheet === 'pace', monthsOpen: s.sheet === 'months', dataOpen: s.sheet === 'data', moneyOpen: s.sheet === 'money', sortOpen: s.sheet === 'sort',
+      paceOpen: s.sheet === 'pace', soonOpen: s.sheet === 'soon', soonDone: !!s.soonDone, soonTodo: !s.soonDone,
+      // 'Save' on Spends is a coming-soon door (D-063): it says so, records the tap and never claims money moved (design review, 10 Dec)
+      openSoon: function () { self.setState({ sheet: 'soon', soonDone: !!(self.props.intents || {}).spends_save }); if (self.props.onIntent) self.props.onIntent('spends_save', 'opened'); },
+      soonNotify: function () { self.setState({ soonDone: true }); if (self.props.onIntent) self.props.onIntent('spends_save', 'notify'); }, monthsOpen: s.sheet === 'months', dataOpen: s.sheet === 'data', moneyOpen: s.sheet === 'money', sortOpen: s.sheet === 'sort',
       moneyClick: function () { if (!past) self.setState({ sheet: 'money' }); }, paceClick: function () { if (!past) self.setState({ sheet: 'pace' }); },
       openMoney: function () { self.setState({ sheet: 'money' }); }, openSort: function () { self.setState({ sheet: 'sort', sortPick: null, remember: false }); },
       openPace: function () { self.setState({ sheet: 'pace' }); }, openMonths: function () { self.setState({ sheet: 'months' }); }, openData: function () { self.setState({ sheet: 'data' }); }, closeSheets: function () { self.setState({ sheet: null, hov: null }); },

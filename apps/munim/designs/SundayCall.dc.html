@@ -73,7 +73,7 @@ button{font:inherit;color:inherit}
           </div>
         </sc-if>
         <sc-if value="{{b.hasNote}}" hint-placeholder-val="{{ false }}">
-          <span style="font-size: 12.5px; color: var(--muted)">{{b.note}}</span>
+          <span style="font-size: 13px; color: var(--muted)">{{b.note}}</span>
         </sc-if>
         <sc-if value="{{b.isDecision}}" hint-placeholder-val="{{ false }}">
           <div style="display: grid; margin-top: 6px">
@@ -94,7 +94,7 @@ button{font:inherit;color:inherit}
 
       <sc-if value="{{listening}}" hint-placeholder-val="{{ true }}">
         <div style="flex: none; border-left: 3px solid var(--link); padding: 2px 0 2px 12px; display: grid; gap: 4px; position: relative">
-          <span style="font-size: 12.5px; font-weight: 600; color: var(--link)">{{c.speaking}}</span>
+          <span style="font-size: 13px; font-weight: 600; color: var(--link)">{{c.speaking}}</span>
           <span style="font-size: 15.5px; line-height: 1.45; color: var(--ink2)">{{b.caption}}</span>
         </div>
       </sc-if>
@@ -148,7 +148,7 @@ button{font:inherit;color:inherit}
         <button type="button" style="justify-self: end; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 0; box-shadow: inset 0 0 0 1px var(--hair2); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7h16v-7"></path><path d="M12 3v12M7 8l5-5 5 5"></path></svg>{{c.voiceNote}}</button>
       </div>
-      <span style="flex: none; text-align: center; font-size: 12.5px; color: var(--muted); position: relative">{{c.micHint}}</span>
+      <span style="flex: none; text-align: center; font-size: 13px; color: var(--muted); position: relative">{{c.micHint}}</span>
     </sc-if>
   </div>
 </div>
@@ -165,7 +165,7 @@ class Component extends DCLogic {
         caption: 'नमस्ते रोहन! पहले एक अच्छी ख़बर: इस हफ़्ते ऑटोपे ने हर दिन बचत की, कुल ₹350।' },
       { kicker: '5 में से 2 · पैसा कहाँ गया', title: 'इस हफ़्ते ₹17,163 खर्च', size: '30px', sub: 'आम हफ़्ते (₹9,290) से ₹7,873 ज़्यादा। ज़्यादातर पैसा इन तीन जगह गया:',
         rows: [{ l: 'सब्सक्रिप्शन रिन्यू हुए', v: '₹5,267' }, { l: 'कैश निकासी', v: '₹5,000' }, { l: 'पेट्रोल', v: '₹2,200' }],
-        note: 'सिर्फ़ रोज़ का खर्च। आम हफ़्ता यानी पिछले 8 हफ़्तों का बीच वाला आँकड़ा।',
+        note: 'सिर्फ़ रोज़मर्रा का खर्च। आम हफ़्ता यानी पिछले 8 हफ़्तों का बीच वाला आँकड़ा।',
         caption: 'इस हफ़्ते खर्च ज़्यादा रहा। सब्सक्रिप्शन रिन्यू हुए और एक बार ₹5,000 कैश निकाले, ज़्यादातर बढ़त इन्हीं से है।' },
       { kicker: '5 में से 3 · अगले हफ़्ते', title: '7 दिन में ₹12,039 भरने हैं', size: '30px', sub: 'आपके बैंक बैलेंस से तीनों भर जाएँगे।',
         rows: [{ l: 'ACT Fibernet · 16 अक्टूबर', v: '₹1,059' }, { l: 'Netflix · 18 अक्टूबर', v: '₹799' }, { l: 'Orbit Finserv EMI · 20 अक्टूबर', v: '₹10,181' }],

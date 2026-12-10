@@ -40,10 +40,10 @@ button{font:inherit;color:inherit}
   <div style="position: absolute; inset: 0; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
     <header style="flex: none; display: flex; justify-content: space-between; align-items: flex-start; position: relative">
       <div style="display: grid; gap: 2px">
-        <span style="font-size: 14px; color: var(--muted)">Close your month · 1–30 Sep</span>
+        <span style="font-size: 14px; color: var(--muted)">{{c.k1}}</span>
         <h1 class="serif" style="margin: 0; font-size: 28px; line-height: 1.12">{{st.heading}}</h1>
       </div>
-      <a href="Main.dc.html" aria-label="Close" style="width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
+      <a href="Main.dc.html" aria-label="{{c.k43}}" style="width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </a>
     </header>
@@ -55,37 +55,37 @@ button{font:inherit;color:inherit}
     </div>
 
     <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
-      <section aria-busy="true" aria-label="Preparing your month" style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 0 1px var(--hair)">
+      <section aria-busy="true" aria-label="{{c.k44}}" style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 0 1px var(--hair)">
         <span class="skel" style="height: 14px; width: 42%"></span>
         <span class="skel" style="height: 34px; width: 70%"></span>
         <span class="skel" style="height: 14px; width: 88%"></span>
         <span class="skel" style="height: 44px; margin-top: 8px"></span>
         <span class="skel" style="height: 44px"></span>
         <span class="skel" style="height: 44px"></span>
-        <span style="margin-top: 8px; font-size: 14px; color: var(--muted)">Adding up September · about 5 seconds</span>
+        <span style="margin-top: 8px; font-size: 14px; color: var(--muted)">{{c.k2}}</span>
       </section>
     </sc-if>
 
     <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
       <section role="alert" style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
-        <span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: var(--err-tint); color: var(--err-ink); border-radius: 999px; padding: 4px 10px">Couldn't connect</span>
-        <b class="serif" style="font-size: 26px; line-height: 1.15">Your month didn't load</b>
-        <span style="font-size: 15px; color: var(--ink2)">Nothing is lost. Steps you finished are saved, and you can pick up where you left off.</span>
+        <span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: var(--err-tint); color: var(--err-ink); border-radius: 999px; padding: 4px 10px">{{c.k3}}</span>
+        <b class="serif" style="font-size: 26px; line-height: 1.15">{{c.k4}}</b>
+        <span style="font-size: 15px; color: var(--ink2)">{{c.k5}}</span>
         <div style="display: grid; margin-top: auto">
-          <button type="button" onClick="{{retry}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">Try again</button>
-          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">Later today</a>
+          <button type="button" onClick="{{retry}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.k6}}</button>
+          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">{{c.k7}}</a>
         </div>
       </section>
     </sc-if>
 
     <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
       <section style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
-        <span style="font-size: 13px; font-weight: 600; color: var(--muted)">Not enough data yet</span>
-        <b class="serif" style="font-size: 26px; line-height: 1.15">Your first month close needs a full month</b>
-        <span style="font-size: 15px; color: var(--ink2)">Munim has 18 days of September. Add your bank statement for 1–12 Sep to close this month, or wait for October.</span>
+        <span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{c.k8}}</span>
+        <b class="serif" style="font-size: 26px; line-height: 1.15">{{c.k9}}</b>
+        <span style="font-size: 15px; color: var(--ink2)">{{c.k10}}</span>
         <div style="display: grid; margin-top: auto">
-          <button type="button" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">Add September statement</button>
-          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">Wait for October</a>
+          <button type="button" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.k11}}</button>
+          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">{{c.k12}}</a>
         </div>
       </section>
     </sc-if>
@@ -96,34 +96,34 @@ button{font:inherit;color:inherit}
 
       <sc-if value="{{is.report}}" hint-placeholder-val="{{ true }}">
         <div style="display: grid; gap: 10px">
-          <b class="serif" style="font-size: 34px; line-height: 1.05">₹4,708 left over</b>
-          <span style="font-size: 15px; color: var(--ink2)">3.2% of what came in. Plus ₹10,000 you invested through your SIP.</span>
+          <b class="serif" style="font-size: 34px; line-height: 1.05">{{c.k13}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k14}}</span>
           <div style="display: grid; margin-top: 2px">
-            <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--hair)"><span>Money in</span><b style="font-weight: 600">₹1,45,000</b></div>
-            <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--hair)"><span>Everyday spending</span><b style="font-weight: 600">₹92,510</b></div>
-            <div style="display: flex; justify-content: space-between; padding: 11px 0"><span>Fixed costs (rent, EMIs, SIP…)</span><b style="font-weight: 600">₹47,782</b></div>
+            <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k15}}</span><b style="font-weight: 600">₹1,45,000</b></div>
+            <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k16}}</span><b style="font-weight: 600">₹92,510</b></div>
+            <div style="display: flex; justify-content: space-between; padding: 11px 0"><span>{{c.k17}}</span><b style="font-weight: 600">₹47,782</b></div>
           </div>
-          <span style="font-size: 14px; color: var(--ink2)">Biggest: rent ₹26,000 · loan EMIs ₹22,782 · travel ₹21,000.</span>
+          <span style="font-size: 14px; color: var(--ink2)">{{c.k18}}</span>
         </div>
       </sc-if>
 
       <sc-if value="{{is.worth}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 10px">
           <b class="serif" style="font-size: 34px; line-height: 1.05">₹8,58,754</b>
-          <span style="font-size: 15px; color: var(--ink2)">Your net worth on your latest documents (15 Oct).</span>
-          <div style="background: var(--tint); border-radius: 14px; padding: 12px; font-size: 14.5px; color: var(--ink2)">The month-on-month change appears once we have two months of statements. Add next month's CAS to unlock it.</div>
-          <span style="font-size: 14px; font-weight: 600; color: var(--link)">Show the math</span>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k19}}</span>
+          <div style="background: var(--tint); border-radius: 14px; padding: 12px; font-size: 14.5px; color: var(--ink2)">{{c.k20}}</div>
+          <span style="font-size: 14px; font-weight: 600; color: var(--link)">{{c.k21}}</span>
         </div>
       </sc-if>
 
       <sc-if value="{{is.subs}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 4px">
-          <b class="serif" style="font-size: 26px; line-height: 1.12">7 subscriptions · ₹45,078 a year</b>
-          <span style="font-size: 14.5px; color: var(--ink2); margin-bottom: 4px">Keep or cancel each one. {{savedLine}}</span>
+          <b class="serif" style="font-size: 26px; line-height: 1.12">{{c.k22}}</b>
+          <span style="font-size: 14.5px; color: var(--ink2); margin-bottom: 4px">{{keepLine}} {{savedLine}}</span>
           <sc-for list="{{subs}}" as="sub" hint-placeholder-count="7">
             <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--hair)">
-              <span style="display: grid; flex: 1; min-width: 0"><b style="font-size: 15px; font-weight: 600; text-decoration: {{sub.strike}}; color: {{sub.ink}}">{{sub.name}}</b><span style="font-size: 12.5px; color: var(--muted)">{{sub.price}} · {{sub.year}} a year{{sub.note}}</span></span>
-              <button type="button" onClick="{{sub.toggle}}" aria-pressed="{{sub.cancel}}" style="min-height: 40px; min-width: 76px; border-radius: 999px; border: 0; background: {{sub.btnBg}}; color: {{sub.btnInk}}; box-shadow: {{sub.btnRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{sub.btn}}</button>
+              <span style="display: grid; flex: 1; min-width: 0"><b style="font-size: 15px; font-weight: 600; text-decoration: {{sub.strike}}; color: {{sub.ink}}">{{sub.name}}</b><span style="font-size: 13px; color: var(--muted)">{{sub.price}} · {{sub.year}}{{perYear}}{{sub.note}}</span></span>
+              <button type="button" onClick="{{sub.toggle}}" aria-pressed="{{sub.cancel}}" style="min-height: 44px; min-width: 76px; border-radius: 999px; border: 0; background: {{sub.btnBg}}; color: {{sub.btnInk}}; box-shadow: {{sub.btnRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{sub.btn}}</button>
             </div>
           </sc-for>
         </div>
@@ -131,35 +131,35 @@ button{font:inherit;color:inherit}
 
       <sc-if value="{{is.card}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 10px">
-          <b class="serif" style="font-size: 30px; line-height: 1.1">Card bill ₹36,343</b>
-          <span style="font-size: 15px; color: var(--ink2)">Due 24 Oct (minimum ₹1,817). Your bank covers it, so pay the full amount to avoid interest.</span>
+          <b class="serif" style="font-size: 30px; line-height: 1.1">{{c.k23}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k24}}</span>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)">
-            <span style="display: grid"><b style="font-weight: 600">Credit score 768</b><span style="font-size: 13.5px; color: var(--warn)">Down 23 points</span></span>
-            <span style="font-size: 14px; font-weight: 600; color: var(--link)">See why</span>
+            <span style="display: grid"><b style="font-weight: 600">{{c.k25}}</b><span style="font-size: 13.5px; color: var(--warn)">{{c.k26}}</span></span>
+            <span style="font-size: 14px; font-weight: 600; color: var(--link)">{{c.k27}}</span>
           </div>
         </div>
       </sc-if>
 
       <sc-if value="{{is.goals}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 10px">
-          <b class="serif" style="font-size: 30px; line-height: 1.1">No goal yet</b>
-          <span style="font-size: 15px; color: var(--ink2)">A goal turns saving into something you can see growing: an emergency fund, a trip, a house.</span>
-          <span style="justify-self: start; min-height: 46px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--tint); color: var(--link); font-size: 15px; font-weight: 600">Set a goal · 30 seconds</span>
+          <b class="serif" style="font-size: 30px; line-height: 1.1">{{c.k28}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k29}}</span>
+          <span style="justify-self: start; min-height: 46px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--tint); color: var(--link); font-size: 15px; font-weight: 600">{{c.k30}}</span>
         </div>
       </sc-if>
 
       <sc-if value="{{is.plan}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 10px">
-          <b class="serif" style="font-size: 30px; line-height: 1.1">Raise autopay to ₹60 a day?</b>
-          <span style="font-size: 15px; color: var(--ink2)">Salary just came in, so this is the easiest moment. ₹10 more a day is ₹3,650 more a year.</span>
+          <b class="serif" style="font-size: 30px; line-height: 1.1">{{c.k31}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k32}}</span>
           <div style="padding: 12px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); display: grid; gap: 2px">
-            <span style="font-size: 13.5px; color: var(--muted)">₹60 × 365 days, before any returns</span>
-            <b class="serif" style="font-size: 28px; color: var(--link)">₹21,900 a year</b>
+            <span style="font-size: 13.5px; color: var(--muted)">{{c.k33}}</span>
+            <b class="serif" style="font-size: 28px; color: var(--link)">{{c.k34}}</b>
           </div>
           <sc-if value="{{notRaised}}" hint-placeholder-val="{{ true }}">
             <div style="display: grid">
-              <button type="button" onClick="{{raise}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">Raise to ₹60</button>
-              <button type="button" onClick="{{keep}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">Keep ₹50</button>
+              <button type="button" onClick="{{raise}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.k35}}</button>
+              <button type="button" onClick="{{keep}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">{{c.k36}}</button>
             </div>
           </sc-if>
           <sc-if value="{{raised}}" hint-placeholder-val="{{ false }}">
@@ -172,28 +172,28 @@ button{font:inherit;color:inherit}
         <div style="display: grid; gap: 12px; justify-items: center; text-align: center">
           <div style="width: 100%; box-sizing: border-box; background: #0F5E58; color: #FFFFFF; border-radius: 22px; padding: 22px 18px; display: grid; gap: 6px; position: relative; overflow: hidden">
             <span aria-hidden="true" style="position: absolute; right: -40px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: #F2A93B"></span>
-            <span style="position: relative; font-size: 13px; color: #CFE8E3">Munim · September</span>
-            <b class="serif" style="position: relative; font-size: 30px; line-height: 1.1">Month closed ✓</b>
-            <span style="position: relative; font-size: 15px">14-day streak · {{cutCount}} · autopay every day</span>
+            <span style="position: relative; font-size: 13px; color: #CFE8E3">{{c.k37}}</span>
+            <b class="serif" style="position: relative; font-size: 30px; line-height: 1.1">{{c.k38}}</b>
+            <span style="position: relative; font-size: 15px">{{streakLine}} · {{cutCount}} · {{autoLine}}</span>
           </div>
-          <span style="font-size: 13.5px; color: var(--muted)">The card shows no rupee amounts, so it's safe to share.</span>
-          <span style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600">Share on WhatsApp</span>
+          <span style="font-size: 13.5px; color: var(--muted)">{{c.k39}}</span>
+          <span style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600">{{c.k40}}</span>
         </div>
       </sc-if>
     </section>
 
     <div style="flex: none; display: flex; justify-content: space-between; align-items: center; position: relative">
-      <button type="button" onClick="{{back}}" style="min-height: 48px; padding: 0 12px; margin-left: -12px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: {{backInk}}; cursor: pointer">Back</button>
+      <button type="button" onClick="{{back}}" style="min-height: 48px; padding: 0 12px; margin-left: -12px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: {{backInk}}; cursor: pointer">{{c.k41}}</button>
       <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
         <button type="button" onClick="{{next}}" style="min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--tint); color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
       </sc-if>
       <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
-        <a href="Main.dc.html" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none">Back to Today</a>
+        <a href="Main.dc.html" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none">{{c.k42}}</a>
       </sc-if>
     </div>
     </sc-if>
   </div>
-  <a href="Voice.dc.html" aria-label="Ask Munim" class="orb-teal" style="position: absolute; right: 16px; bottom: 96px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--card); box-sizing: border-box; display: grid; place-items: center; text-decoration: none">
+  <a href="Voice.dc.html" aria-label="{{c.k45}}" class="orb-teal" style="position: absolute; right: 16px; bottom: 96px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--card); box-sizing: border-box; display: grid; place-items: center; text-decoration: none">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
   </a>
 </div>
@@ -203,15 +203,19 @@ class Component extends DCLogic {
   constructor(props) { super(props); this.state = { step: 0, cancel: {}, raised: null, retried: false }; }
   renderVals() {
     var s = this.state, self = this;
+    var hi = (this.props.variant ?? 'standard') === 'bharat';   // the Hindi version (variant "bharat"), like the other screens
+    var T = function (en, h) { return hi ? h : en; };
+    var C = hi ? { k1: "महीना बंद करें · 1–30 सितंबर", k2: "सितंबर का हिसाब जुड़ रहा है · करीब 5 सेकंड", k3: "कनेक्ट नहीं हो पाया", k4: "आपका महीना नहीं खुल पाया", k5: "कुछ नहीं खोया। पूरे किए कदम सेव हैं, और आप वहीं से आगे बढ़ सकते हैं।", k6: "फिर कोशिश करें", k7: "आज बाद में", k8: "अभी पूरा डेटा नहीं है", k9: "पहला महीना बंद करने के लिए पूरा महीना चाहिए", k10: "मुनीम के पास सितंबर के 18 दिन हैं। यह महीना बंद करने के लिए 1–12 सितंबर का बैंक स्टेटमेंट जोड़ें, या अक्टूबर का इंतज़ार करें।", k11: "सितंबर का स्टेटमेंट जोड़ें", k12: "अक्टूबर का इंतज़ार करें", k13: "₹4,708 बचे", k14: "जो पैसा आया उसका 3.2%। साथ में ₹10,000 जो आपने SIP से निवेश किए।", k15: "पैसा आया", k16: "रोज़मर्रा का खर्च", k17: "तय खर्च (किराया, EMI, SIP…)", k18: "सबसे बड़े: किराया ₹26,000 · लोन की EMI ₹22,782 · घूमना ₹21,000।", k19: "आपके ताज़ा दस्तावेज़ों (15 अक्टूबर) के हिसाब से आपकी नेट वर्थ।", k20: "दो महीने के स्टेटमेंट होने पर महीने-दर-महीने का बदलाव दिखेगा। इसके लिए अगले महीने का CAS जोड़ें।", k21: "हिसाब देखें", k22: "7 सब्सक्रिप्शन · ₹45,078 सालाना", k23: "कार्ड बिल ₹36,343", k24: "आख़िरी तारीख़ 24 अक्टूबर (कम से कम ₹1,817)। बैंक में पैसा है, इसलिए ब्याज से बचने के लिए पूरा बिल भरें।", k25: "क्रेडिट स्कोर 768", k26: "23 पॉइंट कम", k27: "क्यों, देखें", k28: "अभी कोई लक्ष्य नहीं", k29: "लक्ष्य से बचत बढ़ती हुई दिखती है: इमरजेंसी फ़ंड, कोई यात्रा, घर।", k30: "लक्ष्य बनाएँ · 30 सेकंड", k31: "ऑटोपे रोज़ ₹60 कर दें?", k32: "सैलरी अभी आई है, तो यही सबसे आसान समय है। रोज़ ₹10 ज़्यादा यानी साल में ₹3,650 ज़्यादा।", k33: "₹60 × 365 दिन, बिना किसी रिटर्न के", k34: "₹21,900 सालाना", k35: "₹60 करें", k36: "₹50 ही रखें", k37: "मुनीम · सितंबर", k38: "महीना बंद ✓", k39: "इस कार्ड पर कोई रक़म नहीं दिखती, इसलिए इसे शेयर करना सुरक्षित है।", k40: "WhatsApp पर शेयर करें", k41: "वापस", k42: "आज पर वापस", k43: "बंद करें", k44: "आपका महीना तैयार हो रहा है", k45: "मुनीम से पूछें" }
+      : { k1: "Close your month · 1–30 Sep", k2: "Adding up September · about 5 seconds", k3: "Couldn't connect", k4: "Your month didn't load", k5: "Nothing is lost. Steps you finished are saved, and you can pick up where you left off.", k6: "Try again", k7: "Later today", k8: "Not enough data yet", k9: "Your first month close needs a full month", k10: "Munim has 18 days of September. Add your bank statement for 1–12 Sep to close this month, or wait for October.", k11: "Add September statement", k12: "Wait for October", k13: "₹4,708 left over", k14: "3.2% of what came in. Plus ₹10,000 you invested through your SIP.", k15: "Money in", k16: "Everyday spending", k17: "Fixed costs (rent, EMIs, SIP…)", k18: "Biggest: rent ₹26,000 · loan EMIs ₹22,782 · travel ₹21,000.", k19: "Your net worth on your latest documents (15 Oct).", k20: "The month-on-month change appears once we have two months of statements. Add next month's CAS to unlock it.", k21: "Show the math", k22: "7 subscriptions · ₹45,078 a year", k23: "Card bill ₹36,343", k24: "Due 24 Oct (minimum ₹1,817). Your bank covers it, so pay the full amount to avoid interest.", k25: "Credit score 768", k26: "Down 23 points", k27: "See why", k28: "No goal yet", k29: "A goal turns saving into something you can see growing: an emergency fund, a trip, a house.", k30: "Set a goal · 30 seconds", k31: "Raise autopay to ₹60 a day?", k32: "Salary just came in, so this is the easiest moment. ₹10 more a day is ₹3,650 more a year.", k33: "₹60 × 365 days, before any returns", k34: "₹21,900 a year", k35: "Raise to ₹60", k36: "Keep ₹50", k37: "Munim · September", k38: "Month closed ✓", k39: "The card shows no rupee amounts, so it's safe to share.", k40: "Share on WhatsApp", k41: "Back", k42: "Back to Today", k43: "Close", k44: "Preparing your month", k45: "Ask Munim" };
     var stt = s.retried ? 'ready' : (this.props.state ?? 'ready');
     var keys = ['report', 'worth', 'subs', 'card', 'goals', 'plan', 'done'];
-    var heads = ['September report card', 'Your net worth', 'Subscriptions', 'Card and credit', 'Goals', 'Next month', 'All done'];
-    var kick = ['1 of 6 · How the month went', '2 of 6 · Big picture', '3 of 6 · Keep or cancel', '4 of 6 · What you owe', '5 of 6 · Progress', '6 of 6 · One change for October', 'Shareable · no amounts'];
+    var heads = [T('September report card', 'सितंबर का रिपोर्ट कार्ड'), T('Your net worth', 'आपकी नेट वर्थ'), T('Subscriptions', 'सब्सक्रिप्शन'), T('Card and credit', 'कार्ड और क्रेडिट'), T('Goals', 'लक्ष्य'), T('Next month', 'अगला महीना'), T('All done', 'सब हो गया')];
+    var kick = [T('1 of 6 · How the month went', '6 में से 1 · महीना कैसा रहा'), T('2 of 6 · Big picture', '6 में से 2 · पूरी तस्वीर'), T('3 of 6 · Keep or cancel', '6 में से 3 · रखें या बंद करें'), T('4 of 6 · What you owe', '6 में से 4 · आप पर कितना उधार'), T('5 of 6 · Progress', '6 में से 5 · कहाँ तक पहुँचे'), T('6 of 6 · One change for October', '6 में से 6 · अक्टूबर के लिए एक बदलाव'), T('Shareable · no amounts', 'शेयर करने लायक · बिना रक़म')];
     var key = keys[s.step];
     var is = {}; keys.forEach(function (k) { is[k] = k === key; });
     var SUBS = [
-      { name: 'cult.fit', price: '₹1,999/mo', year: '₹23,988', y: 23988, note: ' · unused since 12 July' },
-      { name: 'Netflix', price: '₹649/mo', year: '₹7,788', y: 7788, note: ' · price rises to ₹799' },
+      { name: 'cult.fit', price: '₹1,999/mo', year: '₹23,988', y: 23988, note: T(' · unused since 12 July', ' · 12 जुलाई से इस्तेमाल नहीं') },
+      { name: 'Netflix', price: '₹649/mo', year: '₹7,788', y: 7788, note: T(' · price rises to ₹799', ' · दाम बढ़कर ₹799 होगा') },
       { name: 'LingoPro', price: '₹4,999/yr', year: '₹4,999', y: 4999, note: '' },
       { name: 'JioHotstar', price: '₹299/mo', year: '₹3,588', y: 3588, note: '' },
       { name: 'YouTube Premium', price: '₹149/mo', year: '₹1,788', y: 1788, note: '' },
@@ -221,27 +225,27 @@ class Component extends DCLogic {
     var saved = 0, n = 0;
     var subs = SUBS.map(function (x) {
       var c = !!s.cancel[x.name]; if (c) { saved += x.y; n++; }
-      return { name: x.name, price: x.price, year: x.year, note: x.note, cancel: c,
+      return { name: x.name, price: hi ? x.price.replace('/mo', '/महीना').replace('/yr', '/साल') : x.price, year: x.year, note: x.note, cancel: c,
         strike: c ? 'line-through' : 'none', ink: c ? 'var(--muted)' : 'var(--ink)',
-        btn: c ? 'Undo' : 'Cancel', btnBg: c ? 'transparent' : 'var(--tint)', btnInk: c ? 'var(--link)' : 'var(--ink)', btnRing: c ? 'inset 0 0 0 1px var(--hair2)' : 'none',
+        btn: c ? T('Undo', 'वापस लाएँ') : T('Cancel', 'बंद करें'), btnBg: c ? 'transparent' : 'var(--tint)', btnInk: c ? 'var(--link)' : 'var(--ink)', btnRing: c ? 'inset 0 0 0 1px var(--hair2)' : 'none',
         toggle: function () { var m = Object.assign({}, s.cancel); m[x.name] = !c; self.setState({ cancel: m }); } };
     });
     var fmt = function (v) { return '₹' + v.toLocaleString('en-IN'); };
     var last = s.step === keys.length - 1;
     var ready = stt === 'ready';
     return {
-      theme: this.props.theme ?? 'light',
-      isReady: ready, isLoading: stt === 'loading', isError: stt === 'error', isEmpty: stt === 'empty',
+      theme: this.props.theme ?? 'light', c: C,
+      isReady: ready, keepLine: T('Keep or cancel each one.', 'हर एक को रखें या बंद करें।'), perYear: T(' a year', ' सालाना'), streakLine: T('14-day streak', '14 दिन का स्ट्रीक'), autoLine: T('autopay every day', 'रोज़ ऑटोपे'), isLoading: stt === 'loading', isError: stt === 'error', isEmpty: stt === 'empty',
       retry: function () { self.setState({ retried: true }); },
-      st: { heading: ready ? heads[s.step] : 'September report card', kicker: kick[s.step] }, is: is, subs: subs,
-      savedLine: n ? 'Cancelling ' + n + ' saves ' + fmt(saved) + ' a year.' : '',
-      cutCount: n ? n + (n === 1 ? ' subscription cut' : ' subscriptions cut') : 'subscriptions reviewed',
+      st: { heading: ready ? heads[s.step] : T('September report card', 'सितंबर का रिपोर्ट कार्ड'), kicker: kick[s.step] }, is: is, subs: subs,
+      savedLine: n ? (hi ? n + ' बंद करने से साल में ' + fmt(saved) + ' बचेंगे।' : 'Cancelling ' + n + ' saves ' + fmt(saved) + ' a year.') : '',
+      cutCount: n ? n + (hi ? ' सब्सक्रिप्शन घटाए' : n === 1 ? ' subscription cut' : ' subscriptions cut') : T('subscriptions reviewed', 'सब्सक्रिप्शन देखे गए'),
       segs: [0, 1, 2, 3, 4, 5].map(function (i) { return { bg: ready && i <= Math.min(s.step, 5) ? 'var(--link)' : 'var(--hair2)' }; }),
-      progressLabel: 'Step ' + Math.min(s.step + 1, 6) + ' of 6', stepNo: Math.min(s.step + 1, 6),
+      progressLabel: hi ? '6 में से कदम ' + Math.min(s.step + 1, 6) : 'Step ' + Math.min(s.step + 1, 6) + ' of 6', stepNo: Math.min(s.step + 1, 6),
       raised: s.raised !== null, notRaised: s.raised === null,
-      raisedText: s.raised === 'up' ? '✓ Noted. Autopay raises are coming soon.' : '✓ Keeping ₹50 a day.',
+      raisedText: s.raised === 'up' ? T('✓ Noted. Autopay raises are coming soon.', '✓ नोट कर लिया। ऑटोपे बढ़ाना जल्द आ रहा है।') : T('✓ Keeping ₹50 a day.', '✓ रोज़ ₹50 ही रहेगा।'),
       raise: function () { self.setState({ raised: 'up' }); }, keep: function () { self.setState({ raised: 'keep' }); },
-      isDone: last, notDone: !last, nextLabel: s.step === keys.length - 2 ? 'Finish' : 'Next',
+      isDone: last, notDone: !last, nextLabel: s.step === keys.length - 2 ? T('Finish', 'पूरा करें') : T('Next', 'आगे'),
       backInk: s.step === 0 ? 'var(--hair2)' : 'var(--link)',
       next: function () { if (!last) self.setState({ step: s.step + 1 }); },
       back: function () { if (s.step > 0) self.setState({ step: s.step - 1 }); }

@@ -23,7 +23,7 @@ const T = {
   },
   hi: {
     startQ: 'कैसे शुरू करना चाहेंगे?', mine: 'मेरे स्टेटमेंट से', mineD: 'बैंक, कार्ड और म्यूचुअल फ़ंड के स्टेटमेंट। मुनीम इन्हें इसी फ़ोन पर पढ़ता है; कुछ भी अपलोड नहीं होता।',
-    sample: 'पहले देख लूँ', sampleD: 'एक काल्पनिक परिवार के पैसों के साथ मुनीम देखें। अपना कभी भी जोड़ें।', privacy: 'कोई साइन-अप नहीं। आपके स्टेटमेंट इसी फ़ोन पर रहते हैं, कभी भी मिटा सकते हैं।', usage: 'मुनीम यह गिनती भेजता है कि कौन सी स्क्रीन और जवाब इस्तेमाल हुए, आपके आँकड़े कभी नहीं। सैंपल परिवार के बारे में पूछे गए सवाल 90 दिन तक रखे जाते हैं, ताकि जवाब बेहतर हों।', usageOffBtn: 'बंद करें', usageOnBtn: 'चालू करें', usageOff: 'इस्तेमाल की गिनती बंद है।', usageSignal: 'आपका ब्राउज़र साइटों से ट्रैक न करने को कहता है, इसलिए मुनीम कुछ नहीं भेजता।',
+    sample: 'पहले देख लूँ', sampleD: 'एक काल्पनिक परिवार के पैसों के साथ मुनीम देखें। अपना कभी भी जोड़ें।', privacy: 'कोई साइन-अप नहीं। आपके स्टेटमेंट इसी फ़ोन पर रहते हैं, कभी भी मिटा सकते हैं।', usage: 'मुनीम यह गिनती भेजता है कि कौन सी स्क्रीन और जवाब इस्तेमाल हुए, आपके आँकड़े कभी नहीं। नमूना परिवार के बारे में पूछे गए सवाल 90 दिन तक रखे जाते हैं, ताकि जवाब बेहतर हों।', usageOffBtn: 'बंद करें', usageOnBtn: 'चालू करें', usageOff: 'इस्तेमाल की गिनती बंद है।', usageSignal: 'आपका ब्राउज़र साइटों से ट्रैक न करने को कहता है, इसलिए मुनीम कुछ नहीं भेजता।',
     nameQ: 'मुनीम आपको किस नाम से बुलाए?', namePh: 'पहला नाम', nameNote: 'सिर्फ़ पहला नाम। यह इसी फ़ोन पर रहता है।', preview: 'मुनीम ऐसे बात करेगा', hello: (n: string) => `नमस्ते, ${n}`, helloNone: 'नमस्ते',
     previewSub: 'यह रहा आज आपका पैसा।', addQ: 'एक स्टेटमेंट जोड़ें', addSub: 'एक से शुरू करें। ज़्यादा महीने, बेहतर तुलना।',
     bank: 'बैंक और कार्ड स्टेटमेंट', bankD: 'HDFC, SBI और केनरा बचत खाता · HDFC और एक्सिस क्रेडिट कार्ड', bankBtn: 'स्टेटमेंट PDF चुनें',
@@ -40,13 +40,14 @@ export default function Welcome() {
   useEffect(() => { setUsageOn(!usageOff()); setSignal(privacySignal()); }, []);
   useEffect(() => { if (step === 'start') noticeShown(); }, [step]); // events only leave the phone once this line has been on screen
   const [lang, setLang] = useState<Lang>('en');
+  const [picked, setPicked] = useState(false); // nothing is pre-selected on the language step: the primary user is Hindi-first (D-054)
   const [start, setStart] = useState<Profile['start']>('mine');
   const [name, setName] = useState('');
   const [had, setHad] = useState<Profile | null>(null);
   const [theme, setTheme] = useState<ThemePref>('auto');
   useEffect(() => {
     const p = getProfile(); setHad(p); setTheme(getThemePref());
-    if (p) { setLang(p.lang); setStart(p.start); setName(p.name ?? ''); setStep('you'); }
+    if (p) { setLang(p.lang); setPicked(true); setStart(p.start); setName(p.name ?? ''); setStep('you'); }
     track('onboarding_opened', { again: !!p });
   }, []);
   const t = T[lang];
@@ -117,8 +118,8 @@ export default function Welcome() {
             <h1 className="serif" style={{ margin: 0, fontSize: 26, lineHeight: 1.25 }}>अपनी भाषा चुनें<br />Choose your language</h1>
           </div>
           <div role="radiogroup" aria-label="Language" style={{ display: 'grid', gap: 12 }}>
-            <Pick on={lang === 'hi'} onPick={() => setLang('hi')} icon="अ" title="हिंदी" sub="सरल हिंदी में बात और जवाब" lang="hi" />
-            <Pick on={lang === 'en'} onPick={() => setLang('en')} icon="A" title="English" sub="Plain English, Hindi words where they help" lang="en" />
+            <Pick on={picked && lang === 'hi'} onPick={() => { setLang('hi'); setPicked(true); }} icon="अ" title="हिंदी" sub="सरल हिंदी में बात और जवाब" lang="hi" />
+            <Pick on={picked && lang === 'en'} onPick={() => { setLang('en'); setPicked(true); }} icon="A" title="English" sub="Plain English, Hindi words where they help" lang="en" />
           </div>
           <span style={{ ...S.muted, textAlign: 'center' }}>बाद में भी बदल सकते हैं · You can change this later</span>
         </>)}
@@ -167,7 +168,7 @@ export default function Welcome() {
 
         <div style={{ marginTop: step === 'lang' ? 0 : 'auto', display: 'grid', gap: 4 }}>
           {step === 'you' && <a href="/" style={S.btn}>{t.done}</a>}
-          {step !== 'add' && step !== 'you' && <button type="button" onClick={next} style={{ ...S.btn, border: 0, cursor: 'pointer' }}>{step === 'lang' ? (lang === 'hi' ? 'आगे बढ़ें' : 'Continue') : t.cont}</button>}
+          {step !== 'add' && step !== 'you' && <button type="button" onClick={next} disabled={step === 'lang' && !picked} style={{ ...S.btn, border: 0, cursor: 'pointer', ...(step === 'lang' && !picked ? { background: 'var(--hair2)', color: 'var(--muted)', cursor: 'default' } : {}) }}>{step === 'lang' ? (!picked ? 'आगे बढ़ें · Continue' : lang === 'hi' ? 'आगे बढ़ें' : 'Continue') : t.cont}</button>}
           {step === 'name' && <button type="button" onClick={() => { setName(''); save({ name: null }); setStep('add'); }} style={S.ghost}>{t.skip}</button>}
           {step === 'add' && <a href="/" onClick={() => track('onboarding_later')} style={{ ...S.ghost, textDecoration: 'none', display: 'grid', placeItems: 'center' }}>{t.later}</a>}
         </div>

@@ -47,18 +47,18 @@ button{font:inherit;color:inherit}
       <span style="font-size: 14px; font-weight: 600; color: {{d.vsInk}}">{{d.vsUsual}}</span>
       <span style="font-size: 13.5px; color: var(--ink2)">{{d.orders}}</span>
       <figure style="margin: 12px 0 0" aria-label="{{d.chartLabel}}">
-        <figcaption style="font-size: 12.5px; color: var(--muted); margin-bottom: 4px">{{d.chartCap}}</figcaption>
+        <figcaption style="font-size: 13px; color: var(--muted); margin-bottom: 4px">{{d.chartCap}}</figcaption>
         <div role="img" aria-label="{{d.chartLabel}}" style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; height: 120px; border-bottom: 1px solid var(--hair)">
           <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: {{d.usualH}}; border-top: 2px dashed var(--muted); opacity: {{d.usualOp}}; pointer-events: none"></span>
           <sc-for list="{{d.bars}}" as="b" hint-placeholder-count="4">
             <div style="display: grid; justify-items: center; gap: 4px; align-content: end; height: 100%">
-              <span style="position: relative; font-size: 12px; color: var(--ink2); background: var(--card); padding: 0 3px; border-radius: 4px">{{b.v}}</span>
+              <span style="position: relative; font-size: 13px; color: var(--ink2); background: var(--card); padding: 0 3px; border-radius: 4px">{{b.v}}</span>
               <span style="position: relative; width: 100%; max-width: 44px; height: {{b.h}}; border-radius: 4px 4px 0 0; background: {{b.fill}}"></span>
             </div>
           </sc-for>
         </div>
         <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 6px">
-          <sc-for list="{{d.bars}}" as="b" hint-placeholder-count="4"><span style="text-align: center; font-size: 12px; color: var(--muted)">{{b.l}}</span></sc-for>
+          <sc-for list="{{d.bars}}" as="b" hint-placeholder-count="4"><span style="text-align: center; font-size: 13px; color: var(--muted)">{{b.l}}</span></sc-for>
         </div>
       </figure>
     </section>
@@ -77,12 +77,12 @@ button{font:inherit;color:inherit}
 
     <sc-if value="{{a.isSkip}}" hint-placeholder-val="{{ false }}">
       <section aria-labelledby="skip" style="flex: none; position: relative; background: var(--tint); border-radius: 18px; padding: 14px; display: grid; gap: 8px">
-        <span style="font-size: 12.5px; font-weight: 600; color: var(--link)">{{c.yourCall}}</span>
+        <span style="font-size: 13px; font-weight: 600; color: var(--link)">{{c.yourCall}}</span>
         <b id="skip" style="font-size: 15.5px; font-weight: 600; line-height: 1.35">{{a.skipTitle}}</b>
         <sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}">
           <div role="radiogroup" aria-labelledby="skip" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
             <sc-for list="{{a.skips}}" as="k" hint-placeholder-count="3">
-              <button type="button" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}" style="min-height: 56px; border-radius: 12px; border: 0; background: {{k.bg}}; color: {{k.ink}}; box-shadow: {{k.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px"><b style="font-size: 16px; font-weight: 700">{{k.amt}}</b><span style="font-size: 12px; opacity: .85">{{k.label}}</span></button>
+              <button type="button" role="radio" aria-checked="{{k.on}}" onClick="{{k.pick}}" style="min-height: 56px; border-radius: 12px; border: 0; background: {{k.bg}}; color: {{k.ink}}; box-shadow: {{k.ring}}; cursor: pointer; display: grid; place-content: center; gap: 1px"><b style="font-size: 16px; font-weight: 700">{{k.amt}}</b><span style="font-size: 13px; opacity: .85">{{k.label}}</span></button>
             </sc-for>
           </div>
           <div style="display: flex; gap: 8px; align-items: center">
@@ -96,13 +96,13 @@ button{font:inherit;color:inherit}
             <button type="button" onClick="{{undo}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.undo}}</button>
           </div>
         </sc-if>
-        <span style="font-size: 12.5px; color: var(--muted)">{{a.skipNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{a.skipNote}}</span>
       </section>
     </sc-if>
 
     <sc-if value="{{a.isCash}}" hint-placeholder-val="{{ false }}">
       <section aria-labelledby="cash" style="flex: none; position: relative; background: var(--tint); border-radius: 18px; padding: 14px; display: grid; gap: 8px">
-        <span style="font-size: 12.5px; font-weight: 600; color: var(--link)">{{c.blindSpot}}</span>
+        <span style="font-size: 13px; font-weight: 600; color: var(--link)">{{c.blindSpot}}</span>
         <b id="cash" style="font-size: 15.5px; font-weight: 600; line-height: 1.35">{{a.cashTitle}}</b>
         <sc-if value="{{cashOpen}}" hint-placeholder-val="{{ true }}">
           <div role="radiogroup" aria-labelledby="cash" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
@@ -124,7 +124,7 @@ button{font:inherit;color:inherit}
             <button type="button" onClick="{{cashUndo}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.undo}}</button>
           </div>
         </sc-if>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.cashNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.cashNote}}</span>
       </section>
     </sc-if>
 
@@ -147,7 +147,7 @@ button{font:inherit;color:inherit}
       <h2 style="margin: 8px 0 2px; font-size: 16px; font-weight: 600">{{d.txHead}}</h2>
       <sc-for list="{{d.tx}}" as="t" hint-placeholder-count="5">
         <a href="Transactions.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 50px; border-bottom: {{t.rule}}; text-decoration: none; color: var(--ink)">
-          <span style="flex: 1; display: grid"><span style="font-size: 15px; font-weight: 500">{{t.name}}</span><span style="font-size: 12.5px; color: var(--muted)">{{t.when}}</span></span>
+          <span style="flex: 1; display: grid"><span style="font-size: 15px; font-weight: 500">{{t.name}}</span><span style="font-size: 13px; color: var(--muted)">{{t.when}}</span></span>
           <b style="font-size: 15px; font-weight: 600">{{t.amt}}</b>
         </a>
       </sc-for>
@@ -213,22 +213,22 @@ class Component extends DCLogic {
         return { amt: R(k * avg), label: hi ? k + ' ' + unit[2] + ' कम' : k + ' ' + (k === 1 ? unit[0] : unit[1]) + ' fewer', on: on, bg: cs.bg, ink: cs.ink, ring: cs.ring, pick: function () { self.setState({ pick: k }); } }; });
       a.cta = s.pick ? (hi ? R(s.pick * avg) + ' बचाएँ' : 'Save ' + R(s.pick * avg)) : (hi ? 'रक़म चुनें' : 'Pick an amount');
       a.ctaBg = s.pick ? 'var(--btn)' : 'var(--hair2)'; a.ctaInk = s.pick ? 'var(--on-btn)' : 'var(--muted)';
-      a.savedLine = s.pick ? (hi ? '✓ ' + R(s.pick * avg) + ' बचत में डाल दिए' : '✓ ' + R(s.pick * avg) + ' moved to savings') : '';
-      a.skipNote = hi ? 'इस महीने औसत ' + R(avg) + ' प्रति ' + unit[2] + '। मुनीम कुछ नहीं रोकता।' : 'Your average this month is ' + R(avg) + (/^[aeiou]/.test(unit[0]) ? ' an ' : ' a ') + unit[0] + '. Munim never blocks a payment.';
+      a.savedLine = s.pick ? (hi ? '✓ ' + R(s.pick * avg) + ' अलग रखने के लिए नोट किया' : '✓ ' + R(s.pick * avg) + ' noted to set aside') : '';
+      a.skipNote = hi ? 'इस महीने औसत ' + R(avg) + ' प्रति ' + unit[2] + '। मुनीम कुछ नहीं रोकता, और अभी आपका पैसा ख़ुद कहीं नहीं भेजता।' : 'Your average this month is ' + R(avg) + (/^[aeiou]/.test(unit[0]) ? ' an ' : ' a ') + unit[0] + '. Munim never blocks a payment and doesn’t move your money yet.';
     } else if (kind === 'cash') {
       a.isCash = true;
       var same = D.m.length > 1 && D.m.slice(0, -1).every(function (v) { return v === D.m[D.m.length - 1]; });
       a.cashTitle = hi ? (same ? 'हर महीने ' + R(total) + ' कैश निकलता है। यह किस पर खर्च होता है?' : R(total) + ' कैश किस पर खर्च हुआ?') : (same ? 'You take out ' + R(total) + ' in cash every month. What is it for?' : 'What did the ' + R(total) + ' in cash go on?');
-      var USES = hi ? [['help', 'घरेलू मदद', 'तय खर्च'], ['groc', 'किराना', 'रोज़ का'], ['family', 'परिवार', 'अन्य'], ['other', 'कुछ और', 'अन्य']] : [['help', 'Household help', 'Fixed costs'], ['groc', 'Groceries', 'Everyday'], ['family', 'Family', 'Others'], ['other', 'Something else', 'Others']];
+      var USES = hi ? [['help', 'घरेलू मदद', 'तय खर्च'], ['groc', 'किराना', 'रोज़मर्रा'], ['family', 'परिवार', 'अन्य'], ['other', 'कुछ और', 'अन्य']] : [['help', 'Household help', 'Fixed costs'], ['groc', 'Groceries', 'Everyday'], ['family', 'Family', 'Others'], ['other', 'Something else', 'Others']];
       a.uses = USES.map(function (u) { var on = s.use === u[0], cs = chip(on); return { label: u[1], on: on, bg: cs.bg, ink: cs.ink, ring: cs.ring, pick: function () { self.setState({ use: u[0] }); } }; });
       var picked = USES.filter(function (u) { return u[0] === s.use; })[0];
       a.hasUse = !!picked;
       a.scopeQ = picked ? (hi ? 'हर महीने की ' + R(total) + ' निकासी को "' + picked[1] + '" मानें?' : 'Treat the monthly ' + R(total) + ' withdrawal as ' + picked[1] + ' from now on?') : '';
       a.cashDoneLine = picked ? (hi ? '✓ ' + picked[1] + ' · गिनती: ' + picked[2] + (s.cashScope === 'always' ? ' · नियम बना' : '') : '✓ ' + picked[1] + ' · counts as ' + picked[2] + (s.cashScope === 'always' ? ' · rule saved' : '')) : '';
     } else if (kind === 'member' && META.idle && total > 0) {
-      a.isLink = true; a.href = 'Subscriptions.dc.html';
+      a.isLink = true; a.href = 'Transactions.dc.html';
       a.linkTitle = hi ? META.idle.hi : META.idle.en;
-      a.linkSub = hi ? R(total) + ' हर महीने · ' + R(total * 12) + ' साल में · रद्द करने का तरीका देखें' : R(total) + ' a month · ' + R(total * 12) + ' a year · see how to cancel';
+      a.linkSub = hi ? R(total) + ' हर महीने · ' + R(total * 12) + ' साल में · लेन-देन देखें' : R(total) + ' a month · ' + R(total * 12) + ' a year · see the payments';
     } else {
       a.isNote = true;
       if (pct !== null && pct <= -20 && kind === 'choice') {
