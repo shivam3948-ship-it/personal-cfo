@@ -38,7 +38,7 @@ describe('design review fixes (10 Dec)', () => {
 
   it('no screen tells the user to keep units, claims something happened that did not, or promises a notice nobody sends (findings 1, 8, 26, 27, 29)', () => {
     const banned = ['Leave units', 'रहने दें', 'moved to savings', 'बचत में डाल दिए', 'saved as a PDF', 'almost here', 'बस आने वाल', 'We’ll tell you', 'हम बता देंगे', 'हम बताएँगे',
-      'Tell me when it', 'तैयार होने पर बताएँ', 'notify me', 'मुझे बताएँ', 'remind you', 'याद दिलाएँगे']; // nothing notifies or reminds anyone yet
+      'Tell me when it', 'तैयार होने पर बताएँ', 'notify me', 'मुझे बताएँ', 'remind you', 'याद दिलाएँगे', 'Remind me to pay', 'Remind me this weekend', 'remind me this weekend']; // nothing notifies or reminds anyone yet
     for (const f of ['Xray', 'Category', 'Today', 'Spends', 'Credit', 'Invest']) {
       const s = src(`screens/${f}.jsx`).normalize('NFC');
       for (const b of banned) expect(s.includes(b.normalize('NFC')), `${f}: "${b}"`).toBe(false);
