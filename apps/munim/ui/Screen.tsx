@@ -43,7 +43,7 @@ export function Screen({ C, view, props = {}, check, patch, sample = false }: { 
       const j = await r.json(); if (!r.ok) throw new Error(j.error ?? 'Could not load this screen.');
       const v = mine ? await patch!(j.view) : j.view; // an error shows the error state, never the sample
       if (live) { setData(mine && !(v as Record<string, unknown>)._mine ? { _notMine: 'add' } : v); setErr(null); track('screen_viewed', { screen: view }); }
-    }).catch((e) => { if (live) { setErr((e as Error).message); track('view_load_failed', { screen: view }); } });
+    }).catch(() => { if (live) { setErr(LOAD_FAILED); track('view_load_failed', { screen: view }); } }); // never the browser's raw message ("Failed to fetch")
     return () => { live = false; };
   }, [view, n]);
   if (data === undefined || prof === undefined) return err ? <Failed message={err} onRetry={() => setN(n + 1)} /> : <Loading />;
@@ -58,13 +58,15 @@ export function Screen({ C, view, props = {}, check, patch, sample = false }: { 
 }
 
 export const BAR = 44;
+/** Marks a failed load: the screen shows one plain line in the user's language, whatever went wrong underneath. */
+const LOAD_FAILED = 'load-failed';
 /** One line, on every screen that shows the sample family, so it never passes for your money. */
 export function SampleBar({ hi }: { hi: boolean }) {
   return (
     <div role="note" style={{ height: BAR, boxSizing: 'border-box', maxWidth: 480, margin: '0 auto', display: 'flex', alignItems: 'center', gap: 8, padding: '0 14px', background: 'var(--mari-tint)', color: 'var(--mari-ink)', fontSize: 13.5 }}>
       <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--mari)', flex: 'none' }} />
       <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><b style={{ fontWeight: 600 }}>{hi ? 'नमूना डेटा' : 'Sample data'}</b>{hi ? ' · रोहन, एक काल्पनिक परिवार' : ' · Rohan, a made-up family'}</span>
-      <a href="/invest/add" onClick={() => track('sample_bar_add_tapped')} style={{ flex: 'none', fontWeight: 600, color: 'var(--link)', textDecoration: 'none', minHeight: 40, display: 'inline-flex', alignItems: 'center' }}>{hi ? 'अपना जोड़ें ›' : 'Add yours ›'}</a>
+      <a href="/invest/add" onClick={() => track('sample_bar_add_tapped')} style={{ flex: 'none', fontWeight: 600, color: 'var(--link)', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{hi ? 'अपना जोड़ें ›' : 'Add yours ›'}</a>
     </div>
   );
 }
@@ -77,7 +79,7 @@ export function NotOnYourData({ kind, hi }: { kind: 'later' | 'add'; hi: boolean
     : (hi ? ['इसके लिए आपका स्टेटमेंट चाहिए', 'बैंक या कार्ड स्टेटमेंट, या म्यूचुअल फ़ंड CAS जोड़ें। सब कुछ आपके फ़ोन पर पढ़ा जाता है।'] : ['This needs your statement', 'Add a bank or card statement, or your mutual fund CAS. Everything is read on your phone.']);
   return (
     <div role="status" style={{ maxWidth: 480, margin: '0 auto', padding: '48px 20px', display: 'grid', gap: 12, textAlign: 'center' }}>
-      <b style={{ fontSize: 18, fontWeight: 600 }}>{t[0]}</b>
+      <b style={{ fontSize: 18, fontWeight: 600, color: 'var(--ink)' }}>{t[0]}</b>
       <span style={{ fontSize: 14.5, color: 'var(--muted)' }}>{t[1]}</span>
       {kind === 'add' && <a href="/invest/add" style={{ justifySelf: 'center', fontWeight: 600, color: 'var(--link)', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{hi ? 'स्टेटमेंट जोड़ें ›' : 'Add a statement ›'}</a>}
       <a href="/" style={{ justifySelf: 'center', color: 'var(--link)', textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>{hi ? 'आज पर वापस' : 'Back to Today'}</a>
@@ -102,13 +104,16 @@ function Loading() {
 
 function Failed({ message, onRetry, retryLabel }: { message: string; onRetry: () => void; retryLabel?: 'Retry' | 'Back' }) {
   const hi = useHi();
-  const label = (retryLabel ?? 'Retry') === 'Back' ? (hi ? 'वापस' : 'Back') : (hi ? 'फिर कोशिश करें' : 'Retry');
+  const label = (retryLabel ?? 'Retry') === 'Back' ? (hi ? 'वापस' : 'Back') : (hi ? 'फिर कोशिश करें' : 'Try again');
+  const text = message === LOAD_FAILED ? (hi ? 'यह पेज अभी नहीं खुल पाया। इंटरनेट देखें और फिर कोशिश करें।' : 'This page didn’t open. Check your internet and try again.') : message;
+  const [away, setAway] = useState(false); useEffect(() => { setAway(location.pathname !== '/'); }, []); // a way out when the nav didn't load either
   return (
     <div role="alert" style={{ maxWidth: 480, margin: '0 auto', padding: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--err-tint)', color: 'var(--err-ink)', borderRadius: 16, padding: '6px 6px 6px 14px' }}>
-        <span style={{ flex: 1, fontSize: 14 }}>{message}</span>
-        <button type="button" onClick={onRetry} style={{ minHeight: 40, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600 }}>{label}</button>
+        <span style={{ flex: 1, fontSize: 14 }}>{text}</span>
+        <button type="button" onClick={onRetry} style={{ minHeight: 44, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600 }}>{label}</button>
       </div>
+      {away && <a href="/" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, marginTop: 8, color: 'var(--link)', textDecoration: 'none' }}>{hi ? 'आज पर वापस' : 'Back to Today'}</a>}
     </div>
   );
 }

@@ -60,7 +60,7 @@ const TOOL_LABEL_HI: Record<string, string> = {
 export const UI = {
   en: {
     dialog: 'Ask Munim', asking: (what: string) => <>Asking about <b style={{ color: 'var(--ink2)', fontWeight: 600 }}>{what}</b></>, test: 'Test mode', close: 'Close',
-    title: 'Ask anything about your money', sub: 'Hindi or English. Every number comes from your own statements.',
+    title: 'Ask anything about your money', sub: 'Hindi or English. Every number comes from your own statements.', subSample: 'Hindi or English. Every number comes from the sample family’s statements.',
     listen: 'Listen', stop: 'Stop', listenAria: 'Listen to this answer', stopAria: 'Stop reading this answer',
     from: (s: string) => `From ${s}`, general: 'General help', yourDocs: 'your documents',
     checked: (n: number, ok: boolean) => ` · ${n} number${n > 1 ? 's' : ''} ${ok ? 'checked' : 'could not be checked'}`, rules: 'rules, no AI', byClaude: 'AI (Claude)',
@@ -78,7 +78,7 @@ export const UI = {
   },
   hi: {
     dialog: 'मुनीम से पूछें', asking: (what: string) => <>सवाल <b style={{ color: 'var(--ink2)', fontWeight: 600 }}>{what}</b> के बारे में</>, test: 'टेस्ट मोड', close: 'बंद करें',
-    title: 'अपने पैसे के बारे में कुछ भी पूछें', sub: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा आपके अपने स्टेटमेंट से आता है।',
+    title: 'अपने पैसे के बारे में कुछ भी पूछें', sub: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा आपके अपने स्टेटमेंट से आता है।', subSample: 'हिंदी या अंग्रेज़ी में। हर आँकड़ा नमूना परिवार के स्टेटमेंट से आता है।',
     listen: 'सुनें', stop: 'रोकें', listenAria: 'यह जवाब सुनें', stopAria: 'यह जवाब सुनाना रोकें',
     from: (s: string) => `स्रोत: ${s}`, general: 'आम जानकारी', yourDocs: 'आपके दस्तावेज़',
     checked: (n: number, ok: boolean) => ` · ${n} ${n > 1 ? 'आँकड़े' : 'आँकड़ा'} ${ok ? (n > 1 ? 'जाँचे गए' : 'जाँचा गया') : 'जाँच नहीं हो पाई'}`, rules: 'नियम, AI नहीं', byClaude: 'AI (क्लॉड)',
@@ -89,7 +89,7 @@ export const UI = {
     consentAria: 'आवाज़ चालू करें', consent: 'आपकी आवाज़ एक स्पीच सर्विस (Sarvam, या आपका ब्राउज़र) लिखे हुए शब्दों में बदलती है। बातचीत के दौरान माइक चालू रहता है, मुनीम के बोलते समय भी, ताकि आप बीच में बोल सकें; उसकी आवाज़ मुनीम के वॉइस सर्वर से होकर Sarvam तक जाती है, कुछ भी रिकॉर्ड या रखा नहीं जाता। ■ दबाने पर या 8 सेकंड चुप रहने पर बातचीत ख़त्म हो जाती है।',
     talkHint: 'सुन रहा हूँ… बस बोलिए। ख़त्म करने के लिए ■ दबाएँ।', interruptHint: 'बीच में बोलकर या टैप करके रोक सकते हैं।', cutInTap: 'बोलने के लिए टैप करें', ownerLog: 'मालिक का लॉग चालू', ownerLogTip: 'यह ब्राउज़र हर सवाल-जवाब मालिक के लॉग में रखता है (नाम हटाकर)', talkEnded: 'बातचीत ख़त्म हुई। फिर बात करने के लिए माइक दबाएँ।', endTalk: 'बातचीत ख़त्म करें',
     micOn: 'माइक चालू करें', type: 'लिखकर पूछें', label: 'आपका सवाल', listening: 'सुन रहा हूँ… हिंदी या अंग्रेज़ी', hearing: 'आपकी बात लिख रहा हूँ…',
-    aiOff: 'एआई बंद', placeholder: 'पूछें, या माइक दबाएँ', send: 'पूछें', stopSend: 'रोकें और भेजें', speak: 'बोलकर पूछें',
+    aiOff: 'AI बंद', placeholder: 'पूछें, या माइक दबाएँ', send: 'पूछें', stopSend: 'रोकें और भेजें', speak: 'बोलकर पूछें',
     lat: (l: Lat) => `आवाज़: ${[l.stt !== undefined ? `सुनना ${sec(l.stt, true)}` : '', `जवाब ${sec(l.agent, true)}`, l.speak !== undefined ? `पहला शब्द ${sec(l.speak, true)}` : '', l.cut ? `बीच में बोलना ${l.cut.how === 'voice' ? 'सुना' : l.cut.how === 'tap' ? 'टैप से' : 'नहीं'}: सीमा ${l.cut.need}, सबसे ऊँचा ${l.cut.peak}` : ''].filter(Boolean).join(' · ')}`,
     helped: 'क्या इससे मदद मिली?', up: 'हाँ, मदद मिली', down: 'नहीं, मदद नहीं मिली', whatWrong: 'क्या गड़बड़ हुई?', thanks: 'धन्यवाद। इससे मुनीम बेहतर बनता है।',
     why: { wrong_number: 'कोई आँकड़ा गलत लगता है', not_answered: 'मेरे सवाल का जवाब नहीं मिला', hard_to_follow: 'समझना मुश्किल था' } as Record<Why, string>,
@@ -477,9 +477,9 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
         <div aria-hidden="true" style={S.grab} />
         <header style={S.head}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--muted)' }}>{t.asking(chips.label)}
-            {disc.test && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '2px 8px' }}>{t.test}</span>}
-            {ownerLog && <span title={t.ownerLogTip} style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.ownerLog}</span>}
-            {disc.test && aiOff && <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.aiOff}</span>}</span>
+            {disc.test && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--mari-ink)', background: 'var(--mari-tint)', borderRadius: 999, padding: '2px 8px' }}>{t.test}</span>}
+            {ownerLog && <span title={t.ownerLogTip} style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.ownerLog}</span>}
+            {disc.test && aiOff && <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink2)', background: 'var(--tint)', borderRadius: 999, padding: '2px 8px' }}>{t.aiOff}</span>}</span>
           <a href={back} aria-label={t.close} style={S.close}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></a>
         </header>
 
@@ -488,7 +488,7 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
             <div style={{ display: 'grid', gap: 16 }}>
               <div style={{ display: 'grid', gap: 6 }}>
                 <b className="serif" style={{ fontSize: 26, lineHeight: 1.15 }}>{t.title}</b>
-                <span style={{ fontSize: 15, color: 'var(--ink2)' }}>{t.sub}</span>
+                <span style={{ fontSize: 15, color: 'var(--ink2)' }}>{local ? t.sub : t.subSample}</span>
               </div>
               <div style={{ display: 'grid', gap: 8 }}>
                 {chips.q.map((q) => <button key={q} type="button" className="chip" onClick={() => ask(q)}>{q}</button>)}
@@ -503,22 +503,22 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
                 <button type="button" onClick={() => listen(m.spoken ?? m.content, i)} style={S.listen} aria-label={speaking === i ? t.stopAria : t.listenAria} aria-pressed={speaking === i}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>{speaking === i ? t.stop : t.listen}</button>
                 {m.meta && (
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>
                     {m.meta.tools.length ? t.from([...new Set(m.meta.tools.map((k) => (hi ? TOOL_LABEL_HI : TOOL_LABEL)[k] ?? t.yourDocs))].join(', ')) : t.general}
                     {m.meta.checked ? t.checked(m.meta.checked, m.meta.ok) : ''}
                     {` · ${m.meta.engine === 'claude' ? t.byClaude : t.rules}`}{/* always shown: who answered, AI or rules (D-064) */}
                   </span>
                 )}
-                {disc.test && m.lat && <span style={{ fontSize: 12, color: 'var(--muted)' }}>{t.lat(m.lat)}</span>}
+                {disc.test && m.lat && <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.lat(m.lat)}</span>}
                 {canVote && m.meta?.id && (votes[i]
                   ? (votes[i].vote === 'down' && !votes[i].why
                       ? <div role="group" aria-label={t.whatWrong} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                          <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{t.whatWrong}</span>
+                          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.whatWrong}</span>
                           {WHY.map((w) => <button key={w} type="button" className="chip chip-sm" onClick={() => vote(i, m.meta!.id, 'down', w)}>{t.why[w]}</button>)}
                         </div>
-                      : <span role="status" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{t.thanks}</span>)
+                      : <span role="status" style={{ fontSize: 13, color: 'var(--muted)' }}>{t.thanks}</span>)
                   : <div role="group" aria-label={t.helped} style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                      <span style={{ fontSize: 12.5, color: 'var(--muted)', marginRight: 4 }}>{t.helped}</span>
+                      <span style={{ fontSize: 13, color: 'var(--muted)', marginRight: 4 }}>{t.helped}</span>
                       <button type="button" aria-label={t.up} onClick={() => vote(i, m.meta!.id, 'up')} style={S.thumb}><Thumb /></button>
                       <button type="button" aria-label={t.down} onClick={() => vote(i, m.meta!.id, 'down')} style={S.thumb}><Thumb down /></button>
                     </div>)}
@@ -536,10 +536,12 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
           {err && (
             <div role="alert" style={S.err}>
               <span style={{ flex: 1, fontSize: 14 }}>{err}</span>
-              {lastUser && msgs.at(-1)?.role === 'user' && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); ask(lastUser); }} style={S.retry}>{t.retry}</button>}
+              {err === NO_DATA || err === NO_DATA_HI
+                ? <a href="/invest/add" style={{ ...S.retry, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>{hi ? 'स्टेटमेंट जोड़ें' : 'Add a statement'}</a> /* retrying can't help: there is nothing to answer from yet */
+                : lastUser && msgs.at(-1)?.role === 'user' && <button type="button" onClick={() => { setMsgs(msgs.slice(0, -1)); ask(lastUser); }} style={S.retry}>{t.retry}</button>}
             </div>
           )}
-          {!!msgs.length && !busy && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{chips.q.filter((q) => !msgs.some((m) => m.content === q)).slice(0, 2).map((q) => <button key={q} type="button" className="chip chip-sm" onClick={() => ask(q)}>{q}</button>)}</div>}
+          {!!msgs.length && !busy && err !== NO_DATA && err !== NO_DATA_HI && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{chips.q.filter((q) => !msgs.some((m) => m.content === q)).slice(0, 2).map((q) => <button key={q} type="button" className="chip chip-sm" onClick={() => ask(q)}>{q}</button>)}</div>}
           <div ref={end} />
         </div>
 
@@ -575,7 +577,7 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
                   : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>}
               </button>}
         </form>
-        <span style={{ fontSize: 11.5, color: 'var(--muted)', textAlign: 'center' }}>{hiLast || hi ? disc.hi : disc.en}</span>
+        <span style={{ fontSize: 13, color: 'var(--muted)', textAlign: 'center' }}>{hiLast || hi ? disc.hi : disc.en}</span>
       </section>
     </div>
   );
@@ -604,14 +606,14 @@ const S: Record<string, React.CSSProperties> = {
   you: { margin: 0, alignSelf: 'flex-end', maxWidth: '82%', background: 'var(--tint)', borderRadius: '16px 16px 4px 16px', padding: '10px 14px', fontSize: 14.5 },
   ans: { display: 'grid', gap: 8, borderLeft: '3px solid var(--link)', padding: '4px 0 4px 14px' },
   err: { display: 'flex', alignItems: 'center', gap: 10, background: 'var(--err-tint)', color: 'var(--err-ink)', borderRadius: 16, padding: '6px 6px 6px 14px' },
-  retry: { minHeight: 40, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  retry: { minHeight: 44, padding: '0 14px', borderRadius: 999, border: 0, background: 'var(--card)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
   bar: { display: 'flex', alignItems: 'flex-end', gap: 10, background: 'var(--bg)', borderRadius: 24, padding: '6px 6px 6px 16px', boxShadow: 'inset 0 0 0 1px var(--hair)' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, resize: 'none', border: 0, background: 'transparent', color: 'var(--ink)', font: 'inherit', fontSize: 15.5, padding: '11px 0', outline: 'none' },
   send: { position: 'relative', width: 44, height: 44, flex: '0 0 44px', borderRadius: '50%', border: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' },
-  listen: { justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 10px 0 8px', marginLeft: -8, border: 0, borderRadius: 999, background: 'transparent', color: 'var(--link)', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
+  listen: { justifySelf: 'start', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 44, padding: '0 10px 0 8px', marginLeft: -8, border: 0, borderRadius: 999, background: 'transparent', color: 'var(--link)', fontSize: 13, fontWeight: 600, cursor: 'pointer' },
   consent: { display: 'grid', gap: 10, background: 'var(--tint)', borderRadius: 18, padding: '12px 14px' },
-  primary: { minHeight: 40, padding: '0 16px', borderRadius: 999, border: 0, background: 'var(--btn)', color: 'var(--on-btn)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
-  ghost: { minHeight: 40, padding: '0 12px', borderRadius: 999, border: 0, background: 'transparent', color: 'var(--link)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  primary: { minHeight: 44, padding: '0 16px', borderRadius: 999, border: 0, background: 'var(--btn)', color: 'var(--on-btn)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
+  ghost: { minHeight: 44, padding: '0 12px', borderRadius: 999, border: 0, background: 'transparent', color: 'var(--link)', fontSize: 14, fontWeight: 600, cursor: 'pointer' },
   thumb: { width: 44, height: 44, display: 'grid', placeItems: 'center', border: 0, borderRadius: '50%', background: 'transparent', color: 'var(--ink2)', cursor: 'pointer' },
   sr: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' },
 };

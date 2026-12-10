@@ -34,21 +34,21 @@ button{font:inherit;color:inherit}
   </div>
   <div style="position: absolute; inset: 0; overflow-y: auto; padding: 12px 16px 96px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
     <header style="flex: none; display: flex; align-items: center; gap: 4px; position: relative">
-      <a href="Main.dc.html" aria-label="Back to Today" style="width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
+      <a href="Main.dc.html" aria-label="{{c.k15}}" style="width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>
       </a>
-      <h1 style="margin: 0; font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Recaps</h1>
+      <h1 style="margin: 0; font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">{{c.k1}}</h1>
     </header>
 
     <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
       <div role="status" style="flex: none; position: relative; display: flex; align-items: center; gap: 10px; background: var(--err-tint); color: var(--err-ink); border-radius: 16px; padding: 6px 6px 6px 14px">
-        <span style="flex: 1; font-size: 14px">Couldn't refresh. Showing recaps saved on this phone.</span>
-        <button type="button" onClick="{{retry}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">Retry</button>
+        <span style="flex: 1; font-size: 14px">{{c.k2}}</span>
+        <button type="button" onClick="{{retry}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.k3}}</button>
       </div>
     </sc-if>
 
     <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
-      <div aria-busy="true" aria-label="Loading recaps" style="flex: none; position: relative; display: grid; gap: 10px">
+      <div aria-busy="true" aria-label="{{c.k16}}" style="flex: none; position: relative; display: grid; gap: 10px">
         <span class="skel" style="height: 64px; border-radius: 18px"></span>
         <span class="skel" style="height: 12px; width: 40%; margin-top: 10px"></span>
         <span class="skel" style="height: 64px; border-radius: 18px"></span>
@@ -60,11 +60,11 @@ button{font:inherit;color:inherit}
 
     <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
       <section style="flex: none; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: grid; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
-        <b style="font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 24px; line-height: 1.15; font-weight: 700">No recaps yet</b>
-        <span style="font-size: 15px; color: var(--ink2)">They build up as you go. Each one stays here so you can compare weeks and months.</span>
+        <b style="font-family: 'Noto Serif', 'Noto Serif Devanagari', serif; font-size: 24px; line-height: 1.15; font-weight: 700">{{c.k4}}</b>
+        <span style="font-size: 15px; color: var(--ink2)">{{c.k5}}</span>
         <div style="display: grid; margin-top: 4px">
-          <div style="display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 15px">First Sunday Money Call</span><span style="font-size: 14px; color: var(--muted)">Sun 25 Oct · 9 am</span></div>
-          <div style="display: flex; justify-content: space-between; gap: 8px; padding: 12px 0"><span style="font-size: 15px">First month close</span><span style="font-size: 14px; color: var(--muted)">Next salary day</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 15px">{{c.k6}}</span><span style="font-size: 14px; color: var(--muted)">{{c.k7}}</span></div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; padding: 12px 0"><span style="font-size: 15px">{{c.k8}}</span><span style="font-size: 14px; color: var(--muted)">{{c.k9}}</span></div>
         </div>
       </section>
     </sc-if>
@@ -74,10 +74,10 @@ button{font:inherit;color:inherit}
         <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--link); display: grid; place-items: center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
         </span>
-        <span style="display: grid; gap: 1px; flex: 1"><b style="font-size: 15.5px; font-weight: 600">Next Sunday Money Call</b><span style="font-size: 13.5px; color: var(--muted)">Sunday 18 Oct · ready at 9 am</span></span>
+        <span style="display: grid; gap: 1px; flex: 1"><b style="font-size: 15.5px; font-weight: 600">{{c.k10}}</b><span style="font-size: 13.5px; color: var(--muted)">{{c.k11}}</span></span>
       </section>
 
-      <h2 style="flex: none; margin: 8px 2px 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">Weekly · Sunday calls</h2>
+      <h2 style="flex: none; margin: 8px 2px 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">{{c.k12}}</h2>
       <div style="flex: none; background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--hair); padding: 0 14px">
         <sc-for list="{{weeks}}" as="w" hint-placeholder-count="3">
           <a href="SundayCall.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: {{w.rule}}; text-decoration: none">
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit}
         </sc-for>
       </div>
 
-      <h2 style="flex: none; margin: 8px 2px 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">Monthly · month closes</h2>
+      <h2 style="flex: none; margin: 8px 2px 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted)">{{c.k13}}</h2>
       <div style="flex: none; background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px var(--hair); padding: 0 14px">
         <sc-for list="{{months}}" as="mo" hint-placeholder-count="3">
           <a href="MonthClose.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border-bottom: {{mo.rule}}; text-decoration: none">
@@ -101,10 +101,10 @@ button{font:inherit;color:inherit}
         </sc-for>
       </div>
 
-      <span style="flex: none; font-size: 12.5px; color: var(--muted); padding: 0 2px">Spends are everyday spending (food, shopping, travel, bills). Left over = money in − all spending and fixed costs.</span>
+      <span style="flex: none; font-size: 13px; color: var(--muted); padding: 0 2px">{{c.k14}}</span>
     </sc-if>
   </div>
-  <a href="Voice.dc.html" aria-label="Ask Munim" class="orb-teal" style="position: absolute; right: 16px; bottom: 24px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--card); box-sizing: border-box; display: grid; place-items: center; text-decoration: none">
+  <a href="Voice.dc.html" aria-label="{{c.k17}}" class="orb-teal" style="position: absolute; right: 16px; bottom: 24px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--card); box-sizing: border-box; display: grid; place-items: center; text-decoration: none">
     <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
   </a>
 </div>
@@ -114,21 +114,25 @@ class Component extends DCLogic {
   constructor(props) { super(props); this.state = { retried: false }; }
   renderVals() {
     var self = this;
+    var hi = (this.props.variant ?? 'standard') === 'bharat';   // the Hindi version (variant "bharat"), like the other screens
+    var T = function (en, h) { return hi ? h : en; };
+    var C = hi ? { k1: "हिसाब-किताब", k2: "नया डेटा नहीं आ पाया। इस फ़ोन में सेव हिसाब-किताब दिख रहा है।", k3: "फिर कोशिश करें", k4: "अभी कोई हिसाब-किताब नहीं", k5: "ये समय के साथ जुड़ते जाते हैं। हर एक यहीं रहता है, ताकि आप हफ़्तों और महीनों की तुलना कर सकें।", k6: "पहली रविवार की मनी कॉल", k7: "रविवार 25 अक्टूबर · सुबह 9 बजे", k8: "पहला महीना बंद", k9: "अगली सैलरी के दिन", k10: "अगली रविवार की मनी कॉल", k11: "रविवार 18 अक्टूबर · सुबह 9 बजे तैयार", k12: "हर हफ़्ते · रविवार की कॉल", k13: "हर महीने · महीना बंद", k14: "खर्च यानी रोज़मर्रा का खर्च (खाना, ख़रीदारी, आना-जाना, बिल)। बचा = आया पैसा − सारा खर्च और तय खर्च।", k15: "आज पर वापस", k16: "हिसाब-किताब खुल रहा है", k17: "मुनीम से पूछें" }
+      : { k1: "Recaps", k2: "Couldn't refresh. Showing recaps saved on this phone.", k3: "Retry", k4: "No recaps yet", k5: "They build up as you go. Each one stays here so you can compare weeks and months.", k6: "First Sunday Money Call", k7: "Sun 25 Oct · 9 am", k8: "First month close", k9: "Next salary day", k10: "Next Sunday Money Call", k11: "Sunday 18 Oct · ready at 9 am", k12: "Weekly · Sunday calls", k13: "Monthly · month closes", k14: "Spends are everyday spending (food, shopping, travel, bills). Left over = money in − all spending and fixed costs.", k15: "Back to Today", k16: "Loading recaps", k17: "Ask Munim" };
     var st = this.state.retried ? 'ready' : (this.props.state ?? 'ready');
     var good = 'var(--link)', muted = 'var(--muted)', rule = '1px solid var(--hair)';
     var weeks = [
-      { title: 'Week of 9–15 Oct', sub: '₹17,163 spent · ₹350 saved', tag: 'Heard ✓', tagInk: good },
-      { title: 'Week of 2–8 Oct', sub: '₹9,696 spent', tag: 'Heard ✓', tagInk: good },
-      { title: 'Week of 25 Sep–1 Oct', sub: '₹8,884 spent', tag: 'Missed', tagInk: muted }
+      { title: T('Week of 9–15 Oct', '9–15 अक्टूबर का हफ़्ता'), sub: T('₹17,163 spent · ₹350 saved', '₹17,163 खर्च · ₹350 बचे'), tag: T('Heard ✓', 'सुन ली ✓'), tagInk: good },
+      { title: T('Week of 2–8 Oct', '2–8 अक्टूबर का हफ़्ता'), sub: T('₹9,696 spent', '₹9,696 खर्च'), tag: T('Heard ✓', 'सुन ली ✓'), tagInk: good },
+      { title: T('Week of 25 Sep–1 Oct', '25 सितंबर–1 अक्टूबर का हफ़्ता'), sub: T('₹8,884 spent', '₹8,884 खर्च'), tag: T('Missed', 'छूट गई'), tagInk: muted }
     ];
     var months = [
-      { short: 'Sep', title: 'September', sub: '₹4,708 left over', tag: 'Closed ✓', badgeBg: 'var(--tint2)', badgeInk: good },
-      { short: 'Aug', title: 'August', sub: 'Overspent by ₹16,770', tag: 'Closed ✓', badgeBg: 'var(--mari-tint)', badgeInk: 'var(--warn)' },
-      { short: 'Jul', title: 'July', sub: '₹9,569 left over', tag: 'Closed ✓', badgeBg: 'var(--tint2)', badgeInk: good }
+      { short: T('Sep', 'सित'), title: T('September', 'सितंबर'), sub: T('₹4,708 left over', '₹4,708 बचे'), tag: T('Closed ✓', 'बंद ✓'), badgeBg: 'var(--tint2)', badgeInk: good },
+      { short: T('Aug', 'अग'), title: T('August', 'अगस्त'), sub: T('Overspent by ₹16,770', '₹16,770 ज़्यादा खर्च'), tag: T('Closed ✓', 'बंद ✓'), badgeBg: 'var(--mari-tint)', badgeInk: 'var(--warn)' },
+      { short: T('Jul', 'जुल'), title: T('July', 'जुलाई'), sub: T('₹9,569 left over', '₹9,569 बचे'), tag: T('Closed ✓', 'बंद ✓'), badgeBg: 'var(--tint2)', badgeInk: good }
     ];
     var withRules = function (xs) { return xs.map(function (x, i) { x.rule = i < xs.length - 1 ? rule : '0'; return x; }); };
     return {
-      theme: this.props.theme ?? 'light',
+      theme: this.props.theme ?? 'light', c: C,
       isLoading: st === 'loading', isError: st === 'error', isEmpty: st === 'empty', showList: st === 'ready' || st === 'error',
       retry: function () { self.setState({ retried: true }); },
       weeks: withRules(weeks), months: withRules(months)

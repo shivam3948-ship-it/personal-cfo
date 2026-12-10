@@ -51,7 +51,7 @@ button{font:inherit;color:inherit}
     <header style="flex: none; display: flex; justify-content: space-between; align-items: center; gap: 10px">
       <span style="font-size: 14px; color: var(--muted)">{{dateLabel}}</span>
       <div style="display: flex; gap: 8px; align-items: center">
-        <button type="button" onClick="{{openStreak}}" aria-label="{{streakLabel}}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 40px; border: 0; font-size: 15px; font-weight: 700; background: {{streakBg}}; color: {{streakInk}}; border-radius: 999px; padding: 0 14px; cursor: pointer; box-shadow: 0 0 0 1px var(--hair)">
+        <button type="button" onClick="{{openStreak}}" aria-label="{{streakLabel}}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 44px; border: 0; font-size: 15px; font-weight: 700; background: {{streakBg}}; color: {{streakInk}}; border-radius: 999px; padding: 0 14px; cursor: pointer; box-shadow: 0 0 0 1px var(--hair)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2.2 1.2-3.6 2.4-4.6.2 1.6 1 2.6 2.1 3C11.2 8 11 5 12 2z"></path></svg>
           <sc-if value="{{allDone}}" hint-placeholder-val="{{ false }}"><span class="pop">{{streakAfter}}</span></sc-if>
           <sc-if value="{{notAllDone}}" hint-placeholder-val="{{ true }}"><span>{{streakBefore}}</span></sc-if>
@@ -85,14 +85,14 @@ button{font:inherit;color:inherit}
       <div role="status" style="flex: none; display: flex; align-items: center; gap: 10px; background: var(--err-tint); color: var(--err-ink); border-radius: 16px; padding: 6px 6px 6px 14px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"></path><path d="M3 3l18 18"></path></svg>
         <span style="flex: 1; font-size: 14px">{{c.errLine}}</span>
-        <button type="button" onClick="{{retry}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
+        <button type="button" onClick="{{retry}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer">{{c.retry}}</button>
       </div>
     </sc-if>
 
     <sc-if value="{{showMain}}" hint-placeholder-val="{{ true }}">
     <section aria-label="{{c.verdictAria}}" style="flex: none; display: grid; gap: 2px; padding: 4px 2px 6px">
       <h1 style="margin: 0; font-family: {{df}}; font-size: 28px; line-height: 1.12; font-weight: 700; letter-spacing: -0.01em; color: var(--ink)">{{verdictTitle}}</h1>
-      <span style="font-size: 14.5px; color: var(--muted)">{{verdictSub}}</span>
+      <span style="font-size: 14.5px; color: var(--ink2)">{{verdictSub}}</span>
     </section>
 
     <sc-if value="{{isRecapDay}}" hint-placeholder-val="{{ false }}">
@@ -105,7 +105,7 @@ button{font:inherit;color:inherit}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--on-btn)" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>{{rd.cta}}</a>
           <a href="{{rd.href}}" style="min-height: 48px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: var(--tint); font-size: 15px; text-decoration: none">{{rd.alt}}</a>
         </div>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.rdNote}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.rdNote}}</span>
         <button type="button" onClick="{{doDaily}}" style="justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 14.5px; font-weight: 600; color: var(--link); cursor: pointer">{{c.doDaily}}</button>
       </section>
     </sc-if>
@@ -114,21 +114,24 @@ button{font:inherit;color:inherit}
     <section aria-labelledby="ci" onPointerDown="{{swipeStart}}" onPointerMove="{{swipeMove}}" onPointerUp="{{swipeEnd}}" onPointerCancel="{{swipeCancel}}" onTouchStart="{{touchStart}}" onTouchEnd="{{touchEnd}}" style="flex: none; background: var(--card); border-radius: 24px; padding: 16px; display: grid; gap: 10px; box-shadow: 0 0 0 1px var(--hair); touch-action: pan-y">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
         <sc-if value="{{notBackToSummary}}" hint-placeholder-val="{{ true }}"><h2 id="ci" style="margin: 0; font-size: 15px; font-weight: 600">{{c.checkin}}</h2></sc-if>
-        <sc-if value="{{showBackToSummary}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{backToSummary}}" style="min-height: 40px; margin-left: -6px; padding: 0 6px; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>{{c.allDone}}</button></sc-if>
+        <sc-if value="{{showBackToSummary}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{backToSummary}}" style="min-height: 44px; margin-left: -6px; padding: 0 6px; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--link); cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>{{c.allDone}}</button></sc-if>
         <div style="display: flex; align-items: center; margin-right: -8px">
           <sc-for list="{{steps}}" as="st" hint-placeholder-count="3">
-            <button type="button" aria-label="{{st.aria}}" onClick="{{st.go}}" style="width: 28px; height: 32px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: {{st.w}}; height: 6px; border-radius: 3px; background: {{st.bg}}"></span></button>
+            <button type="button" aria-label="{{st.aria}}" onClick="{{st.go}}" style="width: 44px; height: 44px; margin: -6px 0; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer"><span style="width: {{st.w}}; height: 6px; border-radius: 3px; background: {{st.bg}}"></span></button>
           </sc-for>
         </div>
       </div>
 
       <sc-if value="{{showCard}}" hint-placeholder-val="{{ true }}">
         <div class="{{slideClass}}" style="display: grid; gap: 8px; min-height: 172px; align-content: start">
-          <span style="font-size: 13px; font-weight: 600; color: {{cur.kickerInk}}">{{cur.kicker}}</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600; color: {{cur.kickerInk}}">{{cur.kicker}}</span>
+            <sc-if value="{{cur.soon}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap">{{c.soon}}</span></sc-if>
+          </div>
           <b style="font-family: {{df}}; font-size: {{cur.titleSize}}; font-weight: 700; line-height: 1.15">{{cur.title}}</b>
           <span style="font-size: 14.5px; color: var(--ink2)">{{cur.sub}}</span>
           <sc-if value="{{cur.hasWhy}}" hint-placeholder-val="{{ false }}">
-            <button type="button" onClick="{{openWhy}}" style="justify-self: start; min-height: 36px; margin-top: -4px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--link); cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5M12 17h.01"></path></svg>{{c.why}}</button>
+            <button type="button" onClick="{{openWhy}}" style="justify-self: start; min-height: 44px; margin-top: -4px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--link); cursor: pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5M12 17h.01"></path></svg>{{c.why}}</button>
           </sc-if>
           <sc-if value="{{cur.hasTags}}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; gap: 6px; flex-wrap: wrap">
@@ -159,7 +162,7 @@ button{font:inherit;color:inherit}
             </div>
           </sc-if>
           <sc-if value="{{cur.hasAmountLink}}" hint-placeholder-val="{{ false }}">
-            <button type="button" onClick="{{openAmounts}}" style="justify-self: start; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.changeAmount}}</button>
+            <button type="button" onClick="{{openAmounts}}" style="justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{c.changeAmount}}</button>
           </sc-if>
           <sc-if value="{{showButtons}}" hint-placeholder-val="{{ true }}">
             <div style="display: grid; gap: 0; margin-top: 6px">
@@ -173,16 +176,17 @@ button{font:inherit;color:inherit}
                   <button type="button" onClick="{{cur.tertiary}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; color: var(--muted); cursor: pointer">{{cur.tertiaryLabel}}</button>
                 </div>
               </sc-if>
+              <sc-if value="{{cur.soon}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: var(--muted); text-align: center">{{c.noMove}}</span></sc-if>
             </div>
           </sc-if>
           <sc-if value="{{reviewing}}" hint-placeholder-val="{{ false }}">
             <div style="margin-top: 6px; display: flex; align-items: center; gap: 10px; background: var(--tint); border-radius: 14px; padding: 6px 6px 6px 14px; min-height: 52px; box-sizing: border-box">
-              <span style="flex: 1; display: grid; font-size: 14px"><span style="color: var(--muted); font-size: 12.5px">{{c.youChose}}</span><b style="font-weight: 600">{{choice.label}}</b></span>
+              <span style="flex: 1; display: grid; font-size: 14px"><span style="color: var(--muted); font-size: 13px">{{c.youChose}}</span><b style="font-weight: 600">{{choice.label}}</b></span>
               <sc-if value="{{canChange}}" hint-placeholder-val="{{ true }}">
-                <button type="button" onClick="{{changeAnswer}}" style="min-height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer">{{c.change}}</button>
+                <button type="button" onClick="{{changeAnswer}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--card); color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer">{{c.change}}</button>
               </sc-if>
               <sc-if value="{{locked}}" hint-placeholder-val="{{ false }}">
-                <span style="max-width: 140px; font-size: 12.5px; color: var(--muted); padding-right: 8px">{{choice.lock}}</span>
+                <span style="max-width: 140px; font-size: 13px; color: var(--muted); padding-right: 8px">{{choice.lock}}</span>
               </sc-if>
             </div>
           </sc-if>
@@ -205,7 +209,7 @@ button{font:inherit;color:inherit}
     <section aria-labelledby="bp" style="flex: none; background: var(--card); border-radius: 20px; padding: 10px 8px 10px 16px; display: grid; gap: 2px; box-shadow: 0 0 0 1px var(--hair)">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
         <h2 id="bp" style="margin: 0; font-size: 14px; font-weight: 500; color: var(--muted)">{{c.bigPicture}}</h2>
-        <button type="button" aria-label="{{eyeLabel}}" aria-pressed="{{hidden}}" onClick="{{toggleHidden}}" style="width: 44px; height: 40px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink2)">
+        <button type="button" aria-label="{{eyeLabel}}" aria-pressed="{{hidden}}" onClick="{{toggleHidden}}" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink2)">
           <sc-if value="{{hidden}}" hint-placeholder-val="{{ false }}">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 4.5 10 6-.4.6-1.3 1.8-2.6 3"></path><path d="M6.6 6.6C4.3 8 2.7 10.2 2 12c1 1.5 5 6 10 6 1.7 0 3.2-.5 4.5-1.2"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>
           </sc-if>
@@ -216,7 +220,7 @@ button{font:inherit;color:inherit}
       </div>
       <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-right: 8px">
         <span style="font-family: {{df}}; font-size: 30px; font-weight: 700; line-height: 1.05">{{m.total}}</span>
-        <button type="button" onClick="{{toggleMath}}" aria-expanded="{{mathOpen}}" style="min-height: 40px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{mathLabel}}</button>
+        <button type="button" onClick="{{toggleMath}}" aria-expanded="{{mathOpen}}" style="min-height: 44px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{mathLabel}}</button>
       </div>
       <span style="font-size: 13.5px; color: var(--link); padding-right: 8px">{{bp.gainLine}}</span>
       <sc-if value="{{mathOpen}}" hint-placeholder-val="{{ false }}">
@@ -230,7 +234,7 @@ button{font:inherit;color:inherit}
     </section>
 
     <sc-if value="{{billRow}}" hint-placeholder-val="{{ true }}">
-      <button type="button" onClick="{{openBills}}" aria-haspopup="dialog" style="flex: none; display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 48px; width: 100%; box-sizing: border-box; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); color: var(--ink); font: inherit; text-align: left; cursor: pointer">
+      <button type="button" onClick="{{openBills}}" aria-haspopup="{{billsPopup}}" style="flex: none; display: flex; align-items: center; gap: 12px; padding: 0 14px; min-height: 48px; width: 100%; box-sizing: border-box; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); color: var(--ink); font: inherit; text-align: left; cursor: pointer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
         <span style="font-size: 15px; flex: 1"><b>{{c.cardBill}} {{bp.card}}</b> · {{bp.due}}</span>
         <span style="font-size: 14px; font-weight: 600; color: {{bp.okInk}}">{{bp.ok}}</span>
@@ -242,7 +246,7 @@ button{font:inherit;color:inherit}
       <span style="flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--btn); display: grid; place-items: center">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--on-btn)" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>
       </span>
-      <span style="font-size: 15px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><b>{{c.recaps}}</b> · {{c.recapsLine}}</span>
+      <span style="font-size: 15px; flex: 1; min-width: 0"><b>{{c.recaps}}</b> · {{c.recapsLine}}</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
     </a>
     </sc-if>
@@ -266,9 +270,9 @@ button{font:inherit;color:inherit}
         <b style="font-family: {{df}}; font-size: 24px; font-weight: 700; line-height: 1.15">{{c.emptyTitle2}}</b>
         <span style="font-size: 14.5px; color: var(--ink2)">{{c.emptyBody}}</span>
         <ol style="margin: 0; padding: 0; list-style: none; display: grid; gap: 8px">
-          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--on-btn); display: grid; place-items: center; font-size: 12.5px; font-weight: 700">1</span>{{c.step1}}</li>
-          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--muted)"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hair2); display: grid; place-items: center; font-size: 12.5px; font-weight: 700">2</span>{{c.step2}}</li>
-          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--muted)"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hair2); display: grid; place-items: center; font-size: 12.5px; font-weight: 700">3</span>{{c.step3}}</li>
+          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--on-btn); display: grid; place-items: center; font-size: 13px; font-weight: 700">1</span>{{c.step1}}</li>
+          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--muted)"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hair2); display: grid; place-items: center; font-size: 13px; font-weight: 700">2</span>{{c.step2}}</li>
+          <li style="display: flex; gap: 10px; align-items: center; font-size: 14.5px; color: var(--muted)"><span style="flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hair2); display: grid; place-items: center; font-size: 13px; font-weight: 700">3</span>{{c.step3}}</li>
         </ol>
         <div style="display: grid; margin-top: 4px">
           <a href="Upload.dc.html" style="display: grid; place-items: center; text-decoration: none; min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.addBank}}</a>
@@ -290,7 +294,7 @@ button{font:inherit;color:inherit}
             <sc-if value="{{tool.isIns}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></sc-if>
             <sc-if value="{{tool.isFam}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7-3.7"></path></svg></sc-if>
           </span>
-          <span style="font-size: 12.5px; font-weight: 500">{{tool.name}}</span>
+          <span style="font-size: 13px; font-weight: 500">{{tool.name}}</span>
         </button>
       </sc-for>
     </nav>
@@ -298,20 +302,20 @@ button{font:inherit;color:inherit}
 
   <nav aria-label="{{c.navMain}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: var(--card); border-top: 1px solid var(--hair)">
     <div style="height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center">
-      <a href="#" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="#" aria-current="page" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>{{nav.today}}</a>
-      <a href="Invest.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Invest.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="m7 14 4-4 3 3 5-6"></path></svg>{{nav.invest}}</a>
-      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 12.5px; text-decoration: none; color: var(--link); font-weight: 700">
+      <a href="Voice.dc.html" aria-label="{{nav.ask}}" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 10px; box-sizing: border-box; font-size: 13px; text-decoration: none; color: var(--link); font-weight: 700">
         <span class="orb-teal" style="position: relative; width: 60px; height: 60px; margin-top: -32px; border-radius: 50%; border: 4px solid var(--card); display: grid; place-items: center">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
           <span style="position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--hair); display: grid; place-items: center">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--link)" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"></path></svg>
           </span>
         </span>{{nav.ask}}</a>
-      <a href="Spends.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Spends.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>{{nav.spends}}</a>
-      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; text-decoration: none; color: var(--muted)">
+      <a href="Credit.dc.html" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; text-decoration: none; color: var(--muted)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"></rect><path d="M2.5 10h19M6.5 15h4"></path></svg>{{nav.credit}}</a>
     </div>
   </nav>
@@ -342,7 +346,7 @@ button{font:inherit;color:inherit}
             <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
               <div style="display: grid; justify-items: center; gap: 4px">
                 <span style="width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: {{d.bg}}; color: {{d.ink}}; box-shadow: {{d.ring}}; font-size: 13px; font-weight: 700">{{d.mark}}</span>
-                <span style="font-size: 12px; color: var(--muted)">{{d.l}}</span>
+                <span style="font-size: 13px; color: var(--muted)">{{d.l}}</span>
               </div>
             </sc-for>
           </div>
@@ -375,7 +379,7 @@ button{font:inherit;color:inherit}
           <sc-for list="{{whySteps}}" as="w" hint-placeholder-count="5">
             <li style="display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 14px; background: {{w.rowBg}}">
               <span style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: {{w.dotBg}}; color: {{w.dotInk}}; box-shadow: {{w.dotRing}}; display: grid; place-items: center; font-size: 13px; font-weight: 700">{{w.mark}}</span>
-              <span style="display: grid; gap: 1px"><b style="font-size: 15px; font-weight: 600">{{w.t}}<sc-if value="{{w.isHere}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 12.5px; font-weight: 600; color: var(--link)">{{c.youAreHere}}</span></sc-if></b><span style="font-size: 13.5px; color: var(--muted)">{{w.d}}</span></span>
+              <span style="display: grid; gap: 1px"><b style="font-size: 15px; font-weight: 600">{{w.t}}<sc-if value="{{w.isHere}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--link)">{{c.youAreHere}}</span></sc-if></b><span style="font-size: 13.5px; color: var(--muted)">{{w.d}}</span></span>
             </li>
           </sc-for>
         </ol>
@@ -470,7 +474,7 @@ button{font:inherit;color:inherit}
             <sc-if value="{{offAddNotReady}}" hint-placeholder-val="{{ true }}">
               <button type="button" disabled aria-disabled="true" style="margin-top: 4px; min-height: 52px; border-radius: 999px; border: 0; background: var(--tint); color: var(--muted); font-size: 16px; font-weight: 600">{{c.pickBoth}}</button>
             </sc-if>
-            <span style="font-size: 12.5px; color: var(--muted)">{{c.missingNote}}</span>
+            <span style="font-size: 13px; color: var(--muted)">{{c.missingNote}}</span>
           </div>
         </sc-if>
 
@@ -485,7 +489,7 @@ button{font:inherit;color:inherit}
               <a href="tel:1930" style="min-height: 52px; display: grid; place-items: center; border-radius: 999px; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; text-decoration: none">{{c.call1930}}</a>
               <button type="button" onClick="{{markDisputed}}" style="min-height: 44px; border: 0; background: transparent; font-size: 14.5px; font-weight: 600; color: var(--link); cursor: pointer">{{c.reported}}</button>
             </div>
-            <span style="font-size: 12.5px; color: var(--muted)">{{c.neverAsks}}</span>
+            <span style="font-size: 13px; color: var(--muted)">{{c.neverAsks}}</span>
           </div>
         </sc-if>
 
@@ -522,7 +526,7 @@ button{font:inherit;color:inherit}
             <span style="font-size: 13.5px; color: var(--muted)">{{b.used}}</span>
           </div>
         </sc-for>
-        <span style="font-size: 12.5px; color: var(--muted)">{{c.billsFoot}}</span>
+        <span style="font-size: 13px; color: var(--muted)">{{c.billsFoot}}</span>
       </section>
     </div>
   </sc-if>
@@ -547,7 +551,7 @@ button{font:inherit;color:inherit}
                   <input type="text" inputmode="numeric" size="6" aria-label="{{pick.inputLabel}}" placeholder="{{c.typeAmount}}" value="{{pick.custom}}" onChange="{{pick.onInput}}" style="flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 20px; font-weight: 700">
                   <span style="font-size: 13.5px; color: var(--muted)">{{pick.unit}}</span>
                 </label>
-                <span style="font-size: 12.5px; color: {{pick.hintInk}}">{{pick.hint}}</span>
+                <span style="font-size: 13px; color: {{pick.hintInk}}">{{pick.hint}}</span>
               </div>
             </sc-if>
           </div>
@@ -656,8 +660,8 @@ class Component extends DCLogic {
         primaryLabel: T('Looks right', 'सही है'), secondaryLabel: T("Something's off?", 'कुछ गड़बड़ है?'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: function () { self.complete('yday', T('Looks right', 'सही है')); }, secondary: function () { self.setState({ offStep: 'reasons' }); } },
       fix: { kicker: pos('fix') + T('One fix', 'एक सुधार'), kickerInk: plain, title: T('cult.fit unused since 12 July', 'cult.fit 12 जुलाई से इस्तेमाल नहीं हुआ'), titleSize: '24px', sub: T('It costs ' + v('₹23,988') + ' a year and renews every month.', 'इसका खर्च साल में ' + v('₹23,988') + ' है, और यह हर महीने रिन्यू होता है।'), hasButtons: true,
-        primaryLabel: T('Show me how to cancel', 'बंद करने का तरीका बताएँ'), secondaryLabel: T('I still use it', 'अभी भी इस्तेमाल होता है'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
-        primary: function () { self.complete('fix', T('Show me how to cancel', 'बंद करने का तरीका बताएँ')); }, secondary: function () { self.complete('fix', T('I still use it', 'अभी भी इस्तेमाल होता है')); } }
+        primaryLabel: T('I’ll cancel it', 'इसे बंद करना है'), secondaryLabel: T('I still use it', 'अभी भी इस्तेमाल होता है'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
+        primary: function () { self.complete('fix', T('I’ll cancel it', 'इसे बंद करना है')); }, secondary: function () { self.complete('fix', T('I still use it', 'अभी भी इस्तेमाल होता है')); } }
     };
     // a "coming soon" sheet records the intent (D-063): opened, then "tell me when it's ready". Kept on the phone too, so
     // reopening one you already asked about says so instead of asking again.
@@ -670,7 +674,7 @@ class Component extends DCLogic {
       items.fix = { kicker: pos('fix') + T('Bill due in 2 days', 'बिल की तारीख़ 2 दिन में'), kickerInk: 'var(--warn)', title: T('Pay your card bill · ', 'कार्ड बिल भरें · ') + m.card, titleSize: '24px',
         sub: T('Due 24 Oct. Your bank balance covers it, and paying in full avoids interest.', 'आख़िरी तारीख़ 24 अक्टूबर। बैंक बैलेंस से यह भर जाएगा, और पूरा भरने पर ब्याज नहीं लगता।'), hasButtons: true,
         primaryLabel: T('Pay now', 'अभी भरें'), secondaryLabel: T('Remind me tomorrow', 'कल याद दिलाएँ'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
-        primary: function () { openSheet('pay'); }, secondary: function () { self.complete('fix', T('Remind me tomorrow', 'कल याद दिलाएँ')); } };
+        soon: true, primary: function () { openSheet('pay'); }, secondary: function () { self.complete('fix', T('Remind me tomorrow', 'कल याद दिलाएँ')); } };
     }
     if (TD && TD.day.none) {
       items.yday = { kicker: pos('yday') + T('Your days', 'आपके दिन'), kickerInk: plain, title: T('Add a bank statement', 'बैंक स्टेटमेंट जोड़ें'), titleSize: '24px', sub: T('Munim shows each day’s spending once it has one. It’s read on this phone.', 'स्टेटमेंट मिलते ही मुनीम हर दिन का खर्च दिखाएगा। यह इसी फ़ोन पर पढ़ा जाता है।'),
@@ -718,7 +722,7 @@ class Component extends DCLogic {
       items.save = { kicker: pos('save') + T('Clear your card first', 'पहले कार्ड का बकाया चुकाएँ'), kickerInk: 'var(--warn)', title: T(fmtR(DEBT.bal) + ' carried on your card', 'कार्ड पर ' + fmtR(DEBT.bal) + ' बकाया'), titleSize: '24px',
         sub: T('It costs about ' + fmtR(DEBT.interest) + ' this month in interest (3.5% a month). Paying it down beats saving right now.', 'इस महीने इस पर करीब ' + fmtR(DEBT.interest) + ' ब्याज लगेगा (3.5% महीना)। अभी बचत से बेहतर है इसे चुकाना।'), hasWhy: true,
         hasButtons: true, primaryLabel: T('Plan an extra payment', 'ज़्यादा भुगतान का प्लान बनाएँ'), secondaryLabel: T('Save instead', 'इसकी जगह बचत करें'), tertiaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
-        primary: function () { openSheet('debt'); }, secondary: openAuto, tertiary: function () { self.complete('save', T('Not now', 'अभी नहीं')); } };
+        soon: true, primary: function () { openSheet('debt'); }, secondary: openAuto, tertiary: function () { self.complete('save', T('Not now', 'अभी नहीं')); } };
     } else if ((sc === 'new' || sc === 'day4') && mstep === 'insurance') {
       items.save = { kicker: pos('save') + T('✓ Emergency fund ready', '✓ इमरजेंसी फ़ंड तैयार'), kickerInk: 'var(--link)', title: T('Do you have term and health insurance?', 'क्या आपके पास टर्म बीमा और हेल्थ बीमा है?'), titleSize: '24px',
         sub: T('Before investing, make sure one bad event can\u2019t undo your savings.', 'निवेश से पहले पक्का करें कि एक बुरी घटना आपकी बचत न मिटा दे।'), hasWhy: true,
@@ -735,7 +739,7 @@ class Component extends DCLogic {
         title: sc === 'day4' ? T('Make it automatic?', 'इसे अपने आप करवाएँ?') : T('Save ' + amt.label + ' a day, automatically', 'रोज़ ' + amt.label + ' बचाएँ, अपने आप'), titleSize: '24px',
         sub: !goal.g.target ? T(goal.name + ': ' + v(fmtR(goal.g.saved)) + ' saved. Your target appears once Munim sees a full month of essential spending. Change or stop anytime.', goal.name + ': ' + v(fmtR(goal.g.saved)) + ' जमा। एक पूरे महीने का ज़रूरी खर्च दिखते ही आपका लक्ष्य दिखेगा। कभी भी बदलें या रोकें।')
           : hi ? goal.name + ': ' + v(fmtR(goal.g.target)) + ' में से ' + v(fmtR(goal.g.saved)) + ' (' + goal.note + ')। कभी भी बदलें या रोकें।' : goal.name + ': ' + v(fmtR(goal.g.saved)) + ' of ' + v(fmtR(goal.g.target)) + ' (' + goal.note + '). Change or stop anytime.', hasWhy: true,
-        hasAmounts: false, hasAmountLink: false, hasButtons: true, hasSkip: false, primaryLabel: T('Set up autopay', 'ऑटोपे शुरू करें'), secondaryLabel: T('Save once', 'एक बार बचाएँ'), tertiaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
+        hasAmounts: false, hasAmountLink: false, hasButtons: true, hasSkip: false, soon: true, primaryLabel: T('Reserve my autopay', 'मेरे लिए ऑटोपे बुक करें'), secondaryLabel: T('Save once', 'एक बार बचाएँ'), tertiaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: openAuto, secondary: function () { openSheet('once'); }, tertiary: function () { self.complete('save', T('Not now', 'अभी नहीं')); } };
     } else if (sc === 'autopayOn') {
       items.save = { kicker: pos('save') + T('Autopay · saved for you at 7:02 am', 'ऑटोपे · सुबह 7:02 बजे बचत हो गई'), kickerInk: 'var(--btn)', title: T('₹50 saved today ✓', 'आज ₹50 की बचत ✓'), titleSize: '28px', sub: T(v('₹750') + ' saved since 1 Oct, automatically.', '1 अक्टूबर से अपने आप ' + v('₹750') + ' की बचत।'),
@@ -743,7 +747,7 @@ class Component extends DCLogic {
     } else {
       items.save = { kicker: pos('save') + T('Autopay', 'ऑटोपे'), kickerInk: 'var(--warn)', title: T('No ₹50 today', 'आज ₹50 नहीं कटे'), titleSize: '28px', sub: T('Your bank balance was low, so nothing was taken. No charge, and your streak is safe.', 'बैंक बैलेंस कम था, इसलिए कुछ नहीं कटा। कोई चार्ज नहीं, और आपके लगातार दिन नहीं टूटेंगे।'),
         hasButtons: true, primaryLabel: T('Save ₹50 now', 'अभी ₹50 बचाएँ'), secondaryLabel: T('Okay', 'ठीक है'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
-        primary: function () { openSheet('now'); }, secondary: function () { self.complete('save', T('Okay, skip today', 'ठीक है, आज छोड़ें')); } };
+        soon: true, primary: function () { openSheet('now'); }, secondary: function () { self.complete('save', T('Okay, skip today', 'ठीक है, आज छोड़ें')); } };
     }
     ['yday', 'fix', 'save'].forEach(function (k) { var it = items[k]; ['hasTags', 'hasAmounts', 'hasAmountLink', 'hasTopup', 'hasControls', 'hasSkip'].forEach(function (f) { if (it[f] === undefined) it[f] = false; }); it.hasTertiary = !!it.tertiaryLabel; it.noTertiary = !it.tertiaryLabel; if (it.hasWhy === undefined) it.hasWhy = false; });
     var ck = curKey || ((this.props.offStep ?? 'none') !== 'none' ? 'yday' : null) || order.filter(function (k) { return !done[k]; })[0] || order[0];
@@ -792,18 +796,18 @@ class Component extends DCLogic {
     var debtN = s.debtSel === 'other' ? toNum(s.debtCustom) : (s.debtSel === null ? 0 : DEBTP[s.debtSel]);
     var debtValid = s.debtSel !== null && debtN >= 100 && debtN <= DEBT.bal;
     var SH = {
-      autopay: { title: T('Set up your autopay', 'अपना ऑटोपे शुरू करें'), hasYear: true, hasPick: true, body: T('Autopay by UPI is almost here. You’ll be able to pause or stop it in one tap.', 'UPI से ऑटोपे बस आने वाला है। आप इसे एक टैप में रोक या बंद कर पाएँगे।'), cta: T('Reserve my autopay', 'मेरे लिए ऑटोपे बुक करें'), okText: T('✓ Reserved. We’ll tell you the day it’s live.', '✓ बुक हो गया। जिस दिन शुरू होगा, हम बता देंगे।'), doneKey: 'save', doneLabel: T('Reserved autopay · ' + amt.label + ' a day', 'ऑटोपे बुक किया · रोज़ ' + amt.label) },
-      once: { title: onceValid ? T('Save ' + fmtR(onceN) + ' once', 'एक बार ' + fmtR(onceN) + ' बचाएँ') : T('Save once', 'एक बार बचाएँ'), hasYear: false, body: T('One-time saves by UPI are almost here: pay once, no autopay, nothing repeats.', 'UPI से एक बार की बचत बस आने वाली है: एक बार भरें, कोई ऑटोपे नहीं, कुछ दोबारा नहीं कटेगा।'), cta: onceValid ? T('Tell me when I can save ' + fmtR(onceN), 'जब ' + fmtR(onceN) + ' बचा सकूँ, तब बताएँ') : T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।'), doneKey: 'save', doneLabel: T('Save ' + fmtR(onceN) + ' once · notify me', 'एक बार ' + fmtR(onceN) + ' बचाएँ · मुझे बताएँ') },
-      topup: { title: T('Save ' + m.topup + ' today', 'आज ' + m.topup + ' बचाएँ'), hasYear: false, body: T('One-time top-ups are almost here: add spare money in one tap, on top of your autopay.', 'एक बार का टॉप-अप बस आने वाला है: बचे हुए पैसे एक टैप में जोड़ें, ऑटोपे के ऊपर से।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।'), doneKey: null },
-      pay: { title: T('Pay ' + m.card, m.card + ' भरें'), hasYear: false, body: T('Paying bills from Munim is almost here. For now, pay from your card or UPI app and we’ll mark it paid when the payment shows up.', 'मुनीम से बिल भरना बस आने वाला है। अभी अपने कार्ड या UPI app से भरें; भुगतान दिखते ही हम इसे भरा हुआ मान लेंगे।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।'), doneKey: 'fix', doneLabel: T('Pay now · notify me', 'अभी भरें · मुझे बताएँ') },
-      debt: { title: debtValid ? T('Pay ' + fmtR(debtN) + ' extra on your card', 'कार्ड पर ' + fmtR(debtN) + ' ज़्यादा भरें') : T('Pay extra on your card', 'कार्ड पर ज़्यादा भरें'), hasYear: false, body: T('Munim can\u2019t pay your card yet. We\u2019ll remind you on payday to pay this from your bank app, and show how much interest it saves.', 'मुनीम अभी आपका कार्ड बिल नहीं भर सकता। सैलरी के दिन हम याद दिलाएँगे कि इसे बैंक app से भरें, और बताएँगे कि इससे कितना ब्याज बचता है।'), cta: debtValid ? T('Remind me to pay ' + fmtR(debtN), fmtR(debtN) + ' भरने की याद दिलाएँ') : T('Remind me', 'याद दिलाएँ'), okText: T('\u2713 We\u2019ll remind you on payday.', '\u2713 सैलरी के दिन हम याद दिलाएँगे।'), doneKey: 'save', doneLabel: T('Plan: pay ' + fmtR(debtN) + ' extra on the card', 'प्लान: कार्ड पर ' + fmtR(debtN) + ' ज़्यादा भरना') },
-      ins: { title: T('Cover first, then invest', 'पहले बीमा, फिर निवेश'), hasYear: false, body: T('For education only, not investment advice. Term life cover is commonly sized at 10\u201315\u00d7 your yearly income. Health cover from your employer stops if you change jobs, so a policy of your own is worth checking.', 'सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं। टर्म बीमा का कवर आम तौर पर आपकी सालाना आमदनी का 10\u201315 गुना रखा जाता है। कंपनी से मिला हेल्थ बीमा नौकरी बदलने पर बंद हो जाता है, इसलिए अपनी ख़ुद की पॉलिसी देख लेना ठीक रहेगा।'), cta: T('Remind me this weekend', 'इस शनिवार-रविवार याद दिलाएँ'), okText: T('\u2713 We\u2019ll remind you on Saturday.', '\u2713 हम शनिवार को याद दिलाएँगे।'), doneKey: 'save', doneLabel: T('Insurance: remind me this weekend', 'बीमा: इस शनिवार-रविवार याद दिलाएँ') },
-      now: { title: T('Save ₹50 now', 'अभी ₹50 बचाएँ'), hasYear: false, body: T('Paying by UPI right away is almost here, so a missed day can be made up in one tap.', 'UPI से तुरंत भरना बस आने वाला है, ताकि छूटा हुआ दिन एक टैप में पूरा हो सके।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।'), doneKey: 'save', doneLabel: T('Save ₹50 now · notify me', 'अभी ₹50 बचाएँ · मुझे बताएँ') }
+      autopay: { title: T('Set up your autopay', 'अपना ऑटोपे शुरू करें'), hasYear: true, hasPick: true, body: T('Autopay by UPI isn’t built yet. When it is, you’ll be able to pause or stop it in one tap.', 'UPI से ऑटोपे अभी बना नहीं है। बनने पर आप इसे एक टैप में रोक या बंद कर पाएँगे।'), cta: T('Reserve my autopay', 'मेरे लिए ऑटोपे बुक करें'), okText: T('✓ Reserved. You’ll see it here in the app when it’s live.', '✓ बुक हो गया। शुरू होने पर आपको यहीं app में दिखेगा।'), doneKey: 'save', doneLabel: T('Reserved autopay · ' + amt.label + ' a day', 'ऑटोपे बुक किया · रोज़ ' + amt.label) },
+      once: { title: onceValid ? T('Save ' + fmtR(onceN) + ' once', 'एक बार ' + fmtR(onceN) + ' बचाएँ') : T('Save once', 'एक बार बचाएँ'), hasYear: false, body: T('One-time saves by UPI aren’t built yet: pay once, no autopay, nothing repeats.', 'UPI से एक बार की बचत अभी बनी नहीं है: एक बार भरें, कोई ऑटोपे नहीं, कुछ दोबारा नहीं कटेगा।'), cta: onceValid ? T('Tell me when I can save ' + fmtR(onceN), 'जब ' + fmtR(onceN) + ' बचा सकूँ, तब बताएँ') : T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।'), doneKey: 'save', doneLabel: T('Save ' + fmtR(onceN) + ' once · noted', 'एक बार ' + fmtR(onceN) + ' बचाएँ · नोट किया') },
+      topup: { title: T('Save ' + m.topup + ' today', 'आज ' + m.topup + ' बचाएँ'), hasYear: false, body: T('One-time top-ups aren’t built yet: add spare money in one tap, on top of your autopay.', 'एक बार का टॉप-अप अभी बना नहीं है: बचे हुए पैसे एक टैप में जोड़ें, ऑटोपे के ऊपर से।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।'), doneKey: null },
+      pay: { title: T('Pay ' + m.card, m.card + ' भरें'), hasYear: false, body: T('Paying bills from Munim isn’t built yet. For now, pay from your card or UPI app and we’ll mark it paid when the payment shows up.', 'मुनीम से बिल भरना अभी बना नहीं है। अभी अपने कार्ड या UPI app से भरें; भुगतान दिखते ही हम इसे भरा हुआ मान लेंगे।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।'), doneKey: 'fix', doneLabel: T('Pay now · noted', 'अभी भरें · नोट किया') },
+      debt: { title: debtValid ? T('Pay ' + fmtR(debtN) + ' extra on your card', 'कार्ड पर ' + fmtR(debtN) + ' ज़्यादा भरें') : T('Pay extra on your card', 'कार्ड पर ज़्यादा भरें'), hasYear: false, body: T('Munim can\u2019t pay your card yet. For now, pay this from your bank app.', 'मुनीम अभी आपका कार्ड बिल नहीं भर सकता। अभी इसे अपने बैंक app से भरें।'), cta: debtValid ? T('Note it', 'नोट करें') : T('Note it', 'नोट करें'), okText: T('\u2713 Noted.', '\u2713 नोट कर लिया।'), doneKey: 'save', doneLabel: T('Plan: pay ' + fmtR(debtN) + ' extra on the card', 'प्लान: कार्ड पर ' + fmtR(debtN) + ' ज़्यादा भरना') },
+      ins: { title: T('Cover first, then invest', 'पहले बीमा, फिर निवेश'), hasYear: false, body: T('For education only, not investment advice. Term life cover is commonly sized at 10\u201315\u00d7 your yearly income. Health cover from your employer stops if you change jobs, so a policy of your own is worth checking.', 'सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं। टर्म बीमा का कवर आम तौर पर आपकी सालाना आमदनी का 10\u201315 गुना रखा जाता है। कंपनी से मिला हेल्थ बीमा नौकरी बदलने पर बंद हो जाता है, इसलिए अपनी ख़ुद की पॉलिसी देख लेना ठीक रहेगा।'), cta: T('Note it', 'नोट करें'), okText: T('\u2713 Noted.', '\u2713 नोट कर लिया।'), doneKey: 'save', doneLabel: T('Insurance: noted', 'बीमा: नोट किया') },
+      now: { title: T('Save ₹50 now', 'अभी ₹50 बचाएँ'), hasYear: false, body: T('Paying by UPI right away isn’t built yet. When it is, a missed day can be made up in one tap.', 'UPI से तुरंत भरना अभी बना नहीं है। बनने पर छूटा हुआ दिन एक टैप में पूरा हो सकेगा।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।'), doneKey: 'save', doneLabel: T('Save ₹50 now · noted', 'अभी ₹50 बचाएँ · नोट किया') }
     };
-    SH.tool_goals = { title: T('Goals', 'लक्ष्य'), hasYear: false, body: T('Save towards something you name, like a phone, a festival or school fees, with a date and a small daily amount.', 'किसी चीज़ के लिए बचत करें, जैसे फ़ोन, त्योहार या स्कूल की फ़ीस: एक तारीख और रोज़ की छोटी रकम के साथ।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।') };
-    SH.tool_fire = { title: T('FIRE', 'रिटायरमेंट'), hasYear: false, body: T('See how much you would need to stop working one day, and how today’s saving gets you there.', 'देखें कि एक दिन काम छोड़ने के लिए कितना चाहिए, और आज की बचत आपको वहाँ तक कैसे ले जाती है।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।') };
-    SH.tool_ins = { title: T('Insurance', 'बीमा'), hasYear: false, body: T('Check whether your term and health cover would be enough for your family, from your policy papers.', 'अपने पॉलिसी के कागज़ों से देखें कि आपका टर्म और हेल्थ बीमा परिवार के लिए काफ़ी है या नहीं।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।') };
-    SH.tool_fam = { title: T('Family', 'परिवार'), hasYear: false, body: T('See a parent’s or partner’s money next to yours, only with their permission.', 'माता-पिता या जीवनसाथी का हिसाब अपने साथ देखें, सिर्फ़ उनकी इजाज़त से।'), cta: T('Tell me when it’s ready', 'तैयार होने पर बताएँ'), okText: T('✓ We’ll tell you when it’s ready.', '✓ तैयार होते ही हम बताएँगे।') };
+    SH.tool_goals = { title: T('Goals', 'लक्ष्य'), hasYear: false, body: T('Save towards something you name, like a phone, a festival or school fees, with a date and a small daily amount.', 'किसी चीज़ के लिए बचत करें, जैसे फ़ोन, त्योहार या स्कूल की फ़ीस: एक तारीख और रोज़ की छोटी रकम के साथ।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।') };
+    SH.tool_fire = { title: T('FIRE', 'रिटायरमेंट'), hasYear: false, body: T('See how much you would need to stop working one day, and how today’s saving gets you there.', 'देखें कि एक दिन काम छोड़ने के लिए कितना चाहिए, और आज की बचत आपको वहाँ तक कैसे ले जाती है।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।') };
+    SH.tool_ins = { title: T('Insurance', 'बीमा'), hasYear: false, body: T('Check whether your term and health cover would be enough for your family, from your policy papers.', 'अपने पॉलिसी के कागज़ों से देखें कि आपका टर्म और हेल्थ बीमा परिवार के लिए काफ़ी है या नहीं।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।') };
+    SH.tool_fam = { title: T('Family', 'परिवार'), hasYear: false, body: T('See a parent’s or partner’s money next to yours, only with their permission.', 'माता-पिता या जीवनसाथी का हिसाब अपने साथ देखें, सिर्फ़ उनकी इजाज़त से।'), cta: T('Count me in', 'मुझे भी चाहिए'), okText: T('✓ Noted. You’ll see it here in the app when it’s ready.', '✓ नोट कर लिया। तैयार होने पर यहीं app में दिखेगा।') };
     var sh = SH[s.sheet || 'autopay'];
     ['autopay', 'once', 'topup', 'pay', 'now', 'debt', 'ins'].forEach(function (k) { if (SH[k]) { SH[k].hasPick = k === 'autopay' || k === 'once' || k === 'debt'; } });
     var pick;
@@ -916,28 +920,28 @@ class Component extends DCLogic {
       verdictAria: 'आज का हाल', rdNote: 'यह आज का चेक-इन गिना जाएगा। ' + rdv.until + ' तक खुला है।', doDaily: 'इसकी जगह आज के 3 कार्ड करें', checkin: 'आज का चेक-इन', allDone: 'सब हो गया', why: 'यह क्यों?',
       dailyAmount: 'रोज़ की रक़म', topupA: 'कल आपने आम दिन से', topupB: 'कम खर्च किया। यह फ़र्क बचाएँ?', saveTopup: m.topup + ' बचाएँ', notToday: 'आज नहीं', pause: 'रोकें', changeAmount: 'रक़म बदलें',
       youChose: 'आपने चुना', change: 'बदलें', allDoneToday: 'आज का काम पूरा', summaryLine: 'लगातार दिन: ' + aftText + '। कल मिलते हैं।', reviewAnswers: 'आज के जवाब देखें या बदलें',
-      bigPicture: 'आपकी पूरी तस्वीर · नेट वर्थ', mathHead: 'निवेश + बैंक − बाक़ी लोन', billsTitle: 'आपके कार्ड बिल', billsFoot: 'आपके स्टेटमेंट से। भुगतान आपके बैंक या कार्ड ऐप में होता है; मुनीम पैसे नहीं भेजता।', cardBill: 'कार्ड बिल', recaps: 'हिसाब-किताब', recapsLine: 'पिछले रविवार की कॉल · सितंबर ✓', paidLine: 'इस महीने भर दिया · कार्ड बिल',
+      bigPicture: 'आपकी पूरी तस्वीर · नेट वर्थ', mathHead: 'निवेश + बैंक − बाक़ी लोन', billsTitle: 'आपके कार्ड बिल', billsFoot: 'आपके स्टेटमेंट से। भुगतान आपके बैंक या कार्ड ऐप में होता है; मुनीम पैसे नहीं भेजता।', cardBill: 'कार्ड बिल', recaps: 'हिसाब-किताब', recapsLine: 'रविवार की कॉल · सितंबर ✓', paidLine: 'इस महीने भर दिया · कार्ड बिल',
       getStarted: 'शुरू करें', emptySub: 'एक स्टेटमेंट जोड़ें, बाक़ी मुनीम कर देगा।', firstCheckin: 'आपका पहला चेक-इन', emptyTitle2: 'देखें पिछले महीने पैसा कहाँ गया',
       emptyBody: 'बैंक स्टेटमेंट की PDF जोड़ें। करीब 1 मिनट लगता है, और यह आपके फ़ोन पर ही पढ़ी जाती है।', step1: 'बैंक स्टेटमेंट · खर्च और बिल', step2: 'म्यूचुअल फ़ंड स्टेटमेंट (CAS) · नेट वर्थ', step3: 'बैंक से अपने आप जुड़ना · जल्द आ रहा है',
-      addBank: 'बैंक स्टेटमेंट जोड़ें', trySample: 'सैंपल डेटा से देखें', bigPictureLater: 'पहले स्टेटमेंट के बाद दिखेगी।', tools: 'टूल', navMain: 'मुख्य',
+      addBank: 'बैंक स्टेटमेंट जोड़ें', trySample: 'नमूना डेटा से देखें', bigPictureLater: 'पहले स्टेटमेंट के बाद दिखेगी।', tools: 'टूल', navMain: 'मुख्य',
       streakTitle: 'आपके लगातार दिन', close: 'बंद करें', streakGrow: 'रोज़ चेक-इन करें, दिन बढ़ते जाएँगे', thisWeek: 'इस हफ़्ते', weekGoal: 'लक्ष्य: 7 में से 5 दिन · ' + wk + ' हो गए',
       sundayCall: 'रविवार की मनी कॉल', weekly: 'हर हफ़्ते · 2 मिनट', closeMonth: 'महीना बंद करें', salaryDay: 'सैलरी का दिन',
       pathTitle: 'पैसे का आपका रास्ता', pathSub: 'आप इस रास्ते पर जहाँ हैं, उसी हिसाब से मुनीम आज के कार्ड चुनता है।', youAreHere: 'आप यहाँ हैं',
       pathNote: 'यह रास्ता दिखाता है, नियम नहीं: आप बचत, भुगतान या निवेश किसी भी क्रम में कर सकते हैं। सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।', gotIt: 'ठीक है',
-      back: 'वापस', offYday: 'कल, 14 अक्टूबर', offMathHead: '14 अक्टूबर का रोज़ का खर्च, बैंक स्टेटमेंट से (15 अक्टूबर तक)', offNotCounted: 'नहीं गिना: किराया, EMI, निवेश, अपने ही खातों में ट्रांसफ़र।',
+      back: 'वापस', offYday: 'कल, 14 अक्टूबर', offMathHead: '14 अक्टूबर का रोज़मर्रा का खर्च, बैंक स्टेटमेंट से (15 अक्टूबर तक)', offNotCounted: 'नहीं गिना: किराया, EMI, निवेश, अपने ही खातों में ट्रांसफ़र।',
       offNowCat: 'अभी: फ़ूड डिलीवरी · सही कैटेगरी चुनें', category: 'कैटेगरी', changeOnce: 'सिर्फ़ इसे बदलें', changeAll: 'Zomato के सारे ऑर्डर बदलें', chooseCat: 'कैटेगरी चुनें',
       howMuch: 'कितना?', amountAria: 'रक़म', missingAria: 'छूटी हुई रक़म, रुपये में', typeAmount: 'रक़म लिखें', onWhat: 'किस पर?', pickBoth: 'रक़म चुनें और बताएँ किस पर खर्च हुआ',
       missingNote: 'ऐसे खाते से खर्च हुआ जो मुनीम नहीं देख सकता? उस खाते का स्टेटमेंट जोड़ दें, फिर यह हमेशा के लिए ठीक हो जाएगा।',
       fr1b: 'कार्ड या UPI ब्लॉक करें', fr1: 'अपने बैंक के app में, या कार्ड के पीछे लिखे नंबर पर कॉल करके।', fr2b: 'शिकायत करें', fr2: 'नेशनल साइबर फ़्रॉड हेल्पलाइन 1930 पर, या cybercrime.gov.in पर।',
       fr3b: 'आज ही करें।', fr3: 'जल्दी शिकायत करने से नुकसान कम हो सकता है।', call1930: '1930 पर कॉल करें', reported: 'शिकायत कर दी · इसे मेरे खर्च में न गिनें', neverAsks: 'मुनीम कभी आपका PIN, OTP या कार्ड नंबर नहीं माँगता।',
-      ydayEveryday: 'कल का रोज़ का खर्च', backToCheckin: 'चेक-इन पर लौटें', undo: 'यह बदलाव वापस लें',
+      ydayEveryday: 'कल का रोज़मर्रा का खर्च', backToCheckin: 'चेक-इन पर लौटें', undo: 'यह बदलाव वापस लें',
       soon: 'जल्द आ रहा है', inAYear: 'एक साल में इतना हो जाता है', yearLine: amt.label + ' × 365 दिन, बिना किसी रिटर्न के', chooseAmount: 'रक़म चुनें', done: 'हो गया', notNow: 'अभी नहीं', noMove: 'मुनीम अभी आपका पैसा ख़ुद कहीं नहीं भेजता।'
     } : {
       youAria: 'You: language, name and your data', loadingAria: 'Loading today', loading: "Getting today's numbers…", errLine: "Couldn't refresh. Showing numbers from 7:40 am.", retry: 'Retry',
       verdictAria: "Today's verdict", rdNote: "Counts as today's check-in. Available until " + rdv.until + '.', doDaily: "Do today's 3 cards instead", checkin: "Today's check-in", allDone: 'All done', why: 'Why this?',
       dailyAmount: 'Daily amount', topupA: 'Yesterday you spent', topupB: 'less than a usual day. Save the difference?', saveTopup: 'Save ' + m.topup, notToday: 'Not today', pause: 'Pause', changeAmount: 'Change amount',
       youChose: 'You chose', change: 'Change', allDoneToday: 'All done for today', summaryLine: 'Your streak is ' + aftText + '. See you tomorrow.', reviewAnswers: "See or change today's answers",
-      bigPicture: 'Your big picture · net worth', mathHead: 'Investments + Bank − Loans outstanding', billsTitle: 'Your card bills', billsFoot: 'From your statements. You pay in your bank or card app; Munim never moves money.', cardBill: 'Card bill', recaps: 'Recaps', recapsLine: "Last Sunday's call · September ✓", paidLine: 'Paid this month · card bill',
+      bigPicture: 'Your big picture · net worth', mathHead: 'Investments + Bank − Loans outstanding', billsTitle: 'Your card bills', billsFoot: 'From your statements. You pay in your bank or card app; Munim never moves money.', cardBill: 'Card bill', recaps: 'Recaps', recapsLine: "Sunday call · September ✓", paidLine: 'Paid this month · card bill',
       getStarted: 'Get started', emptySub: 'Add one statement and Munim does the rest.', firstCheckin: 'Your first check-in', emptyTitle2: 'See where your money went last month',
       emptyBody: "Add a bank statement PDF. Takes about 1 minute; it's read on your phone.", step1: 'Bank statement · spends and bills', step2: 'Mutual fund statement (CAS) · net worth', step3: 'Auto-sync with your bank · coming soon',
       addBank: 'Add bank statement', trySample: 'Try with sample data', bigPictureLater: 'Appears after your first statement.', tools: 'Tools', navMain: 'Main',
@@ -1003,7 +1007,7 @@ class Component extends DCLogic {
       tools: [
         { name: T('Goals', 'लक्ष्य'), isGoals: true, isFire: false, isIns: false, isFam: false, open: function () { openSheet('tool_goals'); } },
         { name: T('FIRE', 'रिटायरमेंट'), isGoals: false, isFire: true, isIns: false, isFam: false, open: function () { openSheet('tool_fire'); } },
-        { name: T('Insurance', 'बीमा'), isGoals: false, isFire: false, isIns: true, isFam: false, open: function () { openSheet('tool_ins'); } },
+        { name: T('Insurance', 'बीमा'), isGoals: false, isFire: false, isIns: true, isFam: false, open: function () { if (!TD && typeof window !== 'undefined') window.location.assign('/invest#cover'); else openSheet('tool_ins'); } },
         { name: T('Family', 'परिवार'), isGoals: false, isFire: false, isIns: false, isFam: true, open: function () { openSheet('tool_fam'); } }
       ],
       openAmounts: function () { self.setState({ amtOpen: true }); },
@@ -1011,6 +1015,7 @@ class Component extends DCLogic {
       dismissTopup: function () { self.setState({ topupGone: true }); },
       openStreak: function () { self.setState({ streak: true }); },
       closeStreak: function () { self.setState({ streak: false }); },
+      billsPopup: TD && TD.bills && TD.bills.length ? 'dialog' : 'false', // no sheet to announce when there are no bills to list
       openBills: function () { if (TD && TD.bills && TD.bills.length) { self.setState({ bills: true }); } },
       closeBills: function () { self.setState({ bills: false }); },
       notify: function () { self.setState({ notified: true }); if (self.props.onIntent && s.sheet) self.props.onIntent(s.sheet, 'notify'); },
