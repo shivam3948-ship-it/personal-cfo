@@ -15,7 +15,7 @@ import { NO_PICKS, pickNames } from '@/lib/advicePicks';
 import { TOUCHES_INVESTMENTS, judgeSentences, type JudgeInput, type Verdict } from './judge';
 import { prefetchTool } from './offline';
 import { dropRepeatOffers, offerTrimmer } from './offers';
-import { AGREES, REFUSES, YES_IDIOM } from './consent';
+import { AGREES, REFUSES, SET_IT, YES_IDIOM } from './consent';
 export { AGREES, REFUSES };
 export { enforceNoTrade, fundLabels, namedFunds, scrubFunds };
 
@@ -49,7 +49,7 @@ export function allowedActions(last: string, prevAssistant: string): string[] {
   // a reply that opens with a no: allowed only if it asks for an action and doesn't negate the action itself
   if (REFUSES.test(last) && !YES_IDIOM.test(last)) return asks && !NEGATED_ACTION.test(last) ? [...ACTION_TOOLS] : [];
   if (asks) return [...ACTION_TOOLS]; // a direct request runs, whatever else it says ("…so I don't miss the bill", "बिल वाले दिन याद दिला दो")
-  return OFFERED.test(prevAssistant) && (AGREES.test(last) || YES_IDIOM.test(last)) ? [...ACTION_TOOLS] : [];
+  return OFFERED.test(prevAssistant) && (AGREES.test(last) || YES_IDIOM.test(last) || SET_IT.test(last)) ? [...ACTION_TOOLS] : [];
 }
 export const userAllowsAction = (last: string, prevAssistant: string) => allowedActions(last, prevAssistant).length > 0;
 export interface Turn { role: 'user' | 'assistant'; content: string }

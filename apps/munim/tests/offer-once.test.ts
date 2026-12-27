@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
 import { loadDemo } from '@core/demo';
-import { runClaude, type Turn } from '@/lib/agent/claude';
+import { allowedActions, runClaude, type Turn } from '@/lib/agent/claude';
 import { dropRepeatOffers, offeredKinds } from '@/lib/agent/offers';
 import { offersAgain } from '../evals/savers/chat';
 
@@ -32,10 +32,11 @@ describe('an offer is made once a chat', () => {
     expect(dropRepeatOffers('Fill it first. Should I create a savings goal? Shall I draft an email to the bank?', h, 'en')).toBe('Fill it first. Shall I draft an email to the bank?');
   });
   it('never drops the fraud helpline, and never leaves an empty answer', () => {
-    const h = [u('x'), a(OFFERS[0]), u('y')];
+    const h = [u('x'), a(OFFERS[0]), u('रहने दो')];
     expect(dropRepeatOffers('अभी 1930 पर कॉल करें, और चाहें तो रिमाइंडर लगा दूँ?', h, 'hi')).toBe('अभी 1930 पर कॉल करें।'); expect(dropRepeatOffers(OFFERS[0], h, 'hi')).toBe('ठीक है।');
   });
   const had = [u('x'), a('Want a reminder? Should I set a goal? Shall I draft an email?'), u('what next?')];
+  const cut = (x: string, h = had) => dropRepeatOffers(`Fine. ${x}`, h, 'en');
   it('takes out only the offer, never the step, deadline or advice beside it (compliance review)', () => {
     for (const [x, left] of [
       ['Call your bank now to block the card, and shall I set a reminder to follow up?', 'Call your bank now to block the card.'],
@@ -46,7 +47,7 @@ describe('an offer is made once a chat', () => {
       ['कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है, रिमाइंडर लगा दूँ?', 'कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है।'],
       ['Build three months of expenses in a liquid fund first, and should I set a goal for it?', 'Build three months of expenses in a liquid fund first.'],
       ['Pay ₹50,000 first. Shall I set a reminder? It will ring a day before.', 'Pay ₹50,000 first.'],
-      ['Want a reminder? For education only, not investment advice.', 'Okay. For education only, not investment advice.'],
+      
       ['Do this:\n1. Call the bank.\n2. Want me to set a reminder?', 'Do this:\n1. Call the bank.'],
     ]) expect(dropRepeatOffers(x, had, 'en'), x).toBe(left);
   });
@@ -68,7 +69,7 @@ describe('an offer is made once a chat', () => {
   });
   it('knows the other common ways of offering', () => {
     for (const x of ['Do you want a reminder for tomorrow morning to look at this again, with a clear head?', 'Want me to remind you when the bill is due?', 'Do you want a reminder so you know which day to pay?', "Let me know if you'd like a reminder.", 'Need a reminder?', 'How about a reminder?', 'Happy to set a reminder for that.', 'Want me to set an alert for the due date?', 'Reminder chahiye?', 'Reminder laga dun?', 'Reminder lagaun?', 'Reminder laga deta hoon, theek hai?', 'रिमाइंडर सेट करें?', 'रिमाइंडर लगा देता हूँ, ठीक है?', 'क्या मैं याद दिलाऊँ कि बिल कब भरना है?'])
-      expect(dropRepeatOffers(x, had, 'en'), x).toBe('Okay.');
+      expect(cut(x), x).toBe('Fine.');
   });
   it('leaves the sentence whole when the offer can\'t be cut cleanly (second compliance review)', () => {
     for (const x of ['I can set a reminder, so call the bank within 3 days.', "I can set a reminder, so don't pay the caller.", 'Shall I set a reminder, with ₹50,000 to pay before 5 January?', "If the bank doesn't reply by Friday, shall I draft an email?", 'अगर बैंक 3 दिन में जवाब न दे, तो मैं ईमेल लिख दूँ?', 'Unless you block the card today, I can set a reminder.', 'Did you call the bank, and should I set a reminder?', 'If the surgery can wait, shall I set a reminder for 10 July 2027?', 'If not, I can draft a dispute email.', 'मैं बता देती हूँ कि उस ईमेल का लिंक मत खोलिए।', 'Main bata deta hoon ki email ka link mat kholna.', 'मैं बता देता हूँ कि बैंक को ईमेल तीन दिन के अंदर करें।', 'I can add that the email from the bank is fake.', "I'll put the 3-day deadline first: email the bank today.", "I'll make one thing clear: the goal comes after the card debt.", 'I can set a reminder only if you save it to your calendar.', 'Do you need the goal money by March?', 'क्या मैं उस ईमेल पर पिन भेज दूँ? नहीं, कभी नहीं।'])
@@ -90,7 +91,21 @@ describe('an offer is made once a chat', () => {
   it('a deadline inside the offer stays the first time and goes once the chat has heard it', () => {
     const x = 'Want a reminder for the 31 March 2027 tax-free gains deadline?';
     expect(dropRepeatOffers(x, had, 'en')).toBe(x);
-    expect(dropRepeatOffers(x, [u('x'), a('The limit resets after 31 March 2027. Want a reminder?'), u('what next?')], 'en')).toBe('Okay.');
+    expect(dropRepeatOffers(x, [u('x'), a('The limit resets after 31 March 2027. Want a reminder?'), u('no, leave it')], 'en')).toBe('Okay.');
+  });
+  it('keeps a step, limit or condition with no comma before the offer (third compliance review)', () => {
+    for (const x of ['पहले बैंक को फ़ोन करके कार्ड बंद कराएँ मैं रिमाइंडर लगा दूँ?', 'अभी बैंक को बताओ मैं ईमेल लिख दूँ?', 'पासवर्ड बदलो रिमाइंडर लगा दूँ?', 'Pehle bank ko phone karo main reminder laga dun?', 'Shall I set a reminder to freeze your card today?', 'Shall I set a reminder to tell the bank within three days?', 'Want a reminder to tell the insurer in 48 hours?', 'Want a reminder that the claim closes on Friday?', 'Want me to remind you to pay the ₹36,343 card bill on 24 October?', 'तीन दिन के अंदर बैंक को बताने का रिमाइंडर लगा दूँ?', 'क्या मैं याद दिलाऊँ कि बिल कल तक भरना है?', 'बैंक 3 दिन में जवाब न दे, तो मैं ईमेल लिख दूँ?', 'Bank agar jawab na de, main email likh dun?', 'In case the bank does not reply by Friday, shall I draft an email?', 'By the time the bank replies, shall I set a reminder?', 'आपने बैंक को बताया या नहीं, रिमाइंडर लगा दूँ?'])
+      expect(cut(x), x).toBe(`Fine. ${x}`);
+    const loans = [u('x'), a('You have 3 loans and ₹15,000 left. Want a reminder?'), u('what next?')];
+    for (const x of ['Want a reminder to tell the bank within 3 days?', 'Want a reminder before the 5 January due date?']) expect(cut(x, loans), x).toBe(`Fine. ${x}`);
+  });
+  it('"Okay." only answers a no; a yes to set it is a yes, a "don\'t" isn\'t', () => {
+    expect(dropRepeatOffers('Want a reminder?', had, 'en')).toBe('Want a reminder?');
+    expect(dropRepeatOffers('Want a reminder? For education only, not investment advice.', [...had.slice(0, 2), u('no')], 'en')).toBe('Okay. For education only, not investment advice.');
+    const o = 'Should I set a reminder?';
+    for (const y of ['लगाओ', 'lagao', 'laga dena', 'set it', 'लगा दो', 'haan laga do']) { expect(allowedActions(y, o), y).not.toEqual([]); expect(cut('Should I set the reminder for 5 January?', [u('x'), a(o), u(y)]), y).toContain('5 January'); }
+    for (const y of ['yes, set a reminder but not at night', 'haan, reminder kal nahi parso', 'haan theek hai, kya time?']) expect(cut('Should I set the reminder for 5 January?', [u('x'), a(o), u(y)]), y).toContain('5 January');
+    for (const n of ['ये मत लगा दो', 'इसे मत लगा दो', 'लगा दो मत', 'लगा दोगे तो क्या होगा?', 'सारा पैसा FD में लगा दो']) expect(allowedActions(n, o), n).toEqual([]);
   });
   it('holds for a real answer, shown and spoken', async () => {
     const said: string[] = [], text = `बैंक को अभी बताइए। ${OFFERS[2]}`, m = { content: [{ type: 'text', text }], stop_reason: 'end_turn', model: 'x' } as unknown as Anthropic.Message;

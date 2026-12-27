@@ -2,7 +2,7 @@
 // was ignored or turned down. The prompt says not to; this makes sure, for reminders, savings goals and email drafts, with and
 // without the AI. An offer comes back only when the user asks for one themselves.
 import { sentences } from './tradeWords';
-import { AGREES, REFUSES, YES_IDIOM } from './consent';
+import { AGREES, REFUSES, SET_IT, YES_IDIOM } from './consent';
 
 // A reminder turned down, clause by clause: "Leave the reminder. When does my loan end?" keeps only the question (D-178; it
 // used to save one, because any "reminder" read as a request). "Don't forget to remind me" is still a request.
@@ -27,7 +27,7 @@ const EN = [
   String.raw`${LEAD}(?:(?:do|would)\s+you\s+)?(?:want|need|like|how\s+about)\s+(?:to\s+(?:set|create|start)\s+)?(?:an?|another|that)\s+${ADJ}{0,3}?${THING}(.*\?)$`,
   String.raw`${LEAD}let\s+me\s+know\s+if\s+you(?:['’]d|\s+would)?\s+(?:like|want)\s+an?\s+${ADJ}{0,3}?${THING}(.*)$`,
 ].map((x) => new RegExp(x, 'i'));
-const SELF = String.raw`(?:(?:क्या|kya)\s+)?(?:(?:मैं|main|mai)\s+)?((?:\S+\s+){0,9}?)`, END = String.raw`\s*[?।.!]*$`;
+const SELF = String.raw`(?:(?:क्या|kya)\s+)?(?:(?:मैं|main|mai)\s+)?((?:(?!(?:मैं|main|mai)\s)\S+\s+){0,9}?)`, END = String.raw`\s*[?।.!]*$`;
 const DOON = String.raw`(?:(?:लगा|कर|बना|लिख|laga|kar|bana|likh)\s*(?:दूँ|दूं|doo?n|dun?|(?:देता|देती)\s+हू[ँं]|det[ai]\s+h(?:oo|u)n)|(?:लगाऊ|बनाऊ|करू|लिखू)[ँं]|(?:laga|bana|kar|likh)u+n|(?:करें|चाहिए|chahiye)(?=\s*\?))`;
 const HI = [
   new RegExp(String.raw`${LEAD}${SELF}(रिमाइंडर|अलर्ट|reminder|alert|लक्ष्य|गोल|goal|ईमेल|e-?mail|ड्राफ़्ट|ड्राफ़्ट|ड्राफ्ट|draft)\s+(?:(?:का|भी|सेट|तैयार|ड्राफ़्ट|ड्राफ़्ट|ड्राफ्ट|draft|set|bhi|ka)\s+){0,3}${DOON}${END}`, 'i'),
@@ -36,10 +36,19 @@ const HI = [
 // words that carry a condition, a warning, a choice or a step: with one of these beside it, an offer is left alone
 const CARRIES = /\b(?:not|never|only|unless|if|but|or|must|call|block|report|share|mat|na|nahi+n?|agar|ya|kis|hai|hain|otp|pin|link|sebi|advice|cyber\w*|kijiye|dijiye|kare?in?|karen)\b|n['’]t\b|1930|१९३०|(?:^|\s)(?:मत|नहीं|न|या|अगर|सिर्फ़|केवल|किस|कौन|कितने|है|हैं)(?=[\s?।,.]|$)|कीजिए|दीजिए|ाइए|करें|लिंक|ओटीपी|साइबर|सलाह/i;
 const DEADLINE = /\d.*(?:\bdue\b|deadline|\bwithin\b|तक|अंदर)|(?:\bdue\b|deadline|last\s+date|\bwithin\b|\bby\b|\bbefore\b|आख़िरी).*\d/i;
+const TIME = /[₹\d][\d,.]*(?:\s+[\p{L}\p{M}]+)?|(?<!\p{L})(?:one|two|three|four|five|six|seven|ten|एक|दो|तीन|चार|पाँच|सात|दस|do|teen|char)\s+(?:days?|hours?|weeks?|months?|दिन|घंटे|हफ़्ते|महीने|din|ghante)(?!\p{L})|(?<!\p{L})(?:today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|आज|कल|परसों|aaj|kal)(?![\p{L}\p{M}])/giu;
+const TASK = /\bremind(?:ers?)?(?:\s+you)?\b.*\b(?:to|that)\s|(?:ने|ना|नी)\s+(?:का|के|है|हैं)|\S+ne\s+k[ae]\b|\s(?:कि|ki)\s/i;
+// "a reminder for tomorrow to look at this": the day is the reminder's own, not a limit on the job
+const EN_WHEN = /^.*?\bremind(?:ers?)?(?:\s+you)?\b.*?\b(?=(?:to|that)\s)/i;
 const safe = (t = '') => t.trim().split(/\s+/).length <= 14 && !CARRIES.test(t);
+// Hindi puts what the reminder is for in front of it, tied on with का or के लिए. Words that aren't tied on, or give an order
+// ("पहले बैंक जाओ रिमाइंडर…"), are something else, so the sentence stays.
+const TIED = /(?:(?:^|\s)(?:इस|उस|इन|उन|is|us)?(?:का|की|के|ka|ki|ke|के\s+लिए|ke\s+liye)(?:\s+[^\s,]+){0,2}|(?:^|\s)एक|ek|और\s+एक|monthly|मासिक|यह|ये|yeh?|वही|भी|bhi|हर\s+महीने|जब.*तब|jab.*tab)\s*$/i;
+const ORDER = /[\u0915-\u0939\u093C]\u094B(?=\s|$)|(?:ओ|एँ|एं|इए|िए|िये)(?=\s|$)|\b(?:karo|jao|batao|bolo|badlo|bharo|roko|karke|do)\b/i;
+const tied = (mid = '') => !mid.trim() || (TIED.test(mid) && !ORDER.test(mid.replace(/(?:को|जो|तो|दो|लिए)(?=\s|$)/g, '')));
 function offerIn(part: string): Kind | null {
   for (const re of EN) { const m = re.exec(part); if (m) return safe(m[2]) ? kindOf(m[1]) : null; }
-  for (const re of HI) { const m = re.exec(part); if (m) return safe(m[1]) && safe(m[3]?.replace(/है/g, '')) ? kindOf(m[2]) : null; }
+  for (const re of HI) { const m = re.exec(part); if (m) return tied(m[1]) && safe(m[1]) && safe(m[3]?.replace(/है/g, '')) ? kindOf(m[2]) : null; }
   return null;
 }
 type Part = { text: string; from: number };
@@ -77,13 +86,15 @@ export function spentOffers(history: Said[]): Set<Kind> {
   const earlier = history.slice(0, -1).filter((t) => t.role === 'assistant').map((t) => offeredKinds(t.content.replace(/\(Already saved in this answer:[^\n]*/, '')));
   const said = last.split(/(?<=[.,;!?])\s+|(?<=[।\n])\s*/), wants = said.filter((c) => !NO.test(c));
   // the same yes that lets the action run (claude.ts), so a question that follows it is never hidden
-  const yes = YES_IDIOM.test(last) || (AGREES.test(last) && !REFUSES.test(last) && !LATER.test(last) && !ASKING.test(last));
+  const yes = YES_IDIOM.test(last) || SET_IT.test(last) || (AGREES.test(last) && !REFUSES.test(last) && !LATER.test(last) && !ASKING.test(last));
   const agreed = (k: Kind) => yes && !(declined && k === 'reminder') && !said.some((c) => NO.test(c) && NAMES[k].test(c)) && !!earlier.at(-1)?.includes(k);
-  return new Set(earlier.flat().filter((k) => !agreed(k) && !wants.some((c) => ASKS[k].test(c))));
+  // a reply that opens with a plain yes is about the offer, whatever follows ("haan, kal nahi parso")
+  const openYes = /^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(last) || /^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(history.at(-1)?.content ?? '');
+  return new Set(earlier.flat().filter((k) => !(openYes && earlier.at(-1)?.includes(k)) && !agreed(k) && !wants.some((c) => ASKS[k].test(c))));
 }
 
 // what is left must stand on its own: "If the bank doesn't reply by Friday" and "Did you call the bank" don't
-const HANGS = /^(?:(?:and|then|but|और|फिर)\s+)?(?:(?:if|unless|until|when|once|after|since|before|as|while|or|did|do|does|have|has|is|are|was|were|can|could|will|would|should|shall|what|which|how|why|agar|jab|kya|ya)\b|(?:अगर|यदि|जब|क्या|या|जैसे)\s)|(?:से\s+पहले|se\s+pehle|के\s+बाद|ke\s+baad)[,\s]*$/i;
+const HANGS = /^(?:(?:and|then|but|और|फिर)\s+)?(?:(?:if|unless|until|when|once|after|since|before|as|while|or|in|by|for|to|with|on|at|from|did|do|does|have|has|is|are|was|were|can|could|will|would|should|shall|what|which|how|why|kya|ya)\b|(?:क्या|या|जैसे|पर)\s)|(?:^|\s)(?:अगर|यदि|जब|agar|jab|unless|in\s+case)(?=\s)|(?:^|\s)(?:न|ना|na)\s+(?:दे|हो|मिले|करे|आए|de|ho|mile|kare|aaye)(?=[\s,]|$)|या\s+नहीं|ya\s+nahi|(?:से\s+पहले|se\s+pehle|के\s+बाद|ke\s+baad|ही|के\s+लिए|ke\s+liye|तो)[,\s]*$/i;
 const ABOUT_IT = /^(?:it\s+will\s+(?:ring|remind\s+you)(?:\s+(?:a\s+day\s+before|then|in\s+time|that\s+(?:day|morning)))?|just\s+say\s+(?:yes|ok)(?:\s+and\s+i(?:['’]ll|\s+will)\s+(?:do|set)\s+it)?|बस\s+(?:हाँ|हां)\s+(?:कहिए|बोलिए|कह\s+दीजिए))\s*[.।!]?$/i;
 const FIXED = /only\b.*\badvice|सलाह\s+नहीं|not\s+a\s+SEBI/i;
 /** Goes through a reply sentence by sentence and takes out an offer already made, and only that. When it can't be cut out cleanly
@@ -92,8 +103,10 @@ export function offerTrimmer(history: Said[]): (sentence: string) => string {
   const spent = spentOffers(history), before = history.filter((t) => t.role === 'assistant').map((t) => t.content).join(' ');
   // a cancellation email to another company is a new offer
   const fresh = (c: string) => [...c.matchAll(/\s([A-Z][A-Za-z]{2,})/g)].some((m) => !before.includes(m[1]));
-  // a date or limit the chat hasn't heard yet stays, even inside an offer
-  const newDeadline = (c: string) => DEADLINE.test(c) && (c.match(/\d[\d,.]*\d|\d/g) ?? []).some((n) => !before.includes(n));
+  // a date, or a job with a time on it, that the chat hasn't heard yet stays, even inside an offer
+  const flat = (t: string) => ` ${t.toLowerCase().replace(/[.,](?=\s|$)|[^\p{L}\p{M}\p{N},.%₹]+/gu, ' ').replace(/\s+/g, ' ').trim()} `;
+  const heard = (t: string) => flat(before).includes(flat(t));
+  const newDeadline = (c: string) => (DEADLINE.test(c) || TASK.test(c)) && ((DEADLINE.test(c) ? c : c.replace(EN_WHEN, '')).replace(/[?!।]/g, ' ').match(TIME) ?? []).some((t) => !heard(/^20\d\d\s/.test(t) ? t.slice(0, 4) : t));
   let cut = false;
   return (sentence) => {
     if (!spent.size) return sentence;
@@ -120,5 +133,8 @@ export function dropRepeatOffers(answer: string, history: Said[], lang: 'hi' | '
   }
   if (!changed) return answer;
   const left = (out + answer.slice(at)).replace(/[ \t]{2,}/g, ' ').replace(/^\s*(?:\d+[.)]|[-•*])\s*$/gm, '').replace(/\n{3,}/g, '\n\n').trim(), okay = lang === 'hi' ? 'ठीक है।' : 'Okay.';
-  return !left ? okay : sentences(left).every((x) => FIXED.test(x)) ? `${okay} ${left}` : left;
+  // nothing left to say: only a "no" is answered with "Okay."; anything else keeps the answer it had
+  const all = sentences(left).every((x) => FIXED.test(x)), said = history.at(-1)?.content ?? '';
+  if (all && !(NO.test(said) || LATER.test(said) || withoutDeclined(said).declined)) return answer;
+  return !left ? okay : all ? `${okay} ${left}` : left;
 }
