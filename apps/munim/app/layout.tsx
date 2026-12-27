@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import './fonts.css';
 import './globals.css';
 import { ErrorWatch } from '@/ui/ErrorWatch';
 import { TestSwitches } from '@/ui/TestSwitches';
 import { AskTap } from '@/ui/AskTap';
 import { AddTap } from '@/ui/AddTap';
+import { LinkNav } from '@/ui/LinkNav';
+import { EARLY, THEME } from '@/lib/firstPaint';
 
 export const metadata: Metadata = {
   title: 'Munim', description: 'Your personal CFO: a daily money check-in, your spends and your investments, explained.',
@@ -17,10 +20,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;700&family=Noto+Serif+Devanagari:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;600&display=swap" />
+        <script dangerouslySetInnerHTML={{ __html: EARLY }} />
       </head>
-      <body className="t-light"><ErrorWatch /><TestSwitches /><AskTap /><AddTap />{children}</body>
+      {/* the script below sets the theme class before React starts, so the two can differ here */}
+      <body className="t-light" suppressHydrationWarning><script dangerouslySetInnerHTML={{ __html: THEME }} /><ErrorWatch /><TestSwitches /><AskTap /><AddTap /><LinkNav />{children}</body>
     </html>
   );
 }

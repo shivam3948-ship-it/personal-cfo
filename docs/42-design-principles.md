@@ -283,3 +283,6 @@ The tab is Home, a word people know from other apps, and the check-in card on it
 
 ## Name each line where it ends (D-174, 27 Dec)
 The Invest chart has no legend: "You", "Nifty 50" and "Put in" sit at the right-hand ends of their lines, each with a small sample of its line so colour is never the only clue. Principles: direct labelling (a common charting practice, named) and *recognition rather than recall* (Nielsen's usability heuristic 6, named). The total is said once and the card is shorter, so the next thing on the screen shows: *aesthetic and minimalist design* (heuristic 8, named). The cost: the chart is narrower. Checked at 320, 360 and 412 px in English and Hindi, with amounts in crores and with lines that finish close together; not tested with savers.
+
+## A tap answers at once (D-175, 27 Dec)
+A tapped link or button dims the moment a finger is on it, and a link stays dimmed until its screen is there. Tabs open in place, and a screen already seen comes back without its loading outline. Principles: *visibility of system status* (Nielsen's usability heuristic 1, named) and the 0.1-second limit for feeling that the system reacts instantly (Nielsen's response-time limits, named). The look at rest is unchanged. Measured on a slowed-down test phone, not timed with savers.

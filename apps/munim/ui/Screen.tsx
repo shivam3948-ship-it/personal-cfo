@@ -1,19 +1,22 @@
 'use client';
 // Mounts a compiled design screen with live data: fetches its view model, follows the system light/dark setting,
 // and maps fetch status to the design's own loading / error states.
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useState, type ComponentType } from 'react';
 import { track } from '@/lib/analytics';
 import { getProfile, variantOf, type Profile } from '@/lib/local/profile';
+import { keepShown, lastShown, loadFrame, takeStamp } from '@/lib/viewCache';
+import { restoreScroll } from './nav';
 import { resolveTheme, THEME_EVENT } from '@/lib/local/theme';
 
 type Props = Record<string, unknown>;
 
+let lastTheme: 'light' | 'dark' = 'light'; // the server draws light; after the first screen this is the real one
 export function useTheme(): 'light' | 'dark' {
-  const [t, setT] = useState<'light' | 'dark'>('light');
-  useEffect(() => {
+  const [t, setT] = useState<'light' | 'dark'>(lastTheme);
+  useLayoutEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     // ?theme= pins it for this tab (testing); otherwise your choice on the You page; otherwise the phone (lib/local/theme.ts)
-    const set = () => { const v = resolveTheme(mq.matches); setT(v); document.body.className = 't-' + v; };
+    const set = () => { const v = resolveTheme(mq.matches); setT(v); lastTheme = v; document.body.className = 't-' + v; };
     set(); mq.addEventListener('change', set); window.addEventListener(THEME_EVENT, set);
     return () => { mq.removeEventListener('change', set); window.removeEventListener(THEME_EVENT, set); };
   }, []);
@@ -24,14 +27,15 @@ export function useTheme(): 'light' | 'dark' {
 /** `patch` lets a page fold in data that lives only on this phone (your CAS) before the screen renders; it never goes to the server. */
 /** A patched view marks `_mine: true` when it now shows your data, and may set `_state` (e.g. 'empty'). Anything else is the
  *  sample family, so a "Sample data" bar sits above it (D-049); `sample` marks static screens that are sample-only. */
-export function Screen({ C, view, props = {}, check, patch, sample = false }: { C: ComponentType<Props>; view?: string; props?: Props; check?: (data: unknown) => string | null; patch?: (data: Record<string, unknown>) => Promise<Record<string, unknown>>; sample?: boolean }) {
+/** `late`: props read from the address, which is only this screen's own once the screen is in place. */
+export function Screen({ C, view, props = {}, late, check, patch, sample = false }: { C: ComponentType<Props>; view?: string; props?: Props; late?: () => Props; check?: (data: unknown) => string | null; patch?: (data: Record<string, unknown>) => Promise<Record<string, unknown>>; sample?: boolean }) {
   const theme = useTheme();
   const [prof, setProf] = useState<Profile | null | undefined>(undefined);
-  useEffect(() => { setProf(getProfile()); }, []);
+  useLayoutEffect(() => { setProf(getProfile()); }, []);
   const [data, setData] = useState<unknown>(view ? undefined : {});
   const [err, setErr] = useState<string | null>(null);
   const [n, setN] = useState(0);
-  useEffect(() => {
+  useLayoutEffect(() => { // before it is drawn, so a screen you have already seen comes back without the outline
     // The two modes never mix (the owner, 15 Nov): the sample family is only ever the sample family, and on your own data a
     // screen is folded into an EMPTY frame (?base=empty), so no sample figure can sit beside yours. A screen that can't show
     // your data yet says so instead of falling back to the sample.
@@ -39,20 +43,24 @@ export function Screen({ C, view, props = {}, check, patch, sample = false }: { 
     if (mine && (sample || !view || !patch)) { setData({ _notMine: sample ? 'later' : 'add' }); track('screen_viewed', { screen: view ?? 'static', data: 'none' }); return; }
     if (!view) { track('screen_viewed', { screen: 'static', data: sample ? 'sample' : 'none' }); return; }
     let live = true;
-    fetch(`/api/view/${view}${mine ? '?base=empty' : ''}`, { cache: 'no-store' }).then(async (r) => {
-      const j = await r.json(); if (!r.ok) throw new Error(j.error ?? 'Could not load this screen.');
-      const v = mine ? await patch!(j.view) : j.view; // an error shows the error state, never the sample
-      if (live) { setData(mine && !(v as Record<string, unknown>)._mine ? { _notMine: 'add' } : v); setErr(null); track('screen_viewed', { screen: view, data: moneyOn(v as Record<string, unknown>, mine) }); }
+    const show = (v: Record<string, unknown>) => { setData(mine && !v._mine ? { _notMine: 'add' } : v); setErr(null); track('screen_viewed', { screen: view, data: moneyOn(v, mine) }); };
+    const have = lastShown(view, mine); if (have) { show(have); return; }
+    const stamp = takeStamp();
+    loadFrame(view, mine).then(async (frame) => {
+      const v = mine ? await patch!(frame) : frame; // an error shows the error state, never the sample
+      if (live) { keepShown(view, mine, v, stamp); show(v); }
     }).catch(() => { if (live) { setErr(LOAD_FAILED); track('view_load_failed', { screen: view }); } }); // never the browser's raw message ("Failed to fetch")
     return () => { live = false; };
   }, [view, n]);
-  if (data === undefined || prof === undefined) return err ? <Failed message={err} onRetry={() => setN(n + 1)} /> : <Loading />;
+  const ready = data !== undefined && prof !== undefined;
+  useLayoutEffect(() => { if (ready) restoreScroll(); }, [ready]);
+  if (!ready) return err ? <Failed message={err} onRetry={() => setN(n + 1)} /> : <Loading />;
   const bad = check?.(data);
   if (bad) return <Failed message={bad} onRetry={() => { location.href = '/spends'; }} retryLabel="Back" />;
   const d = data as Record<string, unknown>;
   if (d._notMine) return <NotOnYourData kind={d._notMine as 'later' | 'add'} hi={prof?.lang === 'hi'} />;
   const showsSample = sample || (!!view && !d._mine);
-  const screen = <C {...props} variant={props.variant ?? variantOf(prof)} theme={theme} state={(d._state as string) ?? 'ready'} data={data} />;
+  const screen = <C {...props} {...late?.()} variant={props.variant ?? variantOf(prof)} theme={theme} state={(d._state as string) ?? 'ready'} data={data} />;
   if (!showsSample) return screen;
   return <div style={{ ['--screen-h' as string]: `calc(100dvh - ${BAR}px)` }}><SampleBar hi={prof?.lang === 'hi'} />{screen}</div>;
 }
@@ -91,16 +99,17 @@ export function NotOnYourData({ kind, hi }: { kind: 'later' | 'add'; hi: boolean
 }
 
 /** Hindi for the wrapper's own loading and error lines; read after mount (the profile lives in this browser). */
-function useHi() { const [hi, setHi] = useState(false); useEffect(() => { setHi(getProfile()?.lang === 'hi'); }, []); return hi; }
+/** Unknown until this browser has been asked: the page as it arrives can't say. */
+function useHi() { const [hi, setHi] = useState<boolean | null>(null); useLayoutEffect(() => { setHi(getProfile()?.lang === 'hi'); }, []); return hi; }
 
-function Loading() {
+export function Loading() {
   const hi = useHi();
   return (
     <div aria-busy="true" style={{ maxWidth: 480, margin: '0 auto', padding: '16px', display: 'grid', gap: 12 }}>
       <span className="skel" style={{ height: 32, width: '40%' }} />
       <span className="skel" style={{ height: 180, borderRadius: 22 }} />
       <span className="skel" style={{ height: 220, borderRadius: 22 }} />
-      <span style={{ fontSize: 13.5, color: 'var(--muted)', textAlign: 'center' }}>{hi ? 'आपका हिसाब जोड़ा जा रहा है…' : 'Adding up your money…'}</span>
+      <span style={{ fontSize: 13.5, color: 'var(--muted)', textAlign: 'center', visibility: hi === null ? 'hidden' : undefined }}>{hi ? 'आपका हिसाब जोड़ा जा रहा है…' : 'Adding up your money…'}</span>
     </div>
   );
 }

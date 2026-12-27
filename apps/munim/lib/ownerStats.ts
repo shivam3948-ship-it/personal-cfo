@@ -4,7 +4,7 @@
 //
 // A person is an install id: a new phone or a cleared browser counts as a new person. Days are India days.
 import { PROBE_INSTALL } from './eventStore';
-import type { UploadFail } from './local/statements';
+import type { UploadFail } from './local/readAny';
 
 export interface Row { at: string; install: string; name: string; props: Record<string, unknown> }
 export type Share = [part: number, whole: number];

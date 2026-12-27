@@ -8,7 +8,7 @@ import { TEST, caseOf, recorded } from '@/ui/FailedUpload';
 import { isOurs } from '@/ui/ErrorWatch';
 import { WHY_FAILED } from '@/ui/OwnerDash';
 import { moneyOn } from '@/ui/Screen';
-import type { UploadFail } from '@/lib/local/statements';
+import type { UploadFail } from '@/lib/local/readAny';
 
 const GOOD = { why: 'layout', file: 'pdf', pages: 4, locked: true, bank: 'sbi', format: 'sbi_savings', passed: 'title', failed: 'two_dates,summary', dates: 'dd mon yyyy', via: 'auto' };
 describe('upload_failed', () => {

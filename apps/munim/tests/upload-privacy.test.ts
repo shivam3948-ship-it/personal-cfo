@@ -46,6 +46,6 @@ describe('the upload screen says what stays on the phone and what Munim records 
     for (const h of [en, hi]) { expect(h).toContain('180'); expect(h).toContain('90'); }
   });
   it('reading a file sends nothing: the upload code makes no network call', () => {
-    for (const f of ['ui/AddCas.tsx', 'ui/UploadPrivacy.tsx', 'lib/local/statements.ts', 'lib/local/cas.ts']) expect(src(f)).not.toMatch(/\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
+    for (const f of ['ui/AddCas.tsx', 'ui/UploadPrivacy.tsx', 'lib/local/statements.ts', 'lib/local/readAny.ts', 'lib/local/cas.ts']) expect(src(f)).not.toMatch(/\bfetch\(|sendBeacon|XMLHttpRequest|WebSocket/);
   });
 });

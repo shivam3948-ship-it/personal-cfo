@@ -5,7 +5,7 @@ import { propsFor } from '@/lib/telemetryCore';
 
 const db = new Map<string, unknown>();
 vi.mock('@/lib/local/idb', () => ({ idbGet: async (k: string) => db.get(k), idbPut: async (k: string, v: unknown) => { db.set(k, v); }, idbDel: async (k: string) => { db.delete(k); } }));
-const upload = async (o: Opts = {}) => { const { readAny } = await import('@/lib/local/statements'); return readAny(new File([await statementPdf('two_columns', truth(4), o) as BlobPart], 'Example.pdf')); };
+const upload = async (o: Opts = {}) => { const { readAny } = await import('@/lib/local/readAny'); return readAny(new File([await statementPdf('two_columns', truth(4), o) as BlobPart], 'Example.pdf')); };
 
 describe('any-bank upload', () => {
   beforeEach(() => db.clear());

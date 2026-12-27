@@ -7,7 +7,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
 import { saveCas, loadCas, deleteCas, PdfPasswordError, type LocalCas, type ReadResult } from '@/lib/local/cas';
-import { readAny, loadStatements, deleteStatement, type SavedStatement, type UploadFail } from '@/lib/local/statements';
+import { loadStatements, deleteStatement, type SavedStatement } from '@/lib/local/statements';
+import { readAny, type UploadFail } from '@/lib/local/readAny';
 import type { BankRead } from '@core/ingest/banks';
 import { deleteAllSms } from '@/lib/local/sms';
 import { getProfile } from '@/lib/local/profile';
