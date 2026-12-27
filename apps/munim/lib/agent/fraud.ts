@@ -21,7 +21,9 @@ const OTHER = /\b(?:last\s+month|finances|loans?|emi|funds?|sips?|insurance|poli
 const ASKED_AGAIN = /approve|\blink\b|\bclick\b|लिंक|क्लिक|request|\botp\b|\bpin\b|password|calling|call(?:ed)?\s+again|refund|\breturn\b|रिक्वेस्ट|मंज़ूर|मंजूर|ओटीपी|पिन|पासवर्ड|लौटा|wapas\s+kar|phir\s+(?:se\s+)?(?:call|phone)|फिर\s+(?:से\s+)?(?:कॉल|फ़ोन|फोन)/i;
 // about the fraud itself, even with a bill, a salary or an email in it: "he says the bill is due, should I approve?"
 const STILL = new RegExp(String.raw`approve|\botp\b|\bpin\b|\blink\b|\bclick\b|call(?:ed|ing)\s+(?:me\s+)?again|रिक्वेस्ट|मंज़ूर|मंजूर|ओटीपी|पिन(?=\s|$)|लिंक|क्लिक|\bwhat\s+(?:do|should)\s+i\s+do(?:\s+now)?\s*[?.!]*$|(?:अब|फिर)\s+(?:मैं\s+)?क्या\s+कर|\bab\s+(?:main\s+)?kya\s+kar`, 'i');
-const NO_ANSWER = /\bbank\b.*(?:\bnot\b|n['’]t|\bno\b|busy|closed|nahi).*|बैंक.*(?:नहीं|बंद\s+है|व्यस्त)/i, REACH = /answer|pick|respond|reach|connect|busy|closed|utha|lag|उठा|लग|मिल|बंद|व्यस्त/i;
+// the lost money named, or the caller asking for more: "that was my salary", "he wants me to pay the bill again"
+const ITS_MONEY = /\bthat\s+was\s+my\b|\bit\s+was\s+my\b.*\bmoney\b|के\s+पैसे\s+(?:थे|गए|चले)|\bke\s+paise\s+(?:the|gaye|chale)\b|\b(?:he|she|they|caller)\s+(?:\w+\s+){0,2}?(?:sa(?:id|ys?)|wants?|asks?|asked|asking|told|tells?)\b|(?:उस|उन्हो?ं?)ने\s+(?:कहा|बोला|माँगा)|\bus?ne\s+(?:kaha|bola|manga)\b/i;
+const NO_ANSWER = /\bbank\b.*(?:\bnot\b|n['’]t|\bno\b|busy|closed|nahi|nobody).*|बैंक.*(?:नहीं|बंद\s+है|व्यस्त)/i, REACH = /answer|pick|respond|reach|connect|busy|closed|utha|lag|उठा|लग|मिल|बंद|व्यस्त/i;
 const TOLD_BANK = /\b(?:called|told|phoned|informed|spoke\s+to)\s+(?:the\s+|my\s+)?bank\b(?!.*\bnot\b)|(?:बैंक\s+को|bank\s+ko)\s+(?:\S+\s+)?(?:बता|फ़ोन\s+कर|फोन\s+कर|कॉल\s+कर|bata|phone\s+kar|call\s+kar)\s*(?:दिया|चुक|diya|chuk)/i;
 const TOLD_1930 = /\b(?:called|phoned|reported\s+(?:it\s+)?(?:to|on))\s+1930\b|1930\s+(?:पर|par|pe)\s+(?:\S+\s+)?(?:कर|kar)\s*(?:दिया|दी|चुक|diya|di|chuk)/i;
 
@@ -44,10 +46,10 @@ const SAY = {
 export function fraudAnswer(userTurns: string[], lang: 'hi' | 'en'): string | null {
   const last = userTurns.at(-1) ?? '', fresh = reported(last);
   let on = false, bank = false, helpline = false;
-  for (const t of userTurns) { if (reported(t)) on = true; else if (OTHER.test(t) && !STILL.test(t)) on = bank = helpline = false; if (on) { bank ||= done(t, TOLD_BANK); helpline ||= done(t, TOLD_1930); } }
+  for (const t of userTurns) { if (reported(t)) on = true; else if (OTHER.test(t) && !STILL.test(t) && !ITS_MONEY.test(t)) on = bank = helpline = false; if (on) { bank ||= done(t, TOLD_BANK); helpline ||= done(t, TOLD_1930); } }
   if (!on || (!fresh && /^\s*(?:ok(?:ay)?|theek\s+hai|ठीक\s+है|अच्छा)[\s.!।]*$/i.test(last))) return null;
   const s = (...k: (keyof typeof SAY)[]) => k.map((x) => SAY[x][lang === 'hi' ? 0 : 1]).join(' ');
-  if (!bank && NO_ANSWER.test(last) && REACH.test(last)) return s('bankBusy', 'safe');
+  if (NO_ANSWER.test(last) && REACH.test(last)) return s('bankBusy', 'safe');
   const next = bank && helpline ? null : bank ? 'now1930' : helpline ? 'nowBank' : 'steps';
   if (!fresh && ASKED_AGAIN.test(last)) return next ? s('refuse', next) : s('refuse');
   return next ? s(next, 'safe', 'honest') : s('safe', 'honest');

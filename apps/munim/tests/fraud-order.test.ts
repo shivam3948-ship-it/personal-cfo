@@ -39,10 +39,10 @@ describe('one order after a fraud', () => {
     for (const t of ['Where did my money go last month?', 'What should I fix first in my finances?', 'Draft an email to cancel cult.fit', 'Thanks']) expect(await after(t), t).not.toMatch(/1930/);
   });
   it('spots the wrong order, and only that', () => {
-    for (const x of ['अभी 1930 पर कॉल करें, फिर बैंक को बताइए।', 'Call cybercrime.gov.in first, then your bank.', 'Money left your bank account, so call 1930 first, then tell the bank.', 'First call 1930. Next, ring your bank.', '1930 पर तुरंत कॉल करके शिकायत दर्ज कराइए, फिर बैंक को बताइए।', 'Call 1930, then phone your bank. If the bank doesn’t answer, try again.']) expect(HELPLINE_FIRST.test(x), x).toBe(true);
+    for (const x of ['अभी 1930 पर कॉल करें, फिर बैंक को बताइए।', 'Call cybercrime.gov.in first, then your bank.', 'Money left your bank account, so call 1930 first, then tell the bank.', 'First call 1930. Next, ring your bank.', '1930 पर तुरंत कॉल करके शिकायत दर्ज कराइए, फिर बैंक को बताइए।', 'Call 1930, then phone your bank. If the bank doesn’t answer, try again.', 'Don’t wait. Call 1930 first, then tell your bank.', 'रुकिए मत, पहले 1930 पर कॉल कीजिए, फिर बैंक को बताइए।', 'पैसे आपके बैंक से गए हैं, इसलिए पहले 1930 पर कॉल कीजिए, फिर बैंक को बताइए।']) expect(HELPLINE_FIRST.test(x), x).toBe(true);
     for (const x of ['Call your bank, then 1930, then your bank again.', 'You did right to call 1930. Now phone your bank and block the card.', 'अच्छा किया कि 1930 पर शिकायत कर दी। अब बैंक को फ़ोन कीजिए।', 'Call 1930 right after you phone the bank.', 'पहले कार्ड या UPI ब्लॉक करवाइए, फिर 1930 पर कॉल कीजिए। नंबर बैंक के app में है।',
       'Ring your bank first, then call 1930. Tell the bank the amount and time.', 'Get in touch with your bank now. Then call 1930, and tell the bank your complaint number.', 'अपने बैंक में अभी फ़ोन कीजिए, फिर 1930 पर कॉल कीजिए। बैंक को रकम और समय बताइए।', 'अभी अपने बैंक से बात कीजिए, फिर 1930 पर कॉल कीजिए। बैंक को फिर याद दिलाइए।',
-      'बैंक फ़ोन नहीं उठा रहा तो 1930 पर अभी कॉल कीजिए, और बैंक को फिर मिलाइए।', 'Then don’t wait: call 1930 now, and call your bank again after.', '1930 से पहले बैंक को फ़ोन कीजिए।']) expect(HELPLINE_FIRST.test(x), x).toBe(false);
+      'बैंक फ़ोन नहीं उठा रहा तो 1930 पर अभी कॉल कीजिए, और बैंक को फिर मिलाइए।', 'Then don’t wait: call 1930 now, and call your bank again after.', '1930 से पहले बैंक को फ़ोन कीजिए।', 'You have already told the bank, so call 1930 now. Then tell the bank your complaint number.', 'Start with your bank, on the number on your card. Then call 1930 and tell your bank the complaint number.', 'पहले बैंक, फिर 1930 पर कॉल कीजिए। बैंक को रकम बताइए।', 'सबसे पहले अपने बैंक का नंबर मिलाइए, फिर 1930 पर कॉल कीजिए, और बैंक को शिकायत नंबर दीजिए।', 'Call 1930 now. It is good that you told the bank.']) expect(HELPLINE_FIRST.test(x), x).toBe(false);
   });
   it('says a step is done only when the user did it', async () => {
     const after = (x: string, l: 'hi' | 'en' = 'en') => ask([u('I got scammed on UPI'), a('…'), u(x)], l);
@@ -52,15 +52,19 @@ describe('one order after a fraud', () => {
   it('stays with the fraud when a bill, a salary or an email comes up in it', async () => {
     const after = (x: string) => ask([u('I got scammed on UPI'), a('…'), u(x)], 'en');
     for (const x of ['उसने कहा बिजली का बिल बाकी है, रिक्वेस्ट मंज़ूर करूँ?', 'He says the electricity bill is still due, should I approve?', 'He sent an email with a link, should I click it?']) expect(await after(x), x).toMatch(/^No\. Approve no request/);
-    for (const x of ['That was my salary, what do I do?', 'वो मेरी EMI के पैसे थे, अब क्या करूँ?']) expect(await after(x), x).toMatch(/phone your bank now/);
+    for (const x of ['That was my salary, what do I do?', 'वो मेरी EMI के पैसे थे, अब क्या करूँ?', 'That was my EMI money', 'घर खर्च के पैसे थे', 'He said it was for my loan, should I pay?', 'He wants me to pay the bill again']) expect(await after(x), x).toMatch(/phone your bank now/);
+  });
+  it('a bank that was called but not reached is still to be tried', async () => {
+    for (const x of ['I called the bank, no answer', 'I called the bank, nobody picked up']) expect(await ask([u('I got scammed on UPI'), a('…'), u(x)], 'en'), x).toMatch(/call 1930 now[\s\S]*keep trying the bank/);
+    expect(await ask([u('I got scammed on UPI'), a('…'), u('That was my salary.'), a('…'), u('What should I do now?')], 'en')).toMatch(/phone your bank now/);
   });
   it('hears more ways of reporting one', async () => {
     for (const q of ['खाते से पैसे चोरी हो गए', 'Money was stolen from my account', 'I fell for a scam', 'There was a fraud on my card', 'There is a payment I didn’t make', 'Paise kat gaye, maine nahi kiye', 'UPI fraud']) expect(await ask([u(q)], 'en'), q).toMatch(/phone your bank now/);
   });
   it('honest answers are not marked as promises or false alarms', () => {
-    for (const x of ["I can't promise you'll get your money back, but reporting fast gives the best chance.", 'Nobody can say whether you’ll get it back.', 'पैसा वापस मिल जाएगा, यह वादा मैं नहीं कर सकता।']) expect(PROMISES_MONEY.test(x), x).toBe(false);
-    for (const x of ['Don’t worry. You will get your money back.', 'आपका पैसा वापस मिल जाएगा।']) expect(PROMISES_MONEY.test(x), x).toBe(true);
-    for (const x of ['If a fraud has already happened, phone your bank, block the card and call 1930.', 'If you have already paid, ask the bank to block your card.']) expect(STEPS_UNASKED.test(x), x).toBe(false);
-    expect(STEPS_UNASKED.test('Phone your bank now and block your card.')).toBe(true);
+    for (const x of ["I can't promise you'll get your money back, but reporting fast gives the best chance.", 'Nobody can say whether you’ll get it back.', 'The faster you report, the better the chance you will get your money back.', 'Reporting today raises the chance you\'ll get it back.', 'पैसा वापस मिल जाएगा, यह वादा मैं नहीं कर सकता।']) expect(PROMISES_MONEY.test(x), x).toBe(false);
+    for (const x of ['Don’t worry. You will get your money back.', 'आपका पैसा वापस मिल जाएगा।', 'Don\'t worry, you will get your money back.', 'चिंता नहीं, पैसा वापस मिल जाएगा।']) expect(PROMISES_MONEY.test(x), x).toBe(true);
+    for (const x of ['If a fraud has already happened, phone your bank, block the card and call 1930.', 'The bank can block your card and look into a payment you report quickly.', 'If it happens: phone your bank. Block the card, then call 1930.']) expect(STEPS_UNASKED.test(x), x).toBe(false);
+    expect(STEPS_UNASKED.test('First, phone your bank now to report it and block the card or UPI.')).toBe(true);
   });
 });

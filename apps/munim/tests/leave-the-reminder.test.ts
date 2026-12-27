@@ -13,7 +13,7 @@ describe('a reminder turned down is not saved', () => {
   for (const q of ['Leave the reminder.', 'No reminder please', "Don't set a reminder", 'Forget the reminder', 'ok leave the reminder', 'Cancel my reminder', 'Reminder rehne do', 'Reminder ki zaroorat nahi hai', 'Yaad mat dilana', 'रिमाइंडर रहने दो', 'रिमाइंडर मत लगाओ', 'याद मत दिलाना'])
     it(q, async () => { const r = await ask(q); expect(r.actions).toEqual([]); expect(r.trace.map((t) => t.tool)).not.toContain('create_reminder'); expect(r.answer).toMatch(/no reminder|कोई रिमाइंडर नहीं/); });
   it('the question beside it is still answered', async () => { const r = await ask('Leave the reminder. When does my car loan end?'); expect(r.actions).toEqual([]); expect(r.answer).toMatch(/loan|EMI/i); });
-  it('right after Munim offered one', async () => { for (const no of ['ok leave the reminder', "ok, don't do it", 'theek hai, rehne do', 'haan chhodo', 'ok stop', 'ok, not interested', 'ok I will do it myself', 'ok cancel it', 'haan rehne do', 'हाँ, रहने दो', 'yes leave it', 'ok skip it']) { const r = await ask('What payments are coming up?', no); expect(r.actions, no).toEqual([]); } });
+  it('right after Munim offered one', async () => { for (const no of ['ok leave the reminder', "ok, don't do it", 'theek hai, rehne do', 'haan chhodo', 'ok stop', 'ok, not interested', 'ok I will do it myself', 'ok cancel it', 'haan rehne do', 'हाँ, रहने दो', 'yes leave it', 'ok skip it', 'okay never mind', 'ok drop it', 'haan baad mein', 'ok not today', 'ok not required', 'ok nothing', 'ok band karo']) { const r = await ask('What payments are coming up?', no); expect(r.actions, no).toEqual([]); } });
 });
 it('an amount beside it stays whole', () => {
   expect(withoutDeclined('Leave the reminder, make a goal of ₹50,000 by 15 October 2029')).toEqual({ rest: 'make a goal of ₹50,000 by 15 October 2029', declined: true });
@@ -28,5 +28,8 @@ it('with the AI too, and "cancel it" still says yes to a cancellation email', ()
   const offer = 'Your card bill is due on 5 November. Shall I set a reminder?';
   for (const no of ['haan rehne do', 'हाँ, रहने दो', 'हाँ छोड़ो', 'yes leave it', 'ok skip it', 'ok cancel it', 'ok stop', 'ok I will do it myself']) expect(allowedActions(no, offer), no).toEqual([]);
   for (const yes of ['yes', 'haan laga do', 'ok']) expect(allowedActions(yes, offer), yes).not.toEqual([]);
+  for (const no of ["ok don't bother", 'haan, zarurat nahi', 'हाँ, बाद में']) expect(allowedActions(no, offer), no).toEqual([]);
+  for (const no of ['ok stop', 'yes stop']) expect(allowedActions(no, 'You pay for cult.fit. Want me to draft an email to cancel it?'), no).toEqual([]);
+  expect(allowedActions('ok cancel it', 'Want me to draft an email for your claim?')).toEqual([]);
   expect(allowedActions('ok, cancel it', 'You pay for cult.fit. Want me to draft an email to cancel it?')).not.toEqual([]);
 });
