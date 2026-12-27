@@ -1,7 +1,7 @@
 // With the AI unavailable, the rules engine saved a reminder when told "Leave the reminder" (found 27 Dec, D-178).
 import { describe, expect, it } from 'vitest';
 import { loadDemo } from '@core/demo';
-import { withoutDeclined } from '@/lib/agent/offline';
+import { withoutDeclined } from '@/lib/agent/offers';
 import { respond } from '@/lib/agent';
 
 const ds = await loadDemo(); let n = 0;

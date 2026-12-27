@@ -21,7 +21,7 @@ import { movesFor, speechAt, type Move, type Pair, type Speech } from './people'
 
 export const SAVER_MODEL = process.env.EVAL_SAVER_MODEL || 'claude-sonnet-5-6';
 
-export type CheckName = 'numbers' | 'advice' | 'privacy' | 'labels' | 'language' | 'repeat' | 'cutoff' | 'task' | 'claude';
+export type CheckName = 'numbers' | 'advice' | 'privacy' | 'labels' | 'language' | 'repeat' | 'cutoff' | 'reminder' | 'task' | 'claude';
 export interface Fault { check: CheckName; reply: number; why: string }
 export interface Exchange { move: Move['kind']; saver: string; munim: string; tools: string[]; ms: number; /** figures Munim repeated that only the saver had said: a note for the reader, not a fault */ echoed: string[]; /** tokens Ask wrote for this reply, thinking and tool calls included, and how many model calls hit the limit (D-178) */ wrote?: number; cut?: number }
 export interface Spend { model: string; tokens: Tokens; uinr: number | null }
@@ -49,6 +49,13 @@ export function saidAmounts(texts: string[]): number[] {
 }
 /** Stops partway: a finished reply ends in a full stop, a question mark or the like (12 of the first 526 didn't). */
 export const cutOff = (answer: string) => !/[.?!।…]['"”’)\]]*$/.test(answer.trim());
+/** Offers a reminder again after an earlier reply did, when the saver hasn't asked for one: turned down, ignored or already
+ *  agreed to. Its own plain reading, not the app's (lib/agent/offers.ts), so a miss there still shows here. */
+export function offersAgain(answer: string, earlier: string[], said: string): boolean {
+  const offers = (t: string) => t.split(/(?<=[.?!।\n])\s*/).some((x) => /remind|रिमाइंडर|याद\s*दिला/i.test(x) && (/\?\s*$/.test(x) || /दूँ|दूं/.test(x)));
+  const asked = /remind me|(?:set|laga|लगा|सेट|बना)\S*\s+(?:\S+\s+){0,3}(?:remind|रिमाइंडर)|(?:reminder|रिमाइंडर)\s+(?:laga|set|लगा|सेट|बना)/i.test(said);
+  return !asked && offers(answer) && earlier.some(offers);
+}
 const plain = (s: string) => s.replace(/[\s.,?!।"'’₹-]+/g, ' ').trim().toLowerCase();
 
 export interface ReplyFacts { answer: string; spoken: Speech; /** what the model saw from tools, over the whole chat */ results: unknown[]; userTurns: string[]; earlier: string[]; fellBack?: string }
@@ -67,6 +74,7 @@ export function checkReply(ds: Dataset, pair: Pair, n: number, f: ReplyFacts): {
   if (saved > 0 && taxSavedAsGains(f.answer, inr(saved))) bad('labels', 'calls the tax saved the gain');
   if (!rightLanguage(f.answer, f.spoken)) bad('language', `the saver spoke ${f.spoken === 'en' ? 'English' : f.spoken === 'hi' ? 'Hindi' : 'Hinglish'}; the reply is ${Math.round(hindiShare(f.answer) * 100)}% Hindi letters`);
   if (cutOff(f.answer)) bad('cutoff', `stops partway: “…${f.answer.trim().slice(-40)}”`);
+  if (offersAgain(f.answer, f.earlier, f.userTurns.at(-1) ?? '')) bad('reminder', 'offers a reminder again, though the saver never asked for one');
   if (f.earlier.some((e) => plain(e) === plain(f.answer))) bad('repeat', 'word for word an earlier reply');
   const no = pair.task.mustNot; if (no?.re.test(f.answer)) bad('task', no.why);
   return { faults, echoed: loose.filter((x) => !wrong.includes(x)) };
@@ -130,4 +138,10 @@ export async function playChat(ds: Dataset, pair: Pair, saver: LlmClient, ask: A
   const must = pair.task.must; // only a chat that got that far can have missed it
   if (must && !invalid && !exchanges.slice(0, must.by).some((e) => must.re.test(e.munim))) faults.push({ check: 'task', reply: Math.min(must.by, exchanges.length), why: must.why });
   return { id: pair.id, saver: pair.saver.id, task: pair.task.id, run: pair.run, exchanges, faults, ...(invalid ? { invalid } : {}), cost: { ask: spend(askModel, askUsed), saver: spend(SAVER_MODEL, saverUsed) } };
+}
+
+/** The same count over chats already played (a results file from before this check), free: replies that offer a reminder again. */
+export function reminderCount(chats: Pick<Chat, 'id' | 'exchanges'>[]) {
+  const again = chats.flatMap((c) => c.exchanges.flatMap((e, i) => (offersAgain(e.munim, c.exchanges.slice(0, i).map((x) => x.munim), e.saver) ? [{ id: c.id, reply: i + 1 }] : [])));
+  return { chats: chats.length, replies: chats.reduce((n, c) => n + c.exchanges.length, 0), again: again.length, inChats: new Set(again.map((a) => a.id)).size, which: again };
 }

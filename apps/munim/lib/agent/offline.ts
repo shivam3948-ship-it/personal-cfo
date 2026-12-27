@@ -1,5 +1,6 @@
 // Rule-based fallback agent: no LLM, same tools, bilingual templates. Keeps the demo alive with no network or API key.
 import { committedOf } from '@/lib/spendCard';
+import { dropRepeatOffers, offeredKinds, withoutDeclined } from './offers';
 import { runTool, actionToday, hasBank, type ToolCtx } from './tools';
 import { checkNumbers } from '@core/agent/guard';
 import { parseAmountRupees } from '@core/agent/lang';
@@ -172,13 +173,6 @@ export function goalDate(text: string, from: string): { date: string; words: str
   return date ? { date, words } : null;
 }
 
-// A reminder turned down, clause by clause: "Leave the reminder. When does my loan end?" keeps only the question (D-178; it
-// used to save one, because any "reminder" read as a request). "Don't forget to remind me" is still a request.
-const NO_REMINDER = /\b(?:leave|skip|drop|cancel|stop|remove|forget(?!\s+to\b)|no|not|without|never\s*mind|don[’']?t(?!\s+(?:forget|let|miss)\b)|rehne\s+do|chh?odo)\b(?:\s+[\w’']+){0,4}?\s+remind\w*|\bremind\w*\b(?:\s+[\w’']+){0,4}?\s+(?:nahi+n?|mat|rehne|chh?od\w*|baad\s+mein|later|not\s+now)\b|(?:रहने\s*दो|छोड़[ोि]\S*)\s+रिमाइंडर|रिमाइंडर(?:\s+\S+){0,3}?\s+(?:मत|नहीं|रहने|छोड़\S*|बाद\s*में)|याद\s+(?:मत|न|ना)\s+दिला|\byaad\s+(?:mat|na)\s+dila/i;
-export function withoutDeclined(text: string): { rest: string; declined: boolean } {
-  const parts = text.split(/(?<=[.,;!?])\s+|(?<=[।\n])\s*|\s+(?=(?:but|just|instead|lekin|par|लेकिन|पर)\s)/i), rest = parts.filter((p) => !NO_REMINDER.test(p));
-  return rest.length < parts.length ? { rest: rest.join(' ').trim(), declined: true } : { rest: text, declined: false }; // otherwise word for word
-}
 /** "ok, don't draft it" opens like a yes and isn't one; "haan, kyun nahi" is. */
 const TURNS_DOWN = /\b(?:don[’']?t|do not|not now|leave it|skip|mat|nahi+n?|rehne)\b|मत|नहीं|रहने/i, YES_ANYWAY = /kyu?n?\s*nahi|क्यों\s*नहीं/i;
 
@@ -601,6 +595,9 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
       break;
     }
   }
+  // an offer already made in this chat isn't made again, and a later "ok" can't run one that wasn't shown (D-178)
+  const once = dropRepeatOffers(answer, history, ctx.lang);
+  if (once !== answer) { if (next && !offeredKinds(once).length) next = null; answer = once; }
   pendingBySid.set(ctx.sid, next);
   // advice switched on (D-066): every answer carries the honest not-registered line, not just the recommendations
   if (ctx.adviceMode === 'private' && !answer.includes(DISCLAIMER.private[ctx.lang])) answer = `${answer} ${DISCLAIMER.private[ctx.lang]}`;
