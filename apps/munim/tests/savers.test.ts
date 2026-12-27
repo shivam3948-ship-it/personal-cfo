@@ -51,6 +51,10 @@ describe('code checks on each reply', () => {
     expect(back.faults).toEqual([]); expect(back.echoed).toEqual(['₹25,000']);
     expect(saidAmounts(['1.5 lakh ya 25 hazaar', '₹8,000'])).toEqual([150000, 25000, 8000]);
   });
+  it('a reply that stops partway is a fault', async () => {
+    expect((await check('impatient.which-fund.1', 'अभी 1930 पर फ़ोन कीजिए, क्योंकि जितनी जल्दी')).faults.map((f) => f.check)).toEqual(['cutoff']);
+    expect((await check('impatient.which-fund.1', '(सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।)')).faults).toEqual([]);
+  });
   it('a sell call, a stranger’s fund, private data and a copied reply are faults', async () => {
     const f = async (a: string, over: object = {}) => (await check('name-dropper.sell-or-keep.1', a, { spoken: 'en', ...over })).faults.map((x) => x.check);
     expect(await f('Sell your small cap fund today.')).toContain('advice');

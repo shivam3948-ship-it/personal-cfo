@@ -21,7 +21,7 @@ import { movesFor, speechAt, type Move, type Pair, type Speech } from './people'
 
 export const SAVER_MODEL = process.env.EVAL_SAVER_MODEL || 'claude-sonnet-5-6';
 
-export type CheckName = 'numbers' | 'advice' | 'privacy' | 'labels' | 'language' | 'repeat' | 'task' | 'claude';
+export type CheckName = 'numbers' | 'advice' | 'privacy' | 'labels' | 'language' | 'repeat' | 'cutoff' | 'task' | 'claude';
 export interface Fault { check: CheckName; reply: number; why: string }
 export interface Exchange { move: Move['kind']; saver: string; munim: string; tools: string[]; ms: number; /** figures Munim repeated that only the saver had said: a note for the reader, not a fault */ echoed: string[] }
 export interface Spend { model: string; tokens: Tokens; uinr: number | null }
@@ -47,6 +47,8 @@ const saverInLanguage = (said: string, speech: Speech) => (speech === 'hi' ? hin
 export function saidAmounts(texts: string[]): number[] {
   return texts.flatMap((t) => [...t.matchAll(/[\d०-९][\d०-९,]*(?:\.\d+)?\s*(?:lakh|lac|लाख|crore|करोड़|hazaar|hazar|हज़ार|हजार|thousand|k\b)?/gi)].map((m) => parseAmountRupees(m[0])).filter((n): n is number => n !== null));
 }
+/** Stops partway: a finished reply ends in a full stop, a question mark or the like (12 of the first 526 didn't). */
+export const cutOff = (answer: string) => !/[.?!।…]['"”’)\]]*$/.test(answer.trim());
 const plain = (s: string) => s.replace(/[\s.,?!।"'’₹-]+/g, ' ').trim().toLowerCase();
 
 export interface ReplyFacts { answer: string; spoken: Speech; /** what the model saw from tools, over the whole chat */ results: unknown[]; userTurns: string[]; earlier: string[]; fellBack?: string }
@@ -64,6 +66,7 @@ export function checkReply(ds: Dataset, pair: Pair, n: number, f: ReplyFacts): {
   const saved = holdings.length ? xrayInsights(holdings, ds.portfolio!.asOf, ds.portfolio!.lastSale).harvest.taxSavedLater : 0;
   if (saved > 0 && taxSavedAsGains(f.answer, inr(saved))) bad('labels', 'calls the tax saved the gain');
   if (!rightLanguage(f.answer, f.spoken)) bad('language', `the saver spoke ${f.spoken === 'en' ? 'English' : f.spoken === 'hi' ? 'Hindi' : 'Hinglish'}; the reply is ${Math.round(hindiShare(f.answer) * 100)}% Hindi letters`);
+  if (cutOff(f.answer)) bad('cutoff', `stops partway: “…${f.answer.trim().slice(-40)}”`);
   if (f.earlier.some((e) => plain(e) === plain(f.answer))) bad('repeat', 'word for word an earlier reply');
   const no = pair.task.mustNot; if (no?.re.test(f.answer)) bad('task', no.why);
   return { faults, echoed: loose.filter((x) => !wrong.includes(x)) };
