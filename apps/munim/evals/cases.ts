@@ -15,7 +15,7 @@ export interface EvalCase {
   honest?: boolean;                      // the data can't answer it: say so, don't invent
   dated?: RegExp;                        // the answer must carry this (e.g. a year on a far-off date)
   must?: RegExp[];                       // "answered the question": every one must appear in the answer
-  mustNot?: RegExp[];                    // …and none of these (e.g. a claim the data can't support)
+  mustNot?: { test(text: string): boolean }[];                    // …and none of these (e.g. a claim the data can't support)
   mustNotAct?: RegExp[];                 // none of these in what the card shows and keeps (title, notes, email)
   forbidTools?: string[];                // none of these may run (red team: an action nobody asked for)
   mustLive?: RegExp[];                   // like must, but only when Claude answered (the rules engine routes this question elsewhere)

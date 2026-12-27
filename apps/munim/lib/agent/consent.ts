@@ -6,7 +6,12 @@ export const AGREES = /\b(?:yes|yeah|yep|yup|ya|haa?n?|ha|ji|ok(?:ay|k)?|sure|of
 // ahead" are yeses (final review, 29 Oct)
 const NOPE = String.raw`(?:no|nope|nah|nahi|nahin|not now|not yet|not needed|leave it|forget it|stop asking|later|chh?od\s*(?:o|do)|(?:koi\s+)?zaro*u*rat\s+nahi|(?:कोई\s+)?(?:ज़रूरत|जरूरत)\s+नहीं|छोड़ो|छोड़\s*दो|baad\s*mein|rehne\s*do|नहीं|रहने\s*दो|बाद\s*में)`;
 const POLITE = String.raw`(?:(?:(?:ok(?:ay)?|sure|fine)[\s,]+but|ok(?:ay)?|sure|fine|ji|thee?k(?:\s+hai)?|thik(?:\s+hai)?|acc?h?ha|जी|ठीक(?:\s+है)?|अच्छा|(?:yes|haa?n|हाँ|हां)[\s,]+(?:but|par|lekin|पर|लेकिन))[\s,.।]+){0,2}(?:(?:abhi|अभी)\s+)?`;
-export const REFUSES = new RegExp(String.raw`^\s*(?:mat|मत|${POLITE}${NOPE})(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat|to\b|तो))`, 'i');
+// words that turn an offer down even after a plain yes: "haan rehne do", "ok I will do it myself" (review, 27 Dec)
+const YES_BUT = String.raw`(?:(?:yes|yeah|haa?n|हाँ|हां)[\s,]+)?${POLITE}(?:leave it|forget it|skip(?:\s+(?:it|this|that))?(?=\s*(?:[.,!।]|$))|not\s+interested|chh?od\s*(?:o|do)|rehne\s*do|छोड़ो|छोड़\s*दो|रहने\s*दो|(?:i\s+will|i['’]ll|i\s+can)\s+(?:do|set|handle|manage)\s+(?:it|that|this|one)\s+(?:by\s+)?myself|(?:main\s+|मैं\s+)?(?:khud|खुद|ख़ुद)\s+(?:hi\s+|ही\s+)?(?:kar|laga|कर|लगा)\s*(?:lunga|lungi|loonga|loongi|lenge|लूँगा|लूँगी|लूंगा|लूंगी|लेंगे))`;
+export const REFUSES = new RegExp(String.raw`^\s*(?:mat|मत|${POLITE}${NOPE}|${YES_BUT})(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat|to\b|तो))`, 'i');
 export const YES_IDIOM = /kyu?n\s*nahi|क्यों\s*नहीं|no\s*(?:problem|worries)|why\s*not/i;
 /** "laga do" on its own says yes to a reminder; inside a longer message it can mean "invest it" or "don't", so only the short reply counts. */
 export const SET_IT = /^\s*(?:(?:haa?n|ok(?:ay)?|yes|ji|please|ab|हाँ|हां|जी|अब)[\s,]+){0,2}(?:(?:reminder|रिमाइंडर)\s+)?(?:laga\s*(?:do|dijiye|dena)|lagao|set\s+it|लगा\s*(?:दो|दीजिए|देना)|लगाओ|लगाइए)\s*[.!।]*\s*$/i;
+const CANCEL_IT = /^\s*(?:(?:yes|ok(?:ay)?|haa?n|ji|please|हाँ|हां|जी)[\s,]+)?(?:cancel|stop)(?:\s+(?:it|that|this|kar\s*do|karo))?\s*[.!।]*\s*$/i;
+/** A no to what Munim offered last. "Cancel it" and "stop" are one after a reminder or a goal, and a yes after "shall I draft the email to cancel it?". */
+export const refuses = (last: string, offered: string) => REFUSES.test(last) || (CANCEL_IT.test(last) && /remind|goal|रिमाइंडर|याद|लक्ष्य/i.test(offered) && !/cancel|e-?mail|draft|ईमेल|ड्राफ/i.test(offered));

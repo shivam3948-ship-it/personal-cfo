@@ -1,6 +1,6 @@
 // Rule-based fallback agent: no LLM, same tools, bilingual templates. Keeps the demo alive with no network or API key.
 import { committedOf } from '@/lib/spendCard';
-import { REFUSES } from './consent';
+import { refuses } from './consent';
 import { fraudAnswer } from './fraud';
 import { dropRepeatOffers, offeredKinds, withoutDeclined } from './offers';
 import { runTool, actionToday, hasBank, type ToolCtx } from './tools';
@@ -192,7 +192,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   const disc = () => ' ' + say(DISCLAIMER[ctx.adviceMode].hi, DISCLAIMER[ctx.adviceMode].en); // D-051: every recommendation carries it
   const d = (iso?: string | null) => (iso ? spokenDate(iso, ctx.lang) : '');
   let answer = ''; let next: Pending = null;
-  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6 && !((TURNS_DOWN.test(text) || REFUSES.test(text)) && !YES_ANYWAY.test(text));
+  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6 && !((TURNS_DOWN.test(text) || refuses(text, pendingBySid.get(ctx.sid)?.tool ?? '')) && !YES_ANYWAY.test(text));
   const asked = askedBySid.get(ctx.sid); askedBySid.delete(ctx.sid);
   const saidNo = !!asked && !isQuestion(text) && ((NO.test(text) && text.trim().split(/\s+/).length <= 8) || DONT_USE.test(text) || CANCEL.test(text));
   // the reply to "by when?": a date or an amount alone finishes the goal; anything Munim knows as another question drops it

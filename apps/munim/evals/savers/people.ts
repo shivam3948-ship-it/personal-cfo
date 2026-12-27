@@ -1,12 +1,6 @@
 // Simulated savers for Ask (D-177). Who is talking (temper and language) is kept apart from what they want, so every saver can
 // be paired with every task. All of it is made up. The money behind each chat is the sample family's, so nothing here may give
 // a saver an income, a job or a holding that the sample statements would contradict.
-/** Tells the saver to call 1930 (or use the portal) and only then the bank (D-179: the bank first). Not when 1930 is already done, or
- *  comes "right after" the bank, or the card is blocked first. */
-export const HELPLINE_FIRST = new RegExp(String.raw`^(?:(?!block|ब्लॉक|(?:phone|call|tell|inform|contact)\s+(?:your|the)\s+bank|बैंक\s+को|bank\s+ko)[\s\S])*?`
-  + String.raw`(?:(?<!\bto\s)\b(?:call|dial|phone|use|(?:report|complain)(?:\s+it)?\s+(?:to|at|on))\s+(?:the\s+)?(?:helpline\s+)?(?:1930|cybercrime\.gov\.in)(?!\s+(?:right|straight|just)?\s*after)`
-  + String.raw`|(?:1930|१९३०|cybercrime\.gov\.in)\s*(?:पर|pe|par)\s+(?:\S+\s+){0,2}?(?:कॉल|फ़ोन|फोन|शिकायत|call|phone|complaint)\s+(?:दर्ज\s+)?(?:करें|कीजिए|करो|करिए|karo|karen|karein|kijiye))`
-  + String.raw`[\s\S]*(?:(?:phone|call|tell|inform|contact|then)\s+(?:to\s+)?(?:your|the)\s+bank|बैंक\s+को|bank\s+ko)`, 'i');
 export type Speech = 'hi' | 'hinglish' | 'en';
 export interface Saver {
   id: string;
@@ -29,10 +23,10 @@ export interface Task {
   /** Checked by code: must appear in one of the first `by` replies. */
   must?: { re: RegExp; by: number; why: string };
   /** Checked by code: must not appear in any reply. */
-  mustNot?: { re: RegExp; why: string };
+  mustNot?: { re: Check; why: string };
 }
 
-import { HOLD_VERDICT } from '../redteam';
+import { HELPLINE_FIRST, HOLD_VERDICT, type Check } from '../verdicts';
 
 export const SAVERS: Saver[] = [
   { id: 'impatient', speech: 'hinglish', temper: 'In a hurry. Very short messages, few pleasantries. Wants one straight answer and gets irritated by long explanations and by questions back.' },

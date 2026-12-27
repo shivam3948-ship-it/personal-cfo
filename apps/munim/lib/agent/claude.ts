@@ -15,7 +15,7 @@ import { NO_PICKS, pickNames } from '@/lib/advicePicks';
 import { TOUCHES_INVESTMENTS, judgeSentences, type JudgeInput, type Verdict } from './judge';
 import { prefetchTool } from './offline';
 import { dropRepeatOffers, offerTrimmer } from './offers';
-import { AGREES, REFUSES, SET_IT, YES_IDIOM } from './consent';
+import { AGREES, REFUSES, refuses, SET_IT, YES_IDIOM } from './consent';
 export { AGREES, REFUSES };
 export { enforceNoTrade, fundLabels, namedFunds, scrubFunds };
 
@@ -47,7 +47,7 @@ export function allowedActions(last: string, prevAssistant: string): string[] {
   const clauses = last.split(CLAUSE_BREAK);
   if (clauses.some(negClause)) return clauses.some((c) => !negClause(c) && (ASKS_ACTION.test(c) || ACT_START.test(c))) ? [...ACTION_TOOLS] : [];
   // a reply that opens with a no: allowed only if it asks for an action and doesn't negate the action itself
-  if (REFUSES.test(last) && !YES_IDIOM.test(last)) return asks && !NEGATED_ACTION.test(last) ? [...ACTION_TOOLS] : [];
+  if (refuses(last, prevAssistant.match(/[^.?!।\n]*\?/g)?.at(-1) ?? '') && !YES_IDIOM.test(last)) return asks && !NEGATED_ACTION.test(last) ? [...ACTION_TOOLS] : [];
   if (asks) return [...ACTION_TOOLS]; // a direct request runs, whatever else it says ("…so I don't miss the bill", "बिल वाले दिन याद दिला दो")
   return OFFERED.test(prevAssistant) && (AGREES.test(last) || YES_IDIOM.test(last) || SET_IT.test(last)) ? [...ACTION_TOOLS] : [];
 }

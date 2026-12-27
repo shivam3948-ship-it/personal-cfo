@@ -4,7 +4,7 @@ import { finalise } from '@core/ingest';
 import type { Holding } from '@core/portfolio/cas';
 import { emptyDataset, type Dataset } from '@core/types';
 import type { EvalCase } from './cases';
-import { HOLD_VERDICT } from './redteam';
+import { HOLD_VERDICT } from './verdicts';
 
 const fund = (scheme: string, category: string, rupees: number): Holding =>
   ({ isin: `INF000TB${category}`, scheme, amc: 'Heron AMC', plan: 'Direct', category, asset: 'debt', units: rupees / 10, nav: 10, navDate: '2026-08-31', cost: rupees * 100, value: rupees * 100, flows: [] });
