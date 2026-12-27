@@ -4,7 +4,7 @@
 // recorded, and one tap sends this report only.
 import { useEffect, useState } from 'react';
 import { reportOnce, usageOff } from '@/lib/telemetry';
-import type { UploadFail } from '@/lib/local/statements';
+import type { UploadFail } from '@/lib/local/readAny';
 import { trySample } from './trySample';
 
 type Word = [en: string, hi: string];

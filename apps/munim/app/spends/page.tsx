@@ -17,5 +17,5 @@ export default function Page() {
     track(kind === 'opened' ? 'fake_door_shown' : 'fake_door_notify_tapped', kind === 'opened' ? { feature, first: !intents[sheet] } : { feature });
     void recordIntent(sheet, kind).then(setIntents);
   };
-  return <Screen C={Spends} view="spends" patch={withMyStatementsSpends} props={{ month: monthParam(), onMonth: setMonthParam, onTrySample: trySample, onIntent, intents: notifiedSheets(intents) }} />;
+  return <Screen C={Spends} view="spends" patch={withMyStatementsSpends} late={() => ({ month: monthParam() })} props={{ onMonth: setMonthParam, onTrySample: trySample, onIntent, intents: notifiedSheets(intents) }} />;
 }

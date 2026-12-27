@@ -2,12 +2,13 @@
 // Onboarding (D-049): language → how to start → first name → add a statement. No sign-up: the answers stay on this phone
 // (lib/local/profile.ts). "Look around first" goes straight to the sample family; "Use my statements" never shows it
 // unless asked. Opening it again (the "You" button on Today) shows the You page: language, theme, name, your data (29 Oct).
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { getProfile, saveProfile, cleanName, type Lang, type Profile } from '@/lib/local/profile';
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/local/theme';
 import { track } from '@/lib/analytics';
 import { saveVoiceChoice, voiceChoice, type VoiceChoice } from '@/ui/askTap';
 import { deleteSent, noticeShown, privacySignal, usageOff } from '@/lib/telemetry';
+import { go } from '@/ui/nav';
 import { useTheme } from '@/ui/Screen';
 import { WhatMunimGets } from '@/ui/UploadPrivacy';
 import { WelcomePictures } from '@/ui/WelcomePictures';
@@ -66,7 +67,7 @@ export default function Welcome({ example = null }: { example?: WelcomeCard | nu
   const [theme, setTheme] = useState<ThemePref>('auto');
   const [voice, setVoice] = useState<VoiceChoice>(null); useEffect(() => { setVoice(voiceChoice()); }, []);
   const setVoiceNow = (v: 'yes' | 'quiet') => { setVoice(v); saveVoiceChoice(v); };
-  useEffect(() => {
+  useLayoutEffect(() => { // before it is drawn: opened from Home, the first step must not flash
     const p = getProfile(); setHad(p); setTheme(getThemePref());
     if (p) { setLang(p.lang); setPicked(true); setStart(p.start); setName(p.name ?? ''); if (!/[?&]again\b/.test(location.search)) setStep('you'); }
     track('onboarding_opened', { again: !!p });
@@ -80,7 +81,7 @@ export default function Welcome({ example = null }: { example?: WelcomeCard | nu
   const pickLang = (l: Lang) => { setLang(l); setPicked(true); setStep('start'); track('onboarding_lang', { lang: l }); };
   const pickStart = (v: Profile['start']) => {
     setStart(v); setStartPicked(true); track('onboarding_start', { start: v });
-    if (v === 'sample') { save({ start: 'sample' }); location.assign('/'); return; }
+    if (v === 'sample') { save({ start: 'sample' }); go('/'); return; }
     setStep('name');
   };
   const next = () => { save({}); track('onboarding_name', { given: !!cleanName(name) }); setStep(had ? 'you' : 'add'); };

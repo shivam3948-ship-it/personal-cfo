@@ -36,7 +36,8 @@ export async function withMyCasInvest(v: View): Promise<View> {
 }
 type Series = Parameters<typeof vsBenchmarks>[1];
 /** Public index NAVs from the server; the request says nothing about you, and your funds never leave the phone. */
-const benchSeries = (): Promise<Series> => fetch('/api/benchmarks').then((r) => r.json()).then((j) => j.series ?? {}).catch(() => ({}));
+let bench: Promise<Series> | null = null; // 200 KB of prices: once a visit, unless it failed
+const benchSeries = (): Promise<Series> => (bench ??= fetch('/api/benchmarks').then((r) => r.json()).then((j) => { if (!j.series) throw new Error('no prices'); return j.series as Series; })).catch(() => { bench = null; return {}; });
 /** Your growth chart (D-156), worked out on this phone from your CAS: its points, or why it can't be drawn yet. */
 export function growthMine(c: Awaited<ReturnType<typeof loadCas>>, series: Series): View {
   if (!c) return { NIFTY: null };
@@ -47,7 +48,7 @@ export async function withMyCasXray(v: View): Promise<View> {
   const c = await loadCas(); if (!c) return v;
   const x = xrayFrom(c, {}, 'no fund holdings yet');
   // against its index: public index NAVs come from the server; your funds and dates never leave the phone
-  const series = await fetch('/api/benchmarks').then((r) => r.json()).then((j) => j.series ?? {}).catch(() => ({}));
+  const series = await benchSeries();
   const own = ownMode(v);
   const XR = { ...gateXR(x.XR, own.MODE), bench: vsBenchmarks(c.holdings, series, c.asOf) };
   return { ...v, ...own, PF: pfFrom(c), XR, X3: x.X3, CAS_SRC: 'yours', MISSING: c.midway ?? [], _mine: true };

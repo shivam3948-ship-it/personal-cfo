@@ -16,6 +16,8 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);font-family:'IBM Plex Sans','IBM Plex Sans Devanagari',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body.t-light,body.t-dark{background:var(--bg)}
 *{-webkit-tap-highlight-color:transparent}
+/* a press shows at once, and a tapped link stays pressed until its screen is there (D-175) */
+a[href]:active,button:not(:disabled):active,a[data-going]{opacity:.55}
 /* Munim's two typefaces everywhere: a heading marked serif, and buttons and fields, which browsers otherwise set in Arial (D-137) */
 .serif{font-family:'Noto Serif','Noto Serif Devanagari',serif;font-weight:700}
 button,input,select,textarea{font-family:inherit}

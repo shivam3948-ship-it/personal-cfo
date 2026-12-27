@@ -123,6 +123,8 @@ export interface LocalReply { why?: 'bad_request' | 'rate_limited' | 'too_long' 
  *  'demo' never reads real data, and 'internal' needs a server-side allow-list we don't have yet (compliance review, D-050). */
 /** Whether the server turned prefetch on for everyone (D-095): asked once per page load. */
 let prefetchAsk: Promise<'on' | 'test' | 'off'> | null = null;
+/** Ask calls this each time it opens: one refused call must not switch the AI, or its answer check, off for the rest of a long visit. */
+export function askOpened() { noKey = false; judgeOff = false; prefetchAsk = null; }
 const prefetchOnServer = () => (prefetchAsk ??= fetch('/api/ai', { cache: 'no-store' }).then((r) => r.json()).then((j) => (j.prefetch === 'on' || j.prefetch === 'test' ? j.prefetch : 'off') as 'on' | 'test' | 'off').catch(() => 'off' as const));
 
 /** A relay failure, by status only: the owner's log says why the phone fell back, never the message (16 Nov). */

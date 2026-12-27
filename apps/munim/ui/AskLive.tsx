@@ -7,7 +7,7 @@ import { flushSync } from 'react-dom';
 import { track } from '@/lib/analytics';
 import { send, usageInstall, usageOff, usageSwitchedOff } from '@/lib/telemetry';
 import { answerProps } from '@/lib/telemetryCore';
-import { askLocal, NO_DATA, NO_DATA_HI } from '@/lib/local/askLocal';
+import { askLocal, askOpened, NO_DATA, NO_DATA_HI } from '@/lib/local/askLocal';
 import { DISCLAIMER } from '@/lib/advice';
 /** Every mode's disclaimer, in both languages: kept out of what Munim says aloud (D-099). */
 const DISC_LINES = Object.values(DISCLAIMER).flatMap((d) => [d.en, d.hi]);
@@ -188,7 +188,7 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { const c = ctxOf(); setCtx(c); track('ask_opened', { ctx: c.ctx }); opened.current = onOpen(takeAskTap(), voiceChoice()); if (opened.current === 'notice') setVoice('consent'); }, []);
+  useEffect(() => { askOpened(); const c = ctxOf(); setCtx(c); track('ask_opened', { ctx: c.ctx }); opened.current = onOpen(takeAskTap(), voiceChoice()); if (opened.current === 'notice') setVoice('consent'); }, []);
   // on your own data it's guided whatever the test switch says (no fund picks, the SEBI line): AGENTS.md rule 1, D-050
   useEffect(() => { if (local) { setDisc({ ...DISCLAIMER.guided, test: false }); fetch('/api/advice', { cache: 'no-store' }).then((r) => r.json()).then((j) => { if (j.advice === true) setDisc({ ...DISCLAIMER.private, test: false }); }).catch(() => {}); return; } // own data: advice mode only if the server says this browser is unlocked (D-066)
     fetch('/api/ask', { cache: 'no-store' }).then((r) => r.json()).then((j) => j.disclaimer && setDisc({ ...j.disclaimer, test: !!j.testMode })).catch(() => {}); }, [local]);

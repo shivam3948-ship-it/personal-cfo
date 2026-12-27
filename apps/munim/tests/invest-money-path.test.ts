@@ -113,7 +113,7 @@ describe('the growth chart on your own CAS (D-156)', async () => {
 
   it('draws from the CAS on the phone, with your caption and not the sample’s', () => {
     const t = text(html({ data: own(growthMine(cas, { nifty50: navs })) }));
-    expect(t).toMatch(/You Nifty 50 ₹10,13,79\d Put in ₹8,47,000/); // your own total is the big number above, so the line's label doesn't repeat it (D-174)
+    expect(t).toMatch(/You ₹[\d,]+ Nifty 50 ₹10,13,79\d Put in ₹8,47,000/); // one even row under the chart, an amount for each line (D-176)
     expect(t).toContain('Values between the dates in your CAS are estimated, so dips in between may not show.');
     const info = text(html({ data: own(growthMine(cas, { nifty50: navs })), open: 'chart' }));
     expect(info).toContain('aren’t counted.'); expect(info).toContain('Debt, hybrid and gold funds move'); // the sample CAS holds a debt fund
@@ -123,7 +123,7 @@ describe('the growth chart on your own CAS (D-156)', async () => {
     const mine = html({ data: own(growthMine(cas, { nifty50: navs })) }), sample = html({ data });
     for (const h of [mine, sample]) { expect(h).not.toMatch(/same dates|role="dialog"/); expect(h).toContain('aria-label="About this chart" aria-haspopup="dialog"'); }
     for (const [variant, ok] of [['en', 'Got it'], ['bharat', 'समझ गए']]) { const t = text(html({ data, variant, open: 'chart' })); expect(t).toContain(ok); expect(t).toMatch(/same dates|उन्हीं तारीख़ों/); }
-    const EST = '<span style="grid-column:1 / -1;font-size:13px;color:var(--muted)">Values between the dates in your CAS are estimated, so dips in between may not show.</span>';
+    const EST = '<span style="font-size:13px;color:var(--muted)">Values between the dates in your CAS are estimated, so dips in between may not show.</span>';
     expect(mine).toContain(EST); expect(sample).not.toContain(EST);
   });
   it('the sample family’s chart ends on the same day as their CAS when prices reach it, and says so when they don’t', async () => {
