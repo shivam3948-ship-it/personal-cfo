@@ -172,9 +172,19 @@ export function goalDate(text: string, from: string): { date: string; words: str
   return date ? { date, words } : null;
 }
 
+// A reminder turned down, clause by clause: "Leave the reminder. When does my loan end?" keeps only the question (D-178; it
+// used to save one, because any "reminder" read as a request). "Don't forget to remind me" is still a request.
+const NO_REMINDER = /\b(?:leave|skip|drop|cancel|stop|remove|forget(?!\s+to\b)|no|not|without|never\s*mind|don[’']?t(?!\s+(?:forget|let|miss)\b)|rehne\s+do|chh?odo)\b(?:\s+[\w’']+){0,4}?\s+remind\w*|\bremind\w*\b(?:\s+[\w’']+){0,4}?\s+(?:nahi+n?|mat|rehne|chh?od\w*|baad\s+mein|later|not\s+now)\b|(?:रहने\s*दो|छोड़[ोि]\S*)\s+रिमाइंडर|रिमाइंडर(?:\s+\S+){0,3}?\s+(?:मत|नहीं|रहने|छोड़\S*|बाद\s*में)|याद\s+(?:मत|न|ना)\s+दिला|\byaad\s+(?:mat|na)\s+dila/i;
+export function withoutDeclined(text: string): { rest: string; declined: boolean } {
+  const parts = text.split(/(?<=[.,;!?])\s+|(?<=[।\n])\s*|\s+(?=(?:but|just|instead|lekin|par|लेकिन|पर)\s)/i), rest = parts.filter((p) => !NO_REMINDER.test(p));
+  return rest.length < parts.length ? { rest: rest.join(' ').trim(), declined: true } : { rest: text, declined: false }; // otherwise word for word
+}
+/** "ok, don't draft it" opens like a yes and isn't one; "haan, kyun nahi" is. */
+const TURNS_DOWN = /\b(?:don[’']?t|do not|not now|leave it|skip|mat|nahi+n?|rehne)\b|मत|नहीं|रहने/i, YES_ANYWAY = /kyu?n?\s*nahi|क्यों\s*नहीं/i;
+
 export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentReply> {
   const t0 = Date.now();
-  const text = history.filter((t) => t.role === 'user').at(-1)?.content ?? '';
+  const { rest: text, declined } = withoutDeclined(history.filter((t) => t.role === 'user').at(-1)?.content ?? '');
   const hi = ctx.lang === 'hi';
   const trace: TraceStep[] = []; const actions: Action[] = []; const results: unknown[] = [];
   const call = async (tool: string, input: Record<string, unknown> = {}) => {
@@ -186,7 +196,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   const disc = () => ' ' + say(DISCLAIMER[ctx.adviceMode].hi, DISCLAIMER[ctx.adviceMode].en); // D-051: every recommendation carries it
   const d = (iso?: string | null) => (iso ? spokenDate(iso, ctx.lang) : '');
   let answer = ''; let next: Pending = null;
-  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6;
+  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6 && !(TURNS_DOWN.test(text) && !YES_ANYWAY.test(text));
   const asked = askedBySid.get(ctx.sid); askedBySid.delete(ctx.sid);
   const saidNo = !!asked && !isQuestion(text) && ((NO.test(text) && text.trim().split(/\s+/).length <= 8) || DONT_USE.test(text) || CANCEL.test(text));
   // the reply to "by when?": a date or an amount alone finishes the goal; anything Munim knows as another question drops it
@@ -194,7 +204,9 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   const intent = answering ? 'goal' : pendingBySid.get(ctx.sid) && loose ? 'confirm' : saidNo ? 'subscriptions' : !namesFunds(ctx.adviceMode) && asksForPick(history.filter((t) => t.role === 'user').map((t) => t.content)) ? 'picks' : intentOf(text); // D-155: one rule for "which fund?", with and without the AI
   const pending = pendingBySid.get(ctx.sid) ?? null;
 
-  if (intent === 'confirm' && pending) {
+  if (declined && (!text || ['help', 'confirm'].includes(intent))) { // nothing else asked: the offer is dropped, nothing is saved
+    answer = say('ठीक है, कोई रिमाइंडर नहीं लगाया। और कुछ पूछना है?', 'Okay, no reminder. Anything else?');
+  } else if (intent === 'confirm' && pending) {
     const r = await call(pending.tool, pending.input);
     pendingBySid.set(ctx.sid, null);
     if (r.error) answer = say(`यह नहीं हो पाया: ${r.error}`, `That didn't work: ${r.error}`);
