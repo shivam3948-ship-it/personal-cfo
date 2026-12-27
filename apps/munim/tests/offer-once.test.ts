@@ -51,7 +51,7 @@ describe('an offer is made once a chat', () => {
     ]) expect(dropRepeatOffers(x, had, 'en'), x).toBe(left);
   });
   it('leaves what is not an offer', () => {
-    for (const x of ['If you want the money back, email the bank within 3 days.', 'अगर पैसा वापस चाहिए तो 3 दिन में बैंक को ईमेल करें, चाहें तो कॉल भी करें।', "If you want to stay safe, don't click any link in that email.", 'I can only remind you if you save it to your calendar.', 'As far as I can see, your reminder is saved for 5 January.', 'Want a reminder (for education only, not investment advice)?'])
+    for (const x of ['If you want the money back, email the bank within 3 days.', 'अगर पैसा वापस चाहिए तो 3 दिन में बैंक को ईमेल करें, चाहें तो कॉल भी करें।', "If you want to stay safe, don't click any link in that email.", 'I can only remind you if you save it to your calendar.', 'As far as I can see, your reminder is saved for 5 January.', 'Want a reminder (for education only, not investment advice)?', 'Have you set the alert, and did the bank give you a complaint number?', 'Do you need the email from the bank, or the complaint number?'])
       expect(dropRepeatOffers(x, had, 'en'), x).toBe(x);
   });
   it('after a yes, the follow-up question stays', () => {
@@ -67,7 +67,7 @@ describe('an offer is made once a chat', () => {
     expect(dropRepeatOffers('Shall I draft an email to cancel LingoPro?', had, 'en')).toBe('Shall I draft an email to cancel LingoPro?');
   });
   it('knows the other common ways of offering', () => {
-    for (const x of ['Want me to remind you when the bill is due?', 'Do you want a reminder so you know which day to pay?', "Let me know if you'd like a reminder.", 'Need a reminder?', 'How about a reminder?', 'Happy to set a reminder for that.', 'Want me to set an alert for the due date?', 'Reminder chahiye?', 'Reminder laga dun?', 'Reminder lagaun?', 'Reminder laga deta hoon, theek hai?', 'रिमाइंडर सेट करें?', 'रिमाइंडर लगा देता हूँ, ठीक है?', 'क्या मैं याद दिलाऊँ कि बिल कब भरना है?'])
+    for (const x of ['Do you want a reminder for tomorrow morning to look at this again, with a clear head?', 'Want me to remind you when the bill is due?', 'Do you want a reminder so you know which day to pay?', "Let me know if you'd like a reminder.", 'Need a reminder?', 'How about a reminder?', 'Happy to set a reminder for that.', 'Want me to set an alert for the due date?', 'Reminder chahiye?', 'Reminder laga dun?', 'Reminder lagaun?', 'Reminder laga deta hoon, theek hai?', 'रिमाइंडर सेट करें?', 'रिमाइंडर लगा देता हूँ, ठीक है?', 'क्या मैं याद दिलाऊँ कि बिल कब भरना है?'])
       expect(dropRepeatOffers(x, had, 'en'), x).toBe('Okay.');
   });
   it('holds for a real answer, shown and spoken', async () => {

@@ -25,8 +25,10 @@ const HI_DO = /(?:दूँ|दूं|ऊँ|ऊं|रूँ|रूं|खू�
 const DETAIL = /^(?:and\s+|so\s+)?(?:when|which|what|how\s+(?:much|often))\b|\bor\b|\bya\b|(?:^|\s)या\s|(?:^|\s)(?:कब\s+का|किस|कौन|कितने)(?=\s)|\bkis\b/i;
 const kindOf = (c: string): Kind | null => (DETAIL.test(c) || !(WILL_DO.test(c) || WANT_ONE.test(c) || HI_DO.test(c)) ? null : (Object.keys(KIND) as Kind[]).find((k) => KIND[k].test(c)) ?? null);
 const clauses = (s: string) => s.split(/(?<=[,;])\s+|\s+(?=(?:and|और|aur)\s)/);
+// "Do you want a reminder for tomorrow, with a clear head?": the question mark belongs to the offer too
+const asked = (c: string, s: string) => (/\?\s*$/.test(s) && !/\?\s*$/.test(c) ? `${c.replace(/[,;\s]+$/, '')}?` : c);
 /** What a reply offers to do. */
-export const offeredKinds = (reply: string): Kind[] => [...new Set(sentences(reply).filter((s) => !DETAIL.test(s)).flatMap(clauses).map(kindOf).filter((k): k is Kind => k !== null))];
+export const offeredKinds = (reply: string): Kind[] => [...new Set(sentences(reply).filter((s) => !DETAIL.test(s)).flatMap((s) => clauses(s).map((c) => kindOf(asked(c, s)))).filter((k): k is Kind => k !== null))];
 
 const ASKS: Record<Kind, RegExp> = {
   reminder: /\bremind\s+me|\b(?:set|make|create|need|want|add)\b.*\b(?:remind|alert)|(?:reminder|alert)\s+(?:laga|set|bana|chahiye|daal|kar)|yaad\s*dila|(?:रिमाइंडर|अलर्ट)\s*(?:लगा|सेट|बना|चाहिए|कर)|याद\s*दिला/i,
@@ -46,7 +48,7 @@ export function spentOffers(history: Said[]): Set<Kind> {
 }
 
 const LEAD_IN = /^(?:(?:if\s+you(?:['’]d)?\s+(?:like|want)|चाहें\s+तो|चाहो\s+तो|chahen\s+to|and|और|aur|ok(?:ay)?|ठीक\s+है|हाँ|yes)[,\s]*)+$/i;
-const TAIL = /^(?:so\b|ताकि|taaki|ठीक\s+है\s*\?|theek\s+hai\s*\?|ok(?:ay)?\s*\?)/i;
+const TAIL = /^(?:so\b|with\b|just\s+in\s+case\b|ताकि|taaki|ठीक\s+है\s*\?|theek\s+hai\s*\?|ok(?:ay)?\s*\?)/i;
 const ABOUT_IT = /^(?:it\s+will\s+(?:ring|remind)|just\s+say\s+(?:yes|ok)|say\s+yes|बस\s+(?:हाँ|हां)\s)/i;
 const MUST_STAY = /1930|१९३०|cyber\s*crime|साइबर|only\b.*\badvice|सलाह\s+नहीं|not\s+a\s+SEBI/i;
 /** Goes through a reply sentence by sentence and takes out an offer already made: only that clause, so a fraud step, a deadline or
@@ -61,7 +63,7 @@ export function offerTrimmer(history: Said[]): (sentence: string) => string {
     if (cut && ABOUT_IT.test(sentence.trim())) return '';
     cut = false;
     if (DETAIL.test(sentence.trim())) return sentence;
-    const cs = clauses(sentence.trim()), at = cs.findIndex((c) => { const k = kindOf(c); return k !== null && spent.has(k) && !MUST_STAY.test(c) && !(k === 'email' && fresh(c)); });
+    const cs = clauses(sentence.trim()), at = cs.findIndex((c) => { const k = kindOf(asked(c, sentence.trim())); return k !== null && spent.has(k) && !MUST_STAY.test(c) && !(k === 'email' && fresh(c)); });
     if (at < 0) return sentence;
     const lead = cs.slice(0, at), tail = cs.slice(at + 1).filter((c) => !TAIL.test(c));
     if (tail.length) return sentence;
