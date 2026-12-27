@@ -14,7 +14,7 @@ const DISC_LINES = Object.values(DISCLAIMER).flatMap((d) => [d.en, d.hi]);
 import { getProfile } from '@/lib/local/profile';
 import { redact } from '@core/privacy/redact';
 import { withoutDisclaimer, forSpeech, splitForSpeech, isDisclaimerLine } from '@core/agent/lang';
-import { onOpen, saveVoiceChoice, takeAskTap, voiceChoice } from '@/ui/askTap';
+import { onOpen, saveVoiceChoice, takeAskTap, voiceChoice } from '@/ui/askTapCore';
 import { StreamVoice, QuietWatch, CUT_IN_MS, isEcho, turnComplete, TURN_WAIT_MS, spokenMax, splitSpoken, MORE_ASK, SAYS_YES, SAYS_NO, voiceLang } from '@/ui/streamVoice';
 import { doneNote, type Action } from '@/lib/actionsCore';
 import { ActionCards } from '@/ui/ActionCards';

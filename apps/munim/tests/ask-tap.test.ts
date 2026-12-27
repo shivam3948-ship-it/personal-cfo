@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { markAskTap, takeAskTap, onOpen, showsMic, saveVoiceChoice, voiceChoice } from '@/ui/askTap';
+import { markAskTap, takeAskTap, onOpen, showsMic, saveVoiceChoice, voiceChoice } from '@/ui/askTapCore';
 
 describe('Ask Munim opens listening (D-134)', () => {
   it('only a fresh tap counts, and only once: a reload, a shared link or going back opens quietly', () => {

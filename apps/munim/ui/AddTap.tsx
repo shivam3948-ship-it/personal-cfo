@@ -4,7 +4,7 @@
 // the upload page too: which banks work, "How do I get my CAS?" and the button to try again are there.
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ACCEPT, giveFiles, opensPicker } from './addTap';
+import { ACCEPT, giveFiles, opensPicker } from './addTapCore';
 import { uploadSeen } from './uploadSeen';
 
 export function AddTap() {
