@@ -1,0 +1,44 @@
+name: Personal data
+
+# The second net (D-169). The first is the pre-push hook, which stops the push itself. This runs
+# after GitHub already has the commits, so a failure here means: rewrite the branch, and ask GitHub
+# Support to clear the old commits. It also reads the PR title and description, which no push carries.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: No phone numbers, UPI IDs or account numbers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test the check
+        run: python -m unittest discover -s scripts -p "test_*.py"
+      - name: Scan the commits in this push
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          printf '%s\n' "$BRANCH" | python scripts/scan_personal_data.py --text -
+          if [ "$BRANCH" != main ]; then BEFORE=$(git merge-base origin/main "$AFTER"); fi
+          case "$BEFORE" in *[!0]*) RANGE="$BEFORE..$AFTER" ;; *) RANGE="$AFTER" ;; esac # the first push has no "before"
+          python scripts/scan_personal_data.py --range "$RANGE"
+      - name: Scan the PR title and description
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s\n%s\n' "$TITLE" "$BODY" | python scripts/scan_personal_data.py --text -

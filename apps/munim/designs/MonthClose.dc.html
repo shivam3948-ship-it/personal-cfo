@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Close your month</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;700&amp;family=Noto+Serif+Devanagari:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Devanagari:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.rise{animation:rise .3s ease-out both}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}}
+.serif{font-family:'Noto Serif','Noto Serif Devanagari',serif;font-weight:700;letter-spacing:-0.01em}
+.t-light{--bg:#F2F7F6;--band:#DDEEEA;--band2:#CBE5E0;--band3:#BFDFD9;--card:#FFFFFF;--ink:#10201E;--ink2:#34514D;--muted:#4E6863;--hair:#D6E6E2;--hair2:#C7DBD7;--tint:#E8F2F0;--tint2:#E1F0ED;--btn:#0F5E58;--on-btn:#FFFFFF;--link:#0F5E58;--warn:#9A5B00;--mari:#F2A93B;--on-mari:#2B1D00;--mari-tint:#FBF1DD;--mari-ink:#6E4600;--err-tint:#FCEBE8;--err-ink:#A3271C;--scrim:rgba(0,0,0,.45);--skel:#D3E3DF;--ai1:#8E7CF0;--ai2:#5B47D6;--ai3:#2E2A7A;--ai-ink:#4B3BC4;--ai-glow:rgba(91,71,214,.42);--orb1:#86E6D9;--orb2:#14897F;--orb3:#063D39;--orb-glow:rgba(15,94,88,.45);color-scheme:light}
+.t-dark{--bg:#0B1413;--band:#10211E;--band2:#163029;--band3:#1B3A34;--card:#14201E;--ink:#E6F0EE;--ink2:#C2D4D0;--muted:#93ABA6;--hair:#263835;--hair2:#334844;--tint:#1C2D2A;--tint2:#1E3330;--btn:#5CC2B4;--on-btn:#06201C;--link:#7ED3C7;--warn:#F2B860;--mari:#F2A93B;--on-mari:#2B1D00;--mari-tint:#33270F;--mari-ink:#F6C978;--err-tint:#3A1A17;--err-ink:#FF9E92;--scrim:rgba(0,0,0,.62);--skel:#1D2E2B;--ai1:#9C8CFF;--ai2:#6A55E6;--ai3:#352F8C;--ai-ink:#B9AEFF;--ai-glow:rgba(142,124,240,.38);--orb1:#A6F2E7;--orb2:#2BA295;--orb3:#0A4C46;--orb-glow:rgba(92,194,180,.40);color-scheme:dark}
+@keyframes shimmer{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+.skel{background:var(--skel);border-radius:8px;animation:shimmer 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.skel{animation:none}}
+@keyframes breathe{0%,100%{box-shadow:0 8px 22px var(--ai-glow),0 0 0 0 var(--ai-glow)}50%{box-shadow:0 8px 22px var(--ai-glow),0 0 0 7px rgba(0,0,0,0)}}
+.ai-orb{background:radial-gradient(circle at 30% 25%,var(--ai1) 0%,var(--ai2) 52%,var(--ai3) 100%);animation:breathe 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ai-orb{animation:none;box-shadow:0 8px 22px var(--ai-glow)}}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+.orb-teal{background:radial-gradient(circle at 30% 25%,var(--orb1) 0%,var(--orb2) 48%,var(--orb3) 100%);box-shadow:0 10px 24px var(--orb-glow)}
+.orb-teal::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--orb1) 80deg,var(--orb2) 120deg,rgba(0,0,0,0) 170deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:orbspin 3.6s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.orb-teal::before{animation:none}}
+</style>
+</helmet>
+<div class="t-{{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 190px; background: var(--band); overflow: hidden">
+    <span style="position: absolute; right: -70px; top: -100px; width: 240px; height: 240px; border-radius: 50%; background: var(--band2)"></span>
+  </div>
+
+  <div style="position: absolute; inset: 0; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box">
+    <header style="flex: none; display: flex; justify-content: space-between; align-items: flex-start; position: relative">
+      <div style="display: grid; gap: 2px">
+        <span style="font-size: 14px; color: var(--muted)">{{c.k1}}</span>
+        <h1 class="serif" style="margin: 0; font-size: 28px; line-height: 1.12">{{st.heading}}</h1>
+      </div>
+      <a href="Main.dc.html" aria-label="{{c.k43}}" style="width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </a>
+    </header>
+
+    <div role="progressbar" aria-label="{{progressLabel}}" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{stepNo}}" style="flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; position: relative">
+      <sc-for list="{{segs}}" as="g" hint-placeholder-count="5">
+        <span style="height: 4px; border-radius: 2px; background: {{g.bg}}"></span>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{isLoading}}" hint-placeholder-val="{{ false }}">
+      <section aria-busy="true" aria-label="{{c.k44}}" style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 0 1px var(--hair)">
+        <span class="skel" style="height: 14px; width: 42%"></span>
+        <span class="skel" style="height: 34px; width: 70%"></span>
+        <span class="skel" style="height: 14px; width: 88%"></span>
+        <span class="skel" style="height: 44px; margin-top: 8px"></span>
+        <span class="skel" style="height: 44px"></span>
+        <span class="skel" style="height: 44px"></span>
+        <span style="margin-top: 8px; font-size: 14px; color: var(--muted)">{{c.k2}}</span>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isError}}" hint-placeholder-val="{{ false }}">
+      <section role="alert" style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
+        <span style="align-self: flex-start; font-size: 13px; font-weight: 600; background: var(--err-tint); color: var(--err-ink); border-radius: 999px; padding: 4px 10px">{{c.k3}}</span>
+        <b class="serif" style="font-size: 26px; line-height: 1.15">{{c.k4}}</b>
+        <span style="font-size: 15px; color: var(--ink2)">{{c.k5}}</span>
+        <div style="display: grid; margin-top: auto">
+          <button type="button" onClick="{{retry}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.k6}}</button>
+          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">{{c.k7}}</a>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+      <section style="flex: 1; min-height: 0; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
+        <span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{c.k8}}</span>
+        <b class="serif" style="font-size: 26px; line-height: 1.15">{{c.k9}}</b>
+        <span style="font-size: 15px; color: var(--ink2)">{{c.k10}}</span>
+        <div style="display: grid; margin-top: auto">
+          <button type="button" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.k11}}</button>
+          <a href="Main.dc.html" style="min-height: 44px; display: grid; place-items: center; font-size: 14.5px; color: var(--muted); text-decoration: none">{{c.k12}}</a>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{isReady}}" hint-placeholder-val="{{ true }}">
+    <section class="rise" style="flex: 1; min-height: 0; overflow-y: auto; position: relative; background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 0 0 1px var(--hair)">
+      <span style="flex: none; font-size: 13px; font-weight: 600; color: var(--muted)">{{st.kicker}}</span>
+
+      <sc-if value="{{is.report}}" hint-placeholder-val="{{ true }}">
+        <div style="display: grid; gap: 10px">
+          <b class="serif" style="font-size: 34px; line-height: 1.05">{{c.k13}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k14}}</span>
+          <div style="display: grid; margin-top: 2px">
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k15}}</span><b style="font-weight: 600">₹1,46,186</b></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k16}}</span><b style="font-weight: 600">₹66,510</b></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k17}}</span><b style="font-weight: 600">₹53,782</b></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--hair)"><span>{{c.k21}}</span><b style="font-weight: 600">₹10,000</b></div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; padding: 9px 0"><span>{{c.k27}}</span><b style="font-weight: 600">₹10,000</b></div>
+          </div>
+          <span style="font-size: 14px; color: var(--ink2)">{{c.k18}}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.worth}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 10px">
+          <b class="serif" style="font-size: 34px; line-height: 1.05">₹8,58,754</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k19}}</span>
+          <button type="button" onClick="{{toggleMath}}" aria-expanded="{{mathOpen}}" style="justify-self: start; min-height: 44px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{mathLabel}}</button>
+          <sc-if value="{{mathOpen}}" hint-placeholder-val="{{ false }}">
+            <div style="background: var(--tint); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; font-size: 14px; color: var(--ink2)">
+              <sc-for list="{{mathRows}}" as="r" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; gap: 8px; font-weight: {{r.weight}}"><span>{{r.l}}</span><span>{{r.v}}</span></div>
+              </sc-for>
+              <span style="font-size: 13px; color: var(--muted)">{{mathNote}}</span>
+            </div>
+          </sc-if>
+          <div style="background: var(--tint); border-radius: 14px; padding: 12px; font-size: 14.5px; color: var(--ink2)">{{c.k20}}</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.subs}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 4px">
+          <b class="serif" style="font-size: 26px; line-height: 1.12">{{c.k22}}</b>
+          <span style="font-size: 14.5px; color: var(--ink2); margin-bottom: 4px">{{keepLine}} {{savedLine}}</span>
+          <sc-for list="{{subs}}" as="sub" hint-placeholder-count="7">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--hair)">
+              <span style="display: grid; flex: 1; min-width: 0"><b style="font-size: 15px; font-weight: 600; text-decoration: {{sub.strike}}; color: {{sub.ink}}">{{sub.name}}</b><span style="font-size: 13px; color: var(--muted)">{{sub.line}}</span></span>
+              <button type="button" onClick="{{sub.toggle}}" aria-pressed="{{sub.cancel}}" style="min-height: 44px; min-width: 76px; border-radius: 999px; border: 0; background: {{sub.btnBg}}; color: {{sub.btnInk}}; box-shadow: {{sub.btnRing}}; font-size: 13.5px; font-weight: 600; cursor: pointer">{{sub.btn}}</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.card}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 10px">
+          <b class="serif" style="font-size: 30px; line-height: 1.1">{{c.k23}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{c.k24}}</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)">
+            <span style="display: grid"><b style="font-weight: 600">{{c.k25}}</b><span style="font-size: 13.5px; color: var(--warn)">{{c.k26}}</span></span>
+            <button type="button" onClick="{{toggleWhy}}" aria-expanded="{{whyOpen}}" style="min-height: 44px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{whyLabel}}</button>
+          </div>
+          <sc-if value="{{whyOpen}}" hint-placeholder-val="{{ false }}">
+            <div style="background: var(--tint); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; font-size: 14px; color: var(--ink2)">
+              <b style="font-weight: 600">{{whyHead}}</b>
+              <sc-for list="{{whyRows}}" as="w" hint-placeholder-count="3"><span>{{w.t}}</span></sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.goals}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 10px">
+          <b class="serif" style="font-size: 30px; line-height: 1.1">{{goalTitle}}</b>
+          <span style="font-size: 15px; color: var(--ink2)">{{goalLine}}</span>
+          <sc-if value="{{noGoals}}" hint-placeholder-val="{{ true }}">
+            <a href="Voice.dc.html" style="justify-self: start; min-height: 46px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--tint); color: var(--link); font-size: 15px; font-weight: 600; text-decoration: none">{{c.k30}}</a>
+          </sc-if>
+          <sc-if value="{{hasGoals}}" hint-placeholder-val="{{ false }}">
+            <a href="/invest#goals" style="justify-self: start; min-height: 46px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--tint); color: var(--link); font-size: 15px; font-weight: 600; text-decoration: none">{{goalsLabel}}</a>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{is.done}}" hint-placeholder-val="{{ false }}">
+        <div style="display: grid; gap: 12px; justify-items: center; text-align: center">
+          <div style="width: 100%; box-sizing: border-box; background: #0F5E58; color: #FFFFFF; border-radius: 22px; padding: 22px 18px; display: grid; gap: 6px; position: relative; overflow: hidden">
+            <span aria-hidden="true" style="position: absolute; right: -40px; top: -50px; width: 140px; height: 140px; border-radius: 50%; background: #F2A93B"></span>
+            <span style="position: relative; font-size: 13px; color: #CFE8E3">{{c.k37}}</span>
+            <b class="serif" style="position: relative; font-size: 30px; line-height: 1.1">{{c.k38}}</b>
+            <span style="position: relative; font-size: 15px">{{cutCount}}</span>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+
+    <div style="flex: none; display: flex; justify-content: space-between; align-items: center; position: relative">
+      <button type="button" onClick="{{back}}" style="min-height: 48px; padding: 0 12px; margin-left: -12px; border: 0; background: transparent; font-size: 15px; font-weight: 600; color: {{backInk}}; cursor: pointer">{{c.k41}}</button>
+      <a href="Voice.dc.html" aria-label="{{c.k45}}" class="orb-teal" style="position: relative; flex: none; width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--card); box-sizing: border-box; display: grid; place-items: center; text-decoration: none">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+      </a>
+      <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{next}}" style="min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--tint); color: var(--ink); font-size: 16px; font-weight: 600; cursor: pointer">{{nextLabel}}</button>
+      </sc-if>
+      <sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+        <a href="Main.dc.html" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none">{{c.k42}}</a>
+      </sc-if>
+    </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ready","loading","error","empty"],"default":"ready"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: props.start === 'subs' ? 2 : 0, cancel: {}, retried: false, math: false, why: false }; }
+  renderVals() {
+    var s = this.state, self = this;
+    var hi = (this.props.variant ?? 'standard') === 'bharat';   // the Hindi version (variant "bharat"), like the other screens
+    var T = function (en, h) { return hi ? h : en; };
+    var C = hi ? { k1: "महीना बंद करें · 1–30 सितंबर", k2: "सितंबर का हिसाब जुड़ रहा है · करीब 5 सेकंड", k3: "कनेक्ट नहीं हो पाया", k4: "आपका महीना नहीं खुल पाया", k5: "कुछ नहीं खोया। पूरे किए कदम सेव हैं, और आप वहीं से आगे बढ़ सकते हैं।", k6: "फिर कोशिश करें", k7: "आज बाद में", k8: "अभी पूरा डेटा नहीं है", k9: "पहला महीना बंद करने के लिए पूरा महीना चाहिए", k10: "मुनीम के पास सितंबर के 18 दिन हैं। यह महीना बंद करने के लिए 1–12 सितंबर का बैंक स्टेटमेंट जोड़ें, या अक्टूबर का इंतज़ार करें।", k11: "सितंबर का स्टेटमेंट जोड़ें", k12: "अक्टूबर का इंतज़ार करें", k13: "₹5,894 बचे", k14: "जो पैसा आया उसका 4%। साथ में ₹10,000 जो आपने SIP से निवेश किए।", k15: "पैसा आया", k16: "रोज़मर्रा का खर्च", k17: "तय खर्च (किराया, EMI, बीमा)", k21: "परिवार को भेजे", k27: "SIP से निवेश", k18: "सबसे बड़े: किराया ₹26,000 · लोन की EMI ₹22,782 · घूमना ₹21,000।", k19: "आपके ताज़ा दस्तावेज़ों (15 अक्टूबर) के हिसाब से आपकी नेट वर्थ।", k20: "दो महीने के स्टेटमेंट होने पर महीने-दर-महीने का बदलाव दिखेगा। इसके लिए अगले महीने का CAS जोड़ें।", k22: "बार-बार कटने वाले 6 · ₹40,079 सालाना", k23: "कार्ड बिल ₹36,343", k24: "आख़िरी तारीख़ 24 अक्टूबर (कम से कम ₹1,817)। बैंक में पैसा है, इसलिए ब्याज से बचने के लिए पूरा बिल भरें।", k25: "क्रेडिट स्कोर 768", k26: "23 पॉइंट कम", k30: "मुनीम से लक्ष्य बनवाएँ", k37: "मुनीम · सितंबर", k38: "महीना बंद ✓", k41: "वापस", k42: "होम पर वापस", k43: "बंद करें", k44: "आपका महीना तैयार हो रहा है", k45: "मुनीम से पूछें" }
+      : { k1: "Close your month · 1–30 Sep", k2: "Adding up September · about 5 seconds", k3: "Couldn't connect", k4: "Your month didn't load", k5: "Nothing is lost. Steps you finished are saved, and you can pick up where you left off.", k6: "Try again", k7: "Later today", k8: "Not enough data yet", k9: "Your first month close needs a full month", k10: "Munim has 18 days of September. Add your bank statement for 1–12 Sep to close this month, or wait for October.", k11: "Add September statement", k12: "Wait for October", k13: "₹5,894 left over", k14: "4% of what came in. Plus ₹10,000 you invested through your SIP.", k15: "Money in", k16: "Everyday spending", k17: "Fixed costs (rent, EMIs, insurance)", k21: "Sent to family", k27: "Invested through SIP", k18: "Biggest: rent ₹26,000 · loan EMIs ₹22,782 · travel ₹21,000.", k19: "Your net worth on your latest documents (15 Oct).", k20: "The month-on-month change appears once we have two months of statements. Add next month's CAS to unlock it.", k22: "6 that repeat · ₹40,079 a year", k23: "Card bill ₹36,343", k24: "Due 24 Oct (minimum ₹1,817). Your bank covers it, so pay the full amount to avoid interest.", k25: "Credit score 768", k26: "Down 23 points", k30: "Set a goal in Ask", k37: "Munim · September", k38: "Month closed ✓", k41: "Back", k42: "Back to Home", k43: "Close", k44: "Preparing your month", k45: "Ask Munim" };
+    var stt = s.retried ? 'ready' : (this.props.state ?? 'ready');
+    var keys = ['report', 'worth', 'subs', 'card', 'goals', 'done'];
+    var heads = [T('September report card', 'सितंबर का रिपोर्ट कार्ड'), T('Your net worth', 'आपकी नेट वर्थ'), T('Subscriptions', 'सब्सक्रिप्शन'), T('Card and credit', 'कार्ड और क्रेडिट'), T('Goals', 'लक्ष्य'), T('All done', 'सब हो गया')];
+    var kick = [T('1 of 5 · How the month went', '5 में से 1 · महीना कैसा रहा'), T('2 of 5 · Big picture', '5 में से 2 · पूरी तस्वीर'), T('3 of 5 · Keep or cancel', '5 में से 3 · रखें या बंद करें'), T('4 of 5 · What you owe', '5 में से 4 · आप पर कितना उधार'), T('5 of 5 · Progress', '5 में से 5 · कहाँ तक पहुँचे'), T('Finished', 'पूरा हुआ')];
+    var key = keys[s.step];
+    var is = {}; keys.forEach(function (k) { is[k] = k === key; });
+    var SUBS = [
+      { name: 'cult.fit', price: '₹1,999/mo', year: '₹23,988', y: 23988, note: T(' · still using it?', ' · अभी भी इस्तेमाल करते हैं?') },
+      { name: 'Netflix', price: '₹649/mo', year: '₹7,788', y: 7788, note: '' },
+      { name: 'LingoPro', price: '₹4,999', once: T(', charged once so far', ', अब तक एक बार कटे'), year: '₹4,999', y: 4999, note: '' },
+      { name: 'JioHotstar', price: '₹299/mo', year: '₹3,588', y: 3588, note: '' },
+      { name: 'YouTube Premium', price: '₹149/mo', year: '₹1,788', y: 1788, note: '' },
+      { name: 'Amazon Prime', price: '₹1,499/yr', year: '₹1,499', y: 1499, note: '' },
+      { name: 'Spotify', price: '₹119/mo', year: '₹1,428', y: 1428, note: '' }
+    ];
+    var saved = 0, n = 0, once = 0;
+    var subs = SUBS.map(function (x) {
+      var c = !!s.cancel[x.name]; if (c) { n++; if (x.once) once += x.y; else saved += x.y; }
+      var price = hi ? x.price.replace('/mo', '/महीना').replace('/yr', '/साल') : x.price;
+      return { name: x.name, line: x.once ? price + x.once : price + ' · ' + x.year + T(' a year', ' सालाना') + x.note, cancel: c,
+        strike: c ? 'line-through' : 'none', ink: c ? 'var(--muted)' : 'var(--ink)',
+        btn: c ? T('Undo', 'वापस लाएँ') : T('Cancel', 'बंद करें'), btnBg: c ? 'transparent' : 'var(--tint)', btnInk: c ? 'var(--link)' : 'var(--ink)', btnRing: c ? 'inset 0 0 0 1px var(--hair2)' : 'none',
+        toggle: function () { var m = Object.assign({}, s.cancel); m[x.name] = !c; self.setState({ cancel: m }); } };
+    });
+    var fmt = function (v) { return '₹' + v.toLocaleString('en-IN'); };
+    var last = s.step === keys.length - 1;
+    var goalCount = ((this.props.goals || {}).list || []).length;   // goals saved in Ask on this phone (D-121)
+    var ready = stt === 'ready';
+    return {
+      theme: this.props.theme ?? 'light', c: C,
+      isReady: ready, keepLine: T('Keep or cancel each one. LingoPro was charged once, so it isn’t in this total.', 'हर एक को रखें या बंद करें। LingoPro एक ही बार कटा है, इसलिए इस जोड़ में नहीं है।'), perYear: T(' a year', ' सालाना'), isLoading: stt === 'loading', isError: stt === 'error', isEmpty: stt === 'empty',
+      retry: function () { self.setState({ retried: true }); },
+      st: { heading: ready ? heads[s.step] : T('September report card', 'सितंबर का रिपोर्ट कार्ड'), kicker: kick[s.step] }, is: is, subs: subs,
+      savedLine: once && !saved ? T('Cancelling stops another ' + fmt(once) + ' charge, if one is due.', 'बंद करने से दोबारा ' + fmt(once) + ' नहीं कटेंगे, अगर कटने वाले हों।') : n ? (hi ? n + ' बंद करने से साल में ' + fmt(saved) + ' बचेंगे।' : 'Cancelling ' + n + ' saves ' + fmt(saved) + ' a year.') : '',
+      cutCount: n ? n + (hi ? ' सब्सक्रिप्शन बंद करने हैं' : n === 1 ? ' subscription to cancel' : ' subscriptions to cancel') : T('Subscriptions reviewed', 'सब्सक्रिप्शन देखे गए'),
+      segs: [0, 1, 2, 3, 4].map(function (i) { return { bg: ready && i <= Math.min(s.step, 4) ? 'var(--link)' : 'var(--hair2)' }; }),
+      progressLabel: hi ? '5 में से कदम ' + Math.min(s.step + 1, 5) : 'Step ' + Math.min(s.step + 1, 5) + ' of 5', stepNo: Math.min(s.step + 1, 5),
+      // investments + bank − loans, the same figures as Today's net worth card
+      mathOpen: s.math, mathLabel: s.math ? T('Hide the math', 'हिसाब छिपाएँ') : T('Show the math', 'हिसाब देखें'), toggleMath: function () { self.setState({ math: !s.math }); },
+      mathRows: [{ l: T('Investments', 'निवेश'), v: '₹12,78,285', weight: 400 }, { l: T('Bank', 'बैंक'), v: '₹1,41,764', weight: 400 }, { l: T('Loans outstanding', 'बाक़ी लोन'), v: '−₹5,61,294', weight: 400 }, { l: T('Net worth', 'नेट वर्थ'), v: '₹8,58,754', weight: 600 }],
+      mathNote: T('Each figure is rounded to the rupee, so the total can differ by ₹1.', 'हर आँकड़ा पूरे रुपये में है, इसलिए जोड़ में ₹1 का फ़र्क़ आ सकता है।'),
+      // what the credit report itself lists; it doesn't say how much each one counted
+      whyOpen: s.why, whyLabel: s.why ? T('Hide', 'छिपाएँ') : T('See why', 'क्यों, देखें'), toggleWhy: function () { self.setState({ why: !s.why }); },
+      whyHead: T('What the credit report lists', 'क्रेडिट रिपोर्ट में ये वजहें लिखी हैं'),
+      whyRows: [{ t: T('Card use went up from 9.2% to 28.5% of the limit', 'कार्ड का इस्तेमाल लिमिट के 9.2% से बढ़कर 28.5% हुआ') }, { t: T('2 new loan or card applications in 3 months', '3 महीने में लोन या कार्ड के 2 नए आवेदन') }, { t: T('One payment 30 days late in the last 24 months', 'पिछले 24 महीने में एक भुगतान 30 दिन देर से') }],
+      noGoals: !goalCount, hasGoals: goalCount > 0,
+      goalTitle: !goalCount ? T('No goal yet', 'अभी कोई लक्ष्य नहीं') : hi ? goalCount + ' लक्ष्य सेव हैं' : goalCount === 1 ? '1 goal saved' : goalCount + ' goals saved',
+      goalLine: !goalCount ? T('Tell Munim what you’re saving for, how much and by when, like “Set a goal of ₹50,000 for a trip by 31 March”.', 'मुनीम को बताएँ कि किस चीज़ के लिए, कितना और कब तक बचाना है, जैसे “ट्रिप के लिए ₹50,000 का लक्ष्य बनाओ, 31 मार्च तक”।') : T('Invest shows what to put aside for it each month.', 'इसके लिए हर महीने कितना अलग रखना है, यह निवेश पेज पर दिखता है।'),
+      goalsLabel: goalCount === 1 ? T('See your goal', 'अपना लक्ष्य देखें') : T('See your goals', 'अपने लक्ष्य देखें'),
+      isDone: last, notDone: !last, nextLabel: s.step === keys.length - 2 ? T('Finish', 'पूरा करें') : T('Next', 'आगे'),
+      backInk: s.step === 0 ? 'var(--hair2)' : 'var(--link)',
+      next: function () { if (!last) self.setState({ step: s.step + 1 }); },
+      back: function () { if (s.step > 0) self.setState({ step: s.step - 1 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

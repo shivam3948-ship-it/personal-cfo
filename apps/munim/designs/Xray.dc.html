@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio x-ray</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@500;700&amp;family=Noto+Serif+Devanagari:wght@500;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Devanagari:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.serif{font-family:'Noto Serif','Noto Serif Devanagari',serif;font-weight:700;letter-spacing:-0.01em}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet{animation:sheet .28s ease-out both}
+@media (prefers-reduced-motion: reduce){.sheet{animation:none}}
+.t-light{--bg:#F2F7F6;--band:#DDEEEA;--band2:#CBE5E0;--band3:#BFDFD9;--card:#FFFFFF;--ink:#10201E;--ink2:#34514D;--muted:#4E6863;--hair:#D6E6E2;--hair2:#C7DBD7;--tint:#E8F2F0;--tint2:#E1F0ED;--btn:#0F5E58;--on-btn:#FFFFFF;--link:#0F5E58;--warn:#9A5B00;--mari:#F2A93B;--on-mari:#2B1D00;--mari-tint:#FBF1DD;--mari-ink:#6E4600;--err-tint:#FCEBE8;--err-ink:#A3271C;--scrim:rgba(0,0,0,.45);--skel:#D3E3DF;--ai1:#8E7CF0;--ai2:#5B47D6;--ai3:#2E2A7A;--ai-ink:#4B3BC4;--ai-glow:rgba(91,71,214,.42);--orb1:#86E6D9;--orb2:#14897F;--orb3:#063D39;--orb-glow:rgba(15,94,88,.45);color-scheme:light}
+.t-dark{--bg:#0B1413;--band:#10211E;--band2:#163029;--band3:#1B3A34;--card:#14201E;--ink:#E6F0EE;--ink2:#C2D4D0;--muted:#93ABA6;--hair:#263835;--hair2:#334844;--tint:#1C2D2A;--tint2:#1E3330;--btn:#5CC2B4;--on-btn:#06201C;--link:#7ED3C7;--warn:#F2B860;--mari:#F2A93B;--on-mari:#2B1D00;--mari-tint:#33270F;--mari-ink:#F6C978;--err-tint:#3A1A17;--err-ink:#FF9E92;--scrim:rgba(0,0,0,.62);--skel:#1D2E2B;--ai1:#9C8CFF;--ai2:#6A55E6;--ai3:#352F8C;--ai-ink:#B9AEFF;--ai-glow:rgba(142,124,240,.38);--orb1:#A6F2E7;--orb2:#2BA295;--orb3:#0A4C46;--orb-glow:rgba(92,194,180,.40);color-scheme:dark}
+@keyframes shimmer{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+.skel{background:var(--skel);border-radius:8px;animation:shimmer 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.skel{animation:none}}
+@keyframes breathe{0%,100%{box-shadow:0 8px 22px var(--ai-glow),0 0 0 0 var(--ai-glow)}50%{box-shadow:0 8px 22px var(--ai-glow),0 0 0 7px rgba(0,0,0,0)}}
+.ai-orb{background:radial-gradient(circle at 30% 25%,var(--ai1) 0%,var(--ai2) 52%,var(--ai3) 100%);animation:breathe 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ai-orb{animation:none;box-shadow:0 8px 22px var(--ai-glow)}}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+.orb-teal{background:radial-gradient(circle at 30% 25%,var(--orb1) 0%,var(--orb2) 48%,var(--orb3) 100%);box-shadow:0 10px 24px var(--orb-glow)}
+.orb-teal::before{content:"";position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,0,0,0) 0deg,var(--orb1) 80deg,var(--orb2) 120deg,rgba(0,0,0,0) 170deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));animation:orbspin 3.6s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.orb-teal::before{animation:none}}
+</style>
+</helmet>
+<div class="t-{{theme}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif; font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 170px; background: var(--band); overflow: hidden">
+    <span style="position: absolute; right: -60px; top: -100px; width: 220px; height: 220px; border-radius: 50%; background: var(--band2)"></span>
+  </div>
+  <div style="position: absolute; inset: 0; overflow-y: auto; padding: 12px 16px 96px; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box">
+    <header style="flex: none; display: flex; align-items: center; gap: 4px; position: relative">
+      <a href="Invest.dc.html" aria-label="{{c.backAria}}" style="width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border-radius: 50%; text-decoration: none; color: var(--ink)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>
+      </a>
+      <span style="flex: 1; display: grid"><h1 class="serif" style="margin: 0; font-size: 26px">{{c.title}}</h1><span style="font-size: 13px; color: var(--ink2)">{{casLine}}</span></span>
+      <button type="button" onClick="{{saveReport}}" aria-label="{{c.saveAria}}" style="width: 44px; height: 44px; margin-right: -8px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink)">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
+      </button>
+    </header>
+
+    <section aria-label="{{d.moneyAria}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 1px var(--hair)">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 8px"><b style="font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2">{{d.total}}</b><sc-if value="{{d.hasXirr}}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 15px"><b style="font-weight: 700; color: {{d.heroInk}}">{{d.xirr}}</b> {{c.aYear}}</span></sc-if></div>
+      <div aria-hidden="true" style="display: flex; gap: 2px; height: 34px; width: {{d.moneyW}}; margin-top: 10px; border-radius: 10px; overflow: hidden"><span style="width: {{d.putW}}; background: var(--hair2)"></span><span style="flex: 1; background: {{d.grewFill}}"></span></div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 6px; font-size: 13px"><span>{{d.putL}} <b style="font-weight: 700">{{d.put}}</b></span><span>{{d.grewL}} <b style="font-weight: 700; color: {{d.grewInk}}">{{d.grew}}</b></span></div>
+      <sc-if value="{{d.hasFd}}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="margin-top: 12px; height: 12px; width: {{d.fdW}}; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--muted)"></div>
+        <div style="margin-top: 4px; font-size: 13px">{{d.fdL}} <b style="font-weight: 700">{{d.fd}}</b></div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
+    <section aria-labelledby="moves" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 12px 16px; display: grid; gap: 6px; box-shadow: 0 0 0 1px var(--hair)">
+      <div style="display: flex; justify-content: space-between; align-items: center"><h2 id="moves" style="margin: 0; font-size: 15px; font-weight: 600">{{c.didHead}}</h2>
+        <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: var(--ink2); background: var(--tint); border-radius: 999px; padding: 2px 9px">{{c.preview}}</span></sc-if></div>
+      <sc-if value="{{hasHistory}}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{d.did}}" as="m" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair)"><span style="display: grid"><span style="font-size: 13.5px">{{m.what}}</span><span style="font-size: 13px; color: var(--muted)">{{m.when}}</span></span><b style="flex: none; font-size: 14px; font-weight: 600; color: var(--ink)">{{m.v}}</b></div>
+        </sc-for>
+      </sc-if>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{d.hasVs}}" hint-placeholder-val="{{ true }}">
+    <section aria-label="{{d.vsHead}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 1px var(--hair); padding: 6px 16px 6px">
+      <h2 class="serif" style="margin: 0; font-size: 18px; line-height: 1.3; position: sticky; top: 0; z-index: 1; background: var(--card)">
+        <button type="button" onClick="{{d.toggleFold}}" aria-expanded="{{d.unfolded}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-align: left; color: var(--ink); cursor: pointer"><span style="flex: 1; min-width: 0">{{d.vsHead}}</span><span style="flex: none; font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--ink2)">{{d.vsScore}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{d.foldRot}}"><path d="m6 9 6 6 6-6"></path></svg></button>
+      </h2>
+      <sc-if value="{{d.unfolded}}" hint-placeholder-val="{{ true }}">
+        <div role="list" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 0 10px">
+          <sc-for list="{{d.pairs}}" as="b" hint-placeholder-count="3">
+            <div role="listitem" aria-label="{{b.aria}}">
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="min-width: 0; font-weight: 500">{{b.name}}</span><b style="flex: none; font-weight: 700; color: {{b.ink}}">{{b.gap}}</b></div>
+              <div aria-hidden="true" style="position: relative; height: 16px; margin: 6px 0; background: var(--tint); border-radius: 4px"><span style="position: absolute; left: {{b.fundX}}; top: 0; bottom: 0; width: {{b.fundW}}; background: {{b.fill}}; border-radius: 4px"></span><sc-if value="{{b.hasIndex}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: {{b.indexX}}; top: -4px; bottom: -4px; width: 3px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--card)"></span></sc-if></div>
+              <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink2)"><b style="font-weight: 700">{{b.fund}}</b><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 3px; height: 11px; background: var(--ink)"></span>{{b.index}}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <span style="font-size: 13px; color: var(--muted)">{{d.vsPast}}</span>
+        <sc-if value="{{d.vsOpen}}" hint-placeholder-val="{{ false }}"><div style="display: grid; gap: 4px; padding-top: 6px"><sc-for list="{{d.vsNotes}}" as="t" hint-placeholder-count="0"><span style="font-size: 13px; color: var(--muted)">{{t}}</span></sc-for></div></sc-if>
+        <button type="button" onClick="{{d.toggleVs}}" aria-expanded="{{d.vsOpen}}" style="display: block; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{d.vsMore}}</button>
+      </sc-if>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{d.noIndex}}" hint-placeholder-val="{{ false }}"><p style="flex: none; position: relative; margin: 0 4px; font-size: 13px; color: var(--ink2)">{{d.noIndexNote}}</p></sc-if>
+    <sc-if value="{{d.hasPlain}}" hint-placeholder-val="{{ false }}">
+    <section aria-label="{{d.plainHead}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 1px var(--hair); display: grid; gap: 8px">
+      <h2 class="serif" style="margin: 0; font-size: 18px; line-height: 1.3">{{d.plainHead}}</h2>
+      <sc-for list="{{d.plain}}" as="b" hint-placeholder-count="0"><div style="font-size: 13px"><div style="display: flex; justify-content: space-between; gap: 8px"><span>{{b.l}}</span><b style="font-weight: 700">{{b.v}}</b></div><div aria-hidden="true" style="margin-top: 3px; height: 10px; width: {{b.w}}; border-radius: 4px; background: {{b.fill}}; box-shadow: {{b.ring}}"></div></div></sc-for>
+      <span style="font-size: 13px; color: var(--muted)">{{d.plainPast}}</span>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{d.hasTiles}}" hint-placeholder-val="{{ true }}">
+    <h2 class="serif" style="flex: none; position: relative; margin: 6px 2px 0; font-size: 18px">{{d.lookHead}}</h2>
+    <div style="flex: none; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
+      <sc-for list="{{d.tileRows}}" as="r" hint-placeholder-count="2">
+        <sc-for list="{{r.tiles}}" as="t" hint-placeholder-count="2">
+          <button type="button" onClick="{{t.toggle}}" aria-expanded="{{t.open}}" style="grid-column: {{t.span}}; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; align-content: start; padding: 12px 14px; border: 0; border-radius: 18px; background: var(--card); box-shadow: {{t.ring}}; text-align: left; color: var(--ink); cursor: pointer">
+            <span aria-hidden="true" style="display: flex; justify-content: space-between; align-items: flex-start; height: 44px">
+              <sc-if value="{{t.isFee}}" hint-placeholder-val="{{ true }}"><svg width="44" height="44" viewBox="0 0 44 44"><rect x="2" y="6" width="14" height="36" rx="3" fill="var(--warn)"></rect><rect x="24" y="20" width="14" height="22" rx="3" fill="var(--hair2)"></rect></svg></sc-if>
+              <sc-if value="{{t.isTax}}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="20" cy="22" r="16" fill="none" stroke="var(--tint)" stroke-width="8"></circle><circle cx="20" cy="22" r="16" fill="none" transform="rotate(-90 20 22)" stroke="{{t.ringInk}}" stroke-width="8" stroke-dasharray="{{t.dash}}"></circle></svg></sc-if>
+              <sc-if value="{{t.isSame}}" hint-placeholder-val="{{ false }}"><svg width="60" height="44" viewBox="0 0 60 44"><circle cx="21" cy="22" r="18" fill="var(--btn)" fill-opacity="0.85"></circle><circle cx="38" cy="22" r="18" fill="var(--hair2)" fill-opacity="0.8" stroke="var(--muted)" stroke-width="1.5"></circle></svg></sc-if>
+              <sc-if value="{{t.isLock}}" hint-placeholder-val="{{ false }}"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="var(--btn)" stroke-width="4" stroke-linecap="round"><rect x="4" y="20" width="28" height="20" rx="5" fill="var(--tint2)"></rect><path d="M10 20v-6a8 8 0 0 1 15-4"></path></svg></sc-if>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{t.rot}}"><path d="m6 9 6 6 6-6"></path></svg>
+            </span>
+            <b style="margin-top: 6px; font-size: {{t.size}}; font-weight: 700; line-height: 1.35">{{t.v}}</b>
+            <span style="font-size: 14px; font-weight: 500; line-height: 1.3">{{t.t}}</span>
+            <span style="font-size: 13px; color: var(--muted)">{{t.s}}</span>
+          </button>
+        </sc-for>
+        <sc-for list="{{r.panels}}" as="q" hint-placeholder-count="0">
+          <div style="grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--hair)">
+            <b style="font-size: 14px; font-weight: 600">{{q.head}}</b>
+            <sc-for list="{{q.list}}" as="i" hint-placeholder-count="0"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="min-width: 0">{{i.l}}</span><b style="flex: none; font-weight: 600; color: {{i.ink}}">{{i.v}}</b></div></sc-for>
+            <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="0"><div style="font-size: 13px"><div style="display: flex; justify-content: space-between; gap: 8px"><span style="min-width: 0">{{b.l}}</span><b style="flex: none; font-weight: 600">{{b.v}}</b></div><div aria-hidden="true" style="margin-top: 3px; height: 8px; background: var(--tint); border-radius: 4px"><span style="display: block; height: 8px; width: {{b.w}}; border-radius: 4px; background: {{b.fill}}"></span></div></div></sc-for>
+            <sc-for list="{{q.opts}}" as="o" hint-placeholder-count="0">
+              <div style="display: grid; gap: 1px; padding: 9px 12px; border-radius: 14px; background: {{o.bg}}; box-shadow: {{o.ring}}">
+                <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><b style="font-size: 14px; font-weight: 600">{{o.t}}</b><span style="flex: none; font-size: 13px; font-weight: 700; color: var(--ink2)">{{o.badge}}</span></div>
+                <span style="font-size: 13px; color: var(--ink2)">{{o.d}}</span>
+              </div>
+            </sc-for>
+            <span style="font-size: 13px; color: var(--muted)">{{q.note}}</span>
+            <a href="Voice.dc.html" style="justify-self: start; min-height: 44px; margin-bottom: -10px; display: inline-flex; align-items: center; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--link)">{{c.askThis}}</a>
+            <sc-if value="{{q.hasPlan}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{openPlan}}" aria-haspopup="dialog" style="justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 14px; font-weight: 600; cursor: pointer">{{seePlan}}</button></sc-if>
+          </div>
+        </sc-for>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <section aria-label="{{c.ownHead}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 1px var(--hair); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
+      <div><h2 class="serif" style="margin: 0; font-size: 18px; line-height: 1.3">{{c.ownHead}}</h2><span style="font-size: 13px; color: var(--ink2)">{{d.mixLabel}}</span></div>
+      <sc-for list="{{d.funds}}" as="f" hint-placeholder-count="5">
+        <div>
+          <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span style="min-width: 0; font-weight: 500">{{f.name}}</span><b style="flex: none; font-weight: 700">{{f.value}}</b></div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px"><span aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px; background: var(--tint)"><span style="display: block; height: 8px; width: {{f.w}}; border-radius: 4px; background: var(--btn)"></span></span><span style="flex: none; min-width: 84px; text-align: right; font-size: 13px; color: {{f.gainInk}}">{{f.gain}}</span></div>
+        </div>
+      </sc-for>
+      <sc-if value="{{d.hasMoreFunds}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{d.toggleFunds}}" aria-expanded="{{d.fundsOpen}}" style="justify-self: start; min-height: 44px; margin-bottom: -10px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{d.moreFunds}}</button></sc-if>
+      <sc-if value="{{d.hasMissing}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: var(--ink2); background: var(--mari-tint); border-radius: 10px; padding: 8px 10px">{{d.missingNote}}</p></sc-if>
+    </section>
+
+    <sc-if value="{{isMine}}" hint-placeholder-val="{{ false }}">
+    <a href="Upload.dc.html" style="flex: none; position: relative; min-height: 44px; display: grid; place-items: center; font-size: 14px; font-weight: 600; color: var(--link); text-decoration: none">{{casCta}}</a>
+    </sc-if>
+    <p style="flex: none; position: relative; margin: 0; padding: 0 4px; font-size: 13px; color: var(--muted)">{{disc}}</p>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; z-index: 6; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 14px">
+      <span style="flex: 1">{{c.toast}}</span>
+      <button type="button" onClick="{{hideToast}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--bg); font-size: 14px; font-weight: 600; cursor: pointer">{{c.ok}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{planOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 10; background: var(--scrim)">
+      <section class="sheet" role="dialog" aria-label="{{c.planAria}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 20px 24px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px">
+        <span aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; background: var(--hair2); justify-self: center"></span>
+        <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="serif" style="margin: 0; font-size: 23px">{{c.planTitle}}</h2>
+          <button type="button" aria-label="{{c.close}}" onClick="{{closePlan}}" style="width: 44px; height: 44px; margin-right: -10px; border: 0; background: transparent; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+        <span style="font-size: 14px; color: var(--ink2); margin-top: -4px">{{c.planIntro}}</span>
+        <ol style="margin: 0; padding: 0; list-style: none; display: grid; gap: 2px">
+          <sc-for list="{{d.steps}}" as="p" hint-placeholder-count="4">
+            <li style="display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--hair)">
+              <span style="flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--tint); color: var(--ink2)">{{p.n}}</span>
+              <span style="flex: 1; display: grid; gap: 2px"><b style="font-size: 14.5px; font-weight: 600">{{p.t}}</b><span style="font-size: 13px; color: var(--ink2)">{{p.d}}</span></span>
+            </li>
+          </sc-for>
+        </ol>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{d.outcome}}" as="o" hint-placeholder-count="3">
+            <div style="background: var(--tint); border-radius: 12px; padding: 8px 10px; display: grid"><b style="font-size: 16px; font-weight: 700">{{o.v}}</b><span style="font-size: 13px; color: var(--ink2)">{{o.l}}</span></div>
+          </sc-for>
+        </div>
+        <span style="font-size: 13px; color: var(--muted)">{{c.planNote}} {{disc}}</span>
+        <a href="Voice.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none">{{c.walk}}</a>
+      </section>
+    </div>
+  </sc-if>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; box-sizing: border-box; padding: 10px 16px; background: var(--bg); border-top: 1px solid var(--hair)">
+    <a href="Voice.dc.html" style="min-height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 5px 18px 5px 6px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair2); color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: none"><span style="flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 25%, var(--orb1) 0%, var(--orb2) 48%, var(--orb3) 100%)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>{{c.ask}}</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"history":{"editor":"enum","options":["none","preview"],"default":"none"},"open":{"editor":"enum","options":["none","plan","details"],"default":"none"},"variant":{"editor":"enum","options":["standard","bharat"],"default":"standard"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { plan: undefined, opened: undefined, folded: false, allFunds: false, toast: false }; }
+  renderVals() {
+    var s = this.state, self = this;
+    var R = function (p) { return '₹' + Math.round(p / 100).toLocaleString('en-IN'); };
+    var hi = (this.props.variant ?? 'standard') === 'bharat';
+    var T = function (en, h) { return hi ? h : en; };   // copy only: every branch below keeps its English condition
+    var MONHI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+    // the mode's disclaimer comes from the server in English; its Hindi twin, word for word as lib/advice.ts DISCLAIMER[mode].hi
+    var discHi = function (en) { var EDU = 'सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।';
+      // order matters: the advice-mode line mentions SEBI too, and must never become "from a SEBI-registered adviser" (D-066)
+      return /^Private test/.test(en) ? 'निजी टेस्ट। मुनीम न SEBI-रजिस्टर्ड निवेश सलाहकार है, न AMFI-रजिस्टर्ड म्यूचुअल फ़ंड डिस्ट्रीब्यूटर; कोई कदम उठाने से पहले किसी रजिस्टर्ड सलाहकार से पूछें।' : /^Investment advice from a SEBI-registered adviser/.test(en) ? 'SEBI-रजिस्टर्ड सलाहकार की निवेश सलाह।' : /^Test build on sample data/.test(en) ? 'टेस्ट वर्ज़न, सैंपल डेटा पर। ' + EDU : /^Test build/.test(en) ? 'टेस्ट वर्ज़न। ' + EDU : EDU; };
+    // fund categories and plans come from the engine in English (packages/core classify())
+    var HI_FCAT = { 'Flexi cap': 'फ़्लेक्सी कैप', 'ELSS': 'ELSS', 'Index': 'इंडेक्स', 'Debt': 'डेट फ़ंड', 'Small cap': 'स्मॉल कैप', 'Mid cap': 'मिड कैप', 'Large cap': 'लार्ज कैप', 'Large & mid cap': 'लार्ज और मिड कैप',
+      'Liquid': 'लिक्विड', 'Hybrid': 'हाइब्रिड', 'Arbitrage': 'आर्बिट्राज', 'Gold / silver': 'सोना / चाँदी', 'Equity (other)': 'इक्विटी (अन्य)', 'Sector / theme': 'सेक्टर / थीम', 'Other': 'अन्य' };
+    var HI_PLAN = { 'Regular': 'रेगुलर', 'Direct': 'डायरेक्ट' };
+    var CC = hi ? {   // copy (C is the harvest combo below)
+      backAria: 'निवेश पर वापस', title: 'पोर्टफ़ोलियो एक्स-रे', saveAria: 'यह रिपोर्ट सेव या शेयर करें (जल्द आ रहा है)',
+      aYear: 'सालाना', didHead: 'क्या फ़ायदा हुआ?', preview: 'झलक', noHist: 'अभी देखने को कुछ नहीं। नीचे किसी कार्ड पर कदम उठाएँ, फिर मुनीम हर महीने दिखाएगा कि आपको कितना बचा।',
+      seePlan: 'प्लान देखें',
+      ownHead: 'आपके पास क्या है', ask: 'इस एक्स-रे के बारे में पूछें', askThis: 'मुनीम से इसके बारे में पूछें ›',
+      toast: 'जल्द आ रहा है: इस रिपोर्ट को सेव और शेयर करना। अभी कुछ सेव नहीं हुआ है।', ok: 'ठीक है', planAria: 'प्लान', planTitle: 'एक कदम, दो फ़ायदे', close: 'बंद करें',
+      planIntro: 'रेगुलर प्लान की यूनिट उसी फ़ंड के डायरेक्ट प्लान में ले जाएँ, बस उतनी जितनी इस साल की टैक्स-फ़्री लिमिट में आएँ।',
+      planNote: 'कदम उठाने से पहले जाँचें: ये यूनिट एक साल से पुरानी हैं, इसलिए एग्ज़िट लोड आम तौर पर नहीं लगता (हर फ़ंड के दस्तावेज़ में पक्का कर लें)। बेचकर वापस खरीदने में 1–3 कामकाजी दिन लगते हैं, तब तक आपका पैसा थोड़े समय बाज़ार से बाहर रहता है। नतीजा मुनीम “क्या फ़ायदा हुआ?” में दिखाता है।',
+      walk: 'मुनीम के साथ कदम-दर-कदम समझें'
+    } : {
+      backAria: 'Back to Invest', title: 'Portfolio X-ray', saveAria: 'Save or share this report (coming soon)',
+      aYear: 'a year', didHead: 'Did it work?', preview: 'Preview', noHist: 'Nothing to track yet. Act on a card below and Munim shows what it saved you, month by month.',
+      seePlan: 'See the plan',
+      ownHead: 'What you own', ask: 'Ask about this X-ray', askThis: 'Ask Munim about this ›',
+      toast: 'Coming soon: saving and sharing this report. Nothing has been saved.', ok: 'OK', planAria: 'The plan', planTitle: 'One move, two wins', close: 'Close',
+      planIntro: 'Move regular-plan units to the direct plan of the same fund, only as many as fit this year’s tax-free limit.',
+      planNote: 'Check before you act: these units are over a year old, so exit loads are usually nil (confirm in each fund’s document). Selling and buying back takes 1–3 working days, so your money is briefly out of the market. Munim tracks the result under “Did it work?”.',
+      walk: 'Walk me through it with Munim'
+    };
+    var sum = function (a) { return a.reduce(function (t, x) { return t + x; }, 0); };
+    // ---- inputs: portfolioView() on the sample CAS; insight inputs from FIFO lots (xray_v2_numbers.py); overlap/FD/did-it-work (compute_v3.py) ----
+    var PF = { asOf: '2026-10-15', value: 127828450, cost: 84700000, xirr: 14.2, sipGaps: 0, sells: 0, since: 'Jan 2021',
+      funds: [['Kestrel Flexi Cap', 'Regular', 'Flexi cap', 'equity', 55624980, 16, '2021-01-05', 10, 21.0189, 500625], ['Teak ELSS Tax Saver', 'Regular', 'ELSS', 'equity', 27897843, 14.3, '2021-03-10', 10, 21.0805, 251081],
+        ['Banyan Nifty 50 Index', 'Direct', 'Index', 'equity', 22165405, 13.2, '2022-04-05', 10, 14.265, 0], ['Lotus Short Duration', 'Direct', 'Debt', 'debt', 12896200, 10, '2024-02-12', 10, 12.8962, 0], ['Monsoon Small Cap', 'Regular', 'Small cap', 'equity', 9244022, 7.2, '2023-06-05', 10, 11.6857, 83196]] };
+    var XR = {"regular": {"rows": [{"fund": "Kestrel Flexi Cap", "stValue": 6105438}, {"fund": "Monsoon Small Cap", "stValue": 2509421}, {"fund": "Teak ELSS Tax Saver", "stValue": 0}], "feeTotal": 834902, "ltGainReg": 34351980, "taxIfSwitchAllLT": 2731498, "ltValueReg": 84151980, "feeOnLT": 757368, "paybackMonths": 43.3, "sipReg": 700000, "sipFeeFirstYr": 37800, "paybackYears": 3.6}, "harvest": {"exempt": 12500000, "used": 0, "left": 12500000, "ltGainAll": 39230207, "harvest": 12500000, "taxSavedLater": 1562500, "deadline": "2027-03-31", "daysLeft": 167, "combo": {"gain": 12481723, "value": 24281723, "lots": 26, "feeSavedYr": 218536, "funds": ["Kestrel Flexi Cap", "Monsoon Small Cap"], "futureTax": 1560215}}, "elss": {"fund": "Teak ELSS Tax Saver", "plan": "Regular", "freeValue": 27897843, "freeGain": 12897843, "lockedValue": 0}, "vsIndex": {"Monsoon Small Cap": {"covered": 41, "of": 41, "invested": 8200000, "fundValue": 9244020, "indexValue": 11037278, "diff": -1793258}}};   // xray_v2_numbers.py (FIFO lots, sample CAS)
+    var X3 = {"overlap": {"pairs": [["Banyan", "Teak", 45.0], ["Banyan", "Kestrel", 40.0], ["Kestrel", "Teak", 33.0], ["Banyan", "Monsoon", 0], ["Kestrel", "Monsoon", 0], ["Teak", "Monsoon", 0]], "top5": [["HDFC Bank", 10119578, 3], ["ICICI Bank", 8397733, 3], ["Reliance Industries", 6339179, 3], ["Infosys", 4728161, 3], ["Bharti Airtel", 4059377, 3]], "top5Paise": 33644028, "top5PctOfEquity": 29.3, "in3plus": ["Axis Bank", "Bharti Airtel", "HDFC Bank", "ICICI Bank", "Infosys", "Larsen & Toubro", "Reliance Industries"], "dupPaise": 9974432, "equityPaise": 114932250, "asOf": "Sep 2026 factsheets (synthetic sample)"}, "fd": {"rate": 7.0, "invested": 84700000, "fdValue": 103919504, "actual": 127828450, "extra": 23908946}, "did": {"months": 3, "movedPaise": 24281723, "feeSavedSoFar": 54634, "futureTax": 1560215, "sipDirect": 2100000}};   // xray_v3_numbers.py: overlap (synthetic sample holdings), FD at 7%, did-it-work preview
+    var MODE = 'demo';   // advice mode from the server: only advised shows the named-fund plan (D-051); everyone else gets facts and categories
+    var DISC = 'Test build on sample data. For education only, not investment advice.';   // the mode's disclaimer, from the server
+    var CAS_SRC = 'sample';   // whose CAS: 'sample' (the demo family) or 'yours' (read on this phone)
+    var MISSING = [];   // funds your CAS starts part-way through (7 Nov): left out of the numbers, and named here
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var MIX = [['equity', T('Equity', 'इक्विटी'), 'var(--btn)'], ['hybrid', T('Hybrid', 'हाइब्रिड'), 'var(--mari)'], ['debt', T('Debt', 'डेट फ़ंड'), 'var(--muted)'], ['gold', T('Gold', 'गोल्ड'), 'var(--warn)'], ['other', T('Other', 'अन्य'), 'var(--hair2)']]
+      .map(function (a) { var v = sum(PF.funds.filter(function (f) { return f[3] === a[0]; }).map(function (f) { return f[4]; })); return { v: v, flex: v, fill: a[2], label: a[1] + ' ' + Math.round(v / PF.value * 100) + '%' }; })
+      .filter(function (m) { return m.v > 0; });
+    var named = MODE === 'advised' || MODE === 'private'; // D-066: advice switched on by the owner for this browser // D-051: no fund is named for a move or switch until there's an adviser licence, test builds included
+    var H = XR.harvest, G = XR.regular, E = XR.elss, C = H.combo, O = X3.overlap, FD = X3.fd, DID = X3.did;
+    // the fund compared with an index fund: whichever one has index prices for all its dates (data-driven, any CAS)
+    var vk = Object.keys(XR.vsIndex || {})[0] || null, M = vk ? XR.vsIndex[vk] : null;
+    var first = function (n) { return String(n).split(' ')[0]; };
+    var MISS = MISSING || [];
+    var opened = s.opened !== undefined ? s.opened : ((this.props.open ?? 'none') === 'details' ? { harvest: 1, direct: 1, overlap: 1, samecat: 1, elss: 1, index: 1, bench: 1 } : (this.props.open ?? 'none') === 'plan' ? { harvest: 1, direct: 1 } : {});
+    var opt = function (t, d, badge, best) { return { t: t, d: d, badge: badge, bg: best ? 'var(--tint)' : 'var(--card)', ring: best ? 'inset 0 0 0 1.5px var(--btn)' : 'inset 0 0 0 1px var(--hair)' }; };
+    var bar = function (l, v, max, fill, label) { return { l: l, v: label || R(v), w: Math.round(v / max * 100) + '%', fill: fill }; };
+    var pairMax = 100, top = (O.pairs || []).filter(function (p) { return p[2] > 0; })[0] || null;
+    // one tile per finding, only when its data is there (same conditions as the Invest summary count): a picture, a number, a few
+    // words. Tapping opens one panel under it (D-167).
+    var specs = [], li = function (l, v, ink) { return { l: l, v: v, ink: ink || 'var(--ink)' }; };
+    var usedUnknown = H.usedKnown === false; // units sold this financial year (or a CAS saved before sales were read): how much of the limit is used isn't known
+    var unread = H.usedWhy === 'unread', NOTYET = T('Not checked yet', 'अभी जाँचा नहीं');
+    if (G.feeTotal > 0) { var regs = PF.funds.filter(function (f) { return f[1] === 'Regular'; });
+      specs.push({ id: 'direct', kind: 'fee', v: R(G.feeTotal), t: T('Extra cost of Regular plans', 'रेगुलर प्लान का अतिरिक्त खर्च'), s: T('a year, estimate', 'सालाना, अनुमान'),
+        head: T(regs.length + ' of ' + PF.funds.length + ' funds ' + (regs.length === 1 ? 'is' : 'are') + ' Regular', PF.funds.length + ' में से ' + regs.length + ' फ़ंड रेगुलर'),
+        list: PF.funds.map(function (f) { return li(f[0], hi ? (HI_PLAN[f[1]] || f[1]) : f[1], f[1] === 'Regular' ? 'var(--warn)' : 'var(--muted)'); }),
+        opts: !named ? [] : [].concat(
+            G.sipReg ? [opt(T('New SIPs to direct', 'नई SIP डायरेक्ट में'), T('Stops commission from the next instalment. Nothing to sell.', 'अगली किस्त से कमीशन बंद। कुछ बेचना नहीं।'), T('START HERE', 'यहाँ से शुरू'), true)] : [],
+            C.lots && !usedUnknown ? [opt(T('Move ' + R(C.value) + ' within the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर ' + R(C.value) + ' ले जाएँ'), T('Long-term units of ' + C.funds.join(' and ') + ': no tax, about ' + R(C.feeSavedYr) + ' a year less.', C.funds.join(' और ') + ' की लॉन्ग-टर्म यूनिट: कोई टैक्स नहीं, सालाना लगभग ' + R(C.feeSavedYr) + ' कम।'), T('NO TAX', 'टैक्स नहीं'), true)] : [],
+            G.ltValueReg ? [opt(T('Move all long-term units (' + R(G.ltValueReg) + ')', 'सारी लॉन्ग-टर्म यूनिट ले जाएँ (' + R(G.ltValueReg) + ')'), usedUnknown ? T('Tax not checked yet. Saves about ' + R(G.feeOnLT) + ' a year in fees.', 'टैक्स अभी जाँचा नहीं। फ़ीस में सालाना लगभग ' + R(G.feeOnLT) + ' की बचत।') : T('Tax about ' + R(G.taxIfSwitchAllLT) + ' now; saves about ' + R(G.feeOnLT) + ' a year' + (G.paybackYears ? '; pays back in about ' + G.paybackYears + ' years.' : '.'), 'अभी लगभग ' + R(G.taxIfSwitchAllLT) + ' टैक्स; सालाना लगभग ' + R(G.feeOnLT) + ' बचत' + (G.paybackYears ? '; करीब ' + G.paybackYears + ' साल में भरपाई।' : '।')), T('LATER', 'बाद में'), false)] : []),
+        note: T('Compared with the direct plan of the same fund. Estimate: 0.9% a year for equity funds, less for others. Switching counts as a sale: tax and exit load can apply.', 'उसी फ़ंड के डायरेक्ट प्लान के मुकाबले। अनुमान: इक्विटी फ़ंड में 0.9% सालाना, बाकी में कम। बदलना बेचना माना जाता है: टैक्स और एग्ज़िट लोड लग सकता है।') }); }
+    if (H.harvest > 0) specs.push({ id: 'harvest', kind: 'tax', v: usedUnknown ? NOTYET : R(H.left), t: usedUnknown ? T('Tax-free gains limit', 'टैक्स-फ़्री लिमिट') : T('Tax-free limit left', 'टैक्स-फ़्री लिमिट बाकी'),
+        s: usedUnknown ? (unread ? T('Add your CAS again', 'अपना CAS फिर से जोड़ें') : T('You sold units this year', 'इस साल यूनिट बेची हैं')) : T('till 31 March', '31 मार्च तक'),
+        head: T('Tax-free gains, each year', 'टैक्स-फ़्री फ़ायदा, हर साल'),
+        list: [li(T('Limit', 'लिमिट'), R(H.exempt)), li(T('Used, from this CAS', 'इस CAS के हिसाब से इस्तेमाल'), usedUnknown ? NOTYET : R(H.used)), li(T('Your long-term gains, debt funds left out', 'आपका लॉन्ग-टर्म फ़ायदा, डेट फ़ंड छोड़कर'), R(H.ltGainAll))],
+        note: T('For equity funds and shares together, held over a year. Munim can’t see your shares. Above the limit: 12.5% tax, plus cess.', 'एक साल से ज़्यादा रखे इक्विटी फ़ंड और शेयर, दोनों मिलाकर। मुनीम आपके शेयर नहीं देख सकता। लिमिट से ऊपर: 12.5% टैक्स और सेस।'),
+        hasPlan: named && C.lots > 0 && !usedUnknown });
+    var isSample = /sample/i.test(O.asOf || '');
+    if (top) specs.push({ id: 'overlap', kind: 'same', v: top[2] + '%', t: T('Same stocks', 'एक जैसे शेयर'), s: top[0] + ' + ' + top[1], head: T('Stocks in common', 'एक जैसे शेयर'),
+        bars: O.pairs.filter(function (p) { return p[2] > 0; }).map(function (p) { return bar(p[0] + ' + ' + p[1], p[2], pairMax, p[2] >= 40 ? 'var(--warn)' : 'var(--btn)', p[2] + '%'); }),
+        note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : T('From each fund’s monthly portfolio disclosure.', 'हर फ़ंड की हर महीने जारी होने वाली होल्डिंग लिस्ट से।') });
+    // same kind of fund (3 Nov): a stand-in for overlap when the funds' own holdings aren't known; every kind is on the tile, not only the first
+    var SC = (X3 && X3.sameCat) || [], HI_KIND = { 'Flexi cap': 'फ़्लेक्सी कैप', 'Large cap': 'लार्ज कैप', 'Mid cap': 'मिड कैप', 'Small cap': 'स्मॉल कैप', 'ELSS': 'ELSS', 'Multi cap': 'मल्टी कैप' };
+    var kindN = function (c) { return c.funds.length + ' ' + (hi ? (HI_KIND[c.category] || HI_FCAT[c.category] || c.category) : c.category === 'ELSS' ? 'ELSS' : c.category.toLowerCase()); };
+    if (!top && SC.length) specs.push({ id: 'samecat', kind: 'same', v: R(sum(SC.map(function (c) { return c.value; }))), t: T('In similar funds', 'एक जैसे फ़ंड में'), s: SC.map(kindN).join(' · '), head: T('Funds of the same kind', 'एक ही तरह के फ़ंड'),
+        list: SC.map(function (c) { return li(c.funds.join(' + '), R(c.value)); }),
+        note: T('They often own the same companies. Munim can’t see their stocks yet.', 'इनमें अक्सर एक जैसी कंपनियाँ होती हैं। मुनीम अभी इनके शेयर नहीं देख सकता।') });
+    var EA = XR.elssAll || (E ? [E] : []), eFree = sum(EA.map(function (e) { return e.freeValue; })), eLock = sum(EA.map(function (e) { return e.lockedValue; }));
+    if (eFree > 0) specs.push({ id: 'elss', kind: 'lock', v: R(eFree), t: T('Tax saver unlocked', 'टैक्स-सेवर खुला'), s: eLock > 0 ? T(R(eLock) + ' still locked', R(eLock) + ' अभी लॉक') : T('3 years over', '3 साल पूरे'), head: T('ELSS: each instalment locks for 3 years', 'ELSS: हर किस्त 3 साल लॉक'),
+        list: [].concat.apply([], EA.map(function (e) { return [].concat(e.freeValue > 0 ? [li(e.fund, T(R(e.freeValue) + ' open', R(e.freeValue) + ' खुला'))] : [], e.lockedValue > 0 ? [li(e.fund, T(R(e.lockedValue) + ' locked', R(e.lockedValue) + ' लॉक'), 'var(--muted)')] : []); })),
+        note: T('Open units can be sold any time; there is no deadline. Gains can be taxed when sold.', 'खुली यूनिट कभी भी बेची जा सकती हैं; कोई आख़िरी तारीख़ नहीं। बेचने पर फ़ायदे पर टैक्स लग सकता है।') });
+    var tiles = specs.map(function (c, i) { var op = !!opened[c.id];
+      return Object.assign({ list: [], bars: [], opts: [], note: '', hasPlan: false, isFee: c.kind === 'fee', isTax: c.kind === 'tax', isSame: c.kind === 'same', isLock: c.kind === 'lock',
+        open: op, rot: op ? 'rotate(180deg)' : 'none', ring: op ? '0 0 0 2px var(--btn)' : '0 0 0 1px var(--hair)', span: i === specs.length - 1 && i % 2 === 0 ? '1 / -1' : 'auto', size: c.v === NOTYET ? '16px' : '20px',
+        dash: usedUnknown ? '6 5' : Math.round(H.left / H.exempt * 1005) / 10 + ' 101', ringInk: usedUnknown ? 'var(--muted)' : 'var(--btn)',
+        toggle: function () { var o = {}; if (!op) o[c.id] = 1; self.setState({ opened: o }); } }, c); }); // one open at a time
+    var tileRows = []; tiles.forEach(function (t, i) { if (i % 2 === 0) tileRows.push({ tiles: [], panels: [] }); var r = tileRows[tileRows.length - 1]; r.tiles.push(t); if (t.open) r.panels.push(t); });
+    // against its index (3 Nov; D-166 names it): each active equity fund's bar, with a line where its index fund stands. Same money, same dates
+    var BN = XR.bench && XR.bench.rows && XR.bench.rows.length ? XR.bench : null,
+      BS = { nifty50: ['Nifty 50', 'निफ़्टी 50'], nifty500: ['Nifty 500', 'निफ़्टी 500'], midcap150: ['Midcap 150', 'मिडकैप 150'], smallcap250: ['Smallcap 250', 'स्मॉलकैप 250'] };
+    var BR = BN ? BN.rows.slice().sort(function (a, b) { return Math.abs(b.diff) - Math.abs(a.diff); }) : [], shut = !!s.folded, bopen = !!opened.bench && !shut, beat = BR.filter(function (r) { return r.diff > 0; }).length;
+    var pc = function (x) { return x == null ? '–' : (x < 0 ? '−' : '') + Math.abs(x) + '%'; }, pcts = [].concat.apply([0], BR.map(function (r) { return [r.fundPct || 0, r.benchPct || 0]; }));
+    // one scale for every bar, from zero; when something fell, zero moves right so the fall is drawn to its left
+    var lo = Math.min.apply(null, pcts) * 1.05, hiP = Math.max(Math.max.apply(null, pcts), lo < 0 ? 0 : 1) * 1.05, at = function (x) { return Math.round((x - lo) / (hiP - lo) * 1000) / 10; };
+    var foldBack = function (e) { var el = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('section') : null; if (el) setTimeout(function () { el.scrollIntoView({ block: 'nearest' }); }, 0); };
+    var V0 = PF.value, K0 = PF.cost, gain0 = V0 - K0, fdV = FD.fdValue, big = Math.max(V0, K0, fdV || 0) || 1, w = function (x) { return Math.round(x / big * 1000) / 10 + '%'; };
+    var held = PF.funds.filter(function (f) { return f[2] === 'Index'; }); // the index fund you hold is the one compared with, so name it
+    var plainMax = M ? Math.max(M.invested, M.fundValue, M.indexValue) : 1, FN = 5, allFunds = PF.funds.slice().sort(function (a, b) { return b[4] - a[4]; }), restF = allFunds.length > FN + 1 ? allFunds.slice(FN) : [];
+    var hist = (this.props.history ?? 'none') === 'preview';
+    var planOpen = named && !usedUnknown && (s.plan !== undefined ? s.plan : (this.props.open ?? 'none') === 'plan'); // D-051: the plan sheet names funds, amounts and steps, so only with a licence
+    var d = {
+      // your money: what you put in and what it grew, as one bar; the same money in an FD, on the same scale
+      total: R(V0), hasXirr: PF.xirr != null, xirr: pc(PF.xirr), heroInk: PF.xirr < 0 ? 'var(--warn)' : 'var(--ink)', moneyW: w(Math.max(V0, K0)), putW: Math.round(Math.min(V0, K0) / Math.max(V0, K0, 1) * 1000) / 10 + '%',
+      grewFill: gain0 < 0 ? 'var(--warn)' : 'var(--btn)', putL: PF.sells ? T('Cost of units held', 'अभी की यूनिट की लागत') : T('You put in', 'आपने लगाए'), put: R(K0), grewL: gain0 < 0 ? T('Down', 'घटे') : T('Grew', 'बढ़े'), grew: R(Math.abs(gain0)), grewInk: gain0 < 0 ? 'var(--warn)' : 'var(--ink)',
+      hasFd: fdV > 0, fdW: w(fdV || 0), fdL: T('In a 7% FD, same dates, before tax', '7% FD में, वही तारीख़ें, टैक्स से पहले'), fd: R(fdV || 0), moneyAria: T('Your money', 'आपका पैसा'),
+      hasVs: !!BN, vsHead: T('Funds vs their index', 'फ़ंड बनाम इंडेक्स'), vsScore: T(beat + ' of ' + BR.length + ' ahead', BR.length + ' में से ' + beat + ' आगे'), unfolded: !shut, foldRot: shut ? 'none' : 'rotate(180deg)', vsOpen: bopen,
+      // the title folds the card and stays in reach while a long list scrolls; folding brings the card back into view (D-166)
+      toggleFold: function (e) { if (!shut) foldBack(e); self.setState({ folded: !shut, opened: {} }); }, toggleVs: function (e) { if (bopen) foldBack(e); self.setState({ opened: bopen ? {} : { bench: 1 } }); },
+      vsMore: bopen ? T('Show less', 'कम दिखाएँ') : BR.length > 3 ? T('See all ' + BR.length + ' funds', 'सभी ' + BR.length + ' फ़ंड देखें') : T('How this is worked out', 'हिसाब देखें'),
+      vsPast: T('Yearly return, on your dates in each fund. Past, not a forecast.', 'सालाना रिटर्न, हर फ़ंड में आपकी तारीख़ों पर। बीता हुआ, अनुमान नहीं।') + (CAS_SRC === 'yours' ? '' : T(' Made-up funds, real index prices.', ' काल्पनिक फ़ंड, असली इंडेक्स भाव।')),
+      pairs: (bopen ? BR : BR.slice(0, 3)).map(function (r) { var gap = (r.diff < 0 ? '−' : '+') + R(Math.abs(r.diff)), ix = T(BS[r.bench][0], BS[r.bench][1]);
+        return { name: r.fund, gap: gap, ink: r.diff < 0 && r.fundPct !== r.benchPct ? 'var(--warn)' : 'var(--ink)', fund: pc(r.fundPct), index: ix + ' ' + pc(r.benchPct), fundX: at(Math.min(r.fundPct || 0, 0)) + '%', fundW: Math.round((at(Math.max(r.fundPct || 0, 0)) - at(Math.min(r.fundPct || 0, 0))) * 10) / 10 + '%', fill: r.fundPct < 0 ? 'var(--warn)' : 'var(--btn)', hasIndex: r.benchPct != null, indexX: at(r.benchPct || 0) + '%',
+          aria: T(r.fund + ' vs ' + ix + ': ' + pc(r.fundPct) + ' against ' + pc(r.benchPct) + ' a year, ' + gap, r.fund + ' बनाम ' + ix + ': सालाना ' + pc(r.fundPct) + ' और ' + pc(r.benchPct) + ', ' + gap) }; }),
+      vsNotes: !BN ? [] : [T('Same money, same dates, in an index fund. So one index can show different returns.', 'वही पैसा, वही तारीख़ें, इंडेक्स फ़ंड में। इसलिए एक ही इंडेक्स के रिटर्न अलग दिख सकते हैं।'),
+          T('Large cap: Nifty 50. Mid cap: Midcap 150. Small cap: Smallcap 250. Other diversified equity: Nifty 500. Index, sector, theme and international funds aren’t compared.', 'लार्ज कैप: निफ़्टी 50। मिड कैप: मिडकैप 150। स्मॉल कैप: स्मॉलकैप 250। बाकी डाइवर्सिफ़ाइड इक्विटी: निफ़्टी 500। इंडेक्स, सेक्टर, थीम और विदेशी फ़ंड की तुलना नहीं होती।'),
+          T('Munim picks the index for each kind, so it can differ from the fund’s official benchmark. Index fund prices are after its own small fee.', 'हर तरह के फ़ंड का इंडेक्स मुनीम चुनता है, इसलिए वह फ़ंड के आधिकारिक बेंचमार्क से अलग हो सकता है। इंडेक्स फ़ंड की क़ीमत उसकी अपनी छोटी फ़ीस के बाद है।')]
+        .concat(BN.noData && BN.noData.length ? [T(BN.noData.join(', ') + ': index prices weren\'t available, so not compared.', BN.noData.join(', ') + ': इंडेक्स की क़ीमतें नहीं मिलीं, इसलिए तुलना नहीं।')] : [])
+        .concat(BN.notCovered.length ? [T(BN.notCovered.join(', ') + ': bought before the index fund\'s history starts, so not compared.', BN.notCovered.join(', ') + ': इंडेक्स फ़ंड का इतिहास शुरू होने से पहले खरीदे गए, इसलिए तुलना नहीं।')] : []),
+      // no index prices: a fund against an index fund you hold, on its own dates
+      noIndex: !BN && !!(XR.bench && (XR.bench.noData || []).concat(XR.bench.notCovered || []).length), noIndexNote: T('Funds vs their index: not checked yet, index prices weren’t available for your dates.', 'फ़ंड बनाम इंडेक्स: अभी जाँचा नहीं, आपकी तारीख़ों के इंडेक्स भाव नहीं मिले।'),
+      hasPlain: !BN && !!M, plainHead: M ? vk + (M.diff < 0 ? T(': ' + R(-M.diff) + ' behind an index fund', ': इंडेक्स फ़ंड से ' + R(-M.diff) + ' पीछे') : T(': ' + R(M.diff) + ' ahead of an index fund', ': इंडेक्स फ़ंड से ' + R(M.diff) + ' आगे')) : '',
+      plain: !M ? [] : [[T('You put in', 'आपने लगाए'), M.invested, 'var(--hair2)', 'none'], [T(first(vk) + ' now', first(vk) + ' अभी'), M.fundValue, 'var(--btn)', 'none'], [held.length === 1 ? held[0][0] : T('Index fund', 'इंडेक्स फ़ंड'), M.indexValue, 'transparent', 'inset 0 0 0 1.5px var(--muted)']].map(function (b) { return { l: b[0], v: R(b[1]), w: Math.round(b[1] / plainMax * 100) + '%', fill: b[2], ring: b[3] }; }),
+      plainPast: T('Same dates. Past, not a forecast.', 'वही तारीख़ें। बीता हुआ, अनुमान नहीं।') + (CAS_SRC === 'yours' ? '' : T(' Made-up funds.', ' काल्पनिक फ़ंड।')),
+      hasTiles: tiles.length > 0, lookHead: T('Worth a look', 'देखने लायक'), tileRows: tileRows,
+      did: [{ what: T('Moved ' + R(DID.movedPaise) + ' to direct plans', R(DID.movedPaise) + ' डायरेक्ट प्लान में ले गए'), when: T(DID.months + ' months ago · plan fees', DID.months + ' महीने पहले · प्लान फ़ीस'), v: T(R(DID.feeSavedSoFar) + ' less fees so far', 'अब तक ' + R(DID.feeSavedSoFar) + ' कम फ़ीस') },
+        { what: T('Booked gains inside the tax-free limit', 'टैक्स-फ़्री लिमिट के अंदर फ़ायदा बुक किया'), when: T('same move · tax-free limit', 'वही कदम · टैक्स-फ़्री लिमिट'), v: T(R(DID.futureTax) + ' less tax later', 'आगे ' + R(DID.futureTax) + ' कम टैक्स') },
+        { what: T('SIPs now go to direct plans', 'SIP अब डायरेक्ट प्लान में जाती हैं'), when: T('since then', 'तब से'), v: T(R(DID.sipDirect) + ' commission-free', R(DID.sipDirect) + ' बिना कमीशन') }],
+      mixLabel: MIX.map(function (m) { return m.label; }).join(' · ') + (MISS.length ? T(' · ' + MISS.length + ' not included', ' · ' + MISS.length + ' शामिल नहीं') : ''), // 7 Nov: multi-asset funds were labelled debt
+      hasMissing: MISS.length > 0,
+      missingNote: T('Not included: ' + MISS.join(', ') + '. Your CAS starts after you first bought ' + (MISS.length === 1 ? 'it' : 'them') + ', so cost and returns can’t be worked out. Add a detailed CAS from your first investment to include ' + (MISS.length === 1 ? 'it' : 'them') + '.', 'शामिल नहीं: ' + MISS.join(', ') + '। आपका CAS पहली ख़रीद के बाद से शुरू होता है, इसलिए लागत और रिटर्न नहीं निकलते। ' + (MISS.length === 1 ? 'इसे' : 'इन्हें') + ' जोड़ने के लिए पहले निवेश से डिटेल्ड CAS जोड़ें।'),
+      // what you own: the biggest five as bars of the whole, the rest one tap away
+      funds: (restF.length && !s.allFunds ? allFunds.slice(0, FN) : allFunds).map(function (f) { var g = f[10];
+        return { name: f[0], value: R(f[4]), w: Math.round(f[4] / PF.value * 1000) / 10 + '%', gain: g == null ? '' : (g >= 0 ? '+' : '−') + R(Math.abs(g)), gainInk: g != null && g < 0 ? 'var(--warn)' : 'var(--ink2)' }; }),
+      hasMoreFunds: restF.length > 0, fundsOpen: !!s.allFunds, toggleFunds: function () { self.setState({ allFunds: !s.allFunds }); }, moreFunds: s.allFunds ? T('Show less', 'कम दिखाएँ') : T(restF.length + ' more funds · ' + R(sum(restF.map(function (f) { return f[4]; }))), restF.length + ' और फ़ंड · ' + R(sum(restF.map(function (f) { return f[4]; })))),
+      steps: [
+        { n: '1', t: T('Pick the oldest units', 'सबसे पुरानी यूनिट चुनें'), d: T(C.lots + ' SIP instalments in ' + C.funds.join(' and ') + ', worth ' + R(C.value) + ', with ' + R(C.gain) + ' of gains: just under the ' + R(H.exempt) + ' limit.', C.funds.join(' और ') + ' में ' + C.lots + ' SIP किस्तें, कीमत ' + R(C.value) + ', फ़ायदा ' + R(C.gain) + ': ' + R(H.exempt) + ' की लिमिट से थोड़ा कम।') },
+        { n: '2', t: T('Switch them to the direct plan', 'इन्हें डायरेक्ट प्लान में स्विच करें'), d: T('Ask the fund house (or your app) for a switch from the regular to the direct plan of the same fund.', 'फ़ंड हाउस (या अपने app) से उसी फ़ंड के रेगुलर से डायरेक्ट प्लान में स्विच करने को कहें।') },
+        { n: '3', t: T('Point your SIPs at direct', 'SIP डायरेक्ट में करें'), d: T('Stop the regular-plan SIPs and start the same amounts in the direct plans.', 'रेगुलर प्लान की SIP बंद करें और उतनी ही रक़म की SIP डायरेक्ट प्लान में शुरू करें।') },
+        { n: '4', t: T('Repeat next April', 'अगले अप्रैल फिर करें'), d: T('A fresh ' + R(H.exempt) + ' limit every financial year.', 'हर साल (अप्रैल–मार्च) ' + R(H.exempt) + ' की नई लिमिट।') } ],
+      outcome: [{ v: '₹0', l: T('tax now', 'अभी टैक्स') }, { v: R(C.futureTax), l: T('less tax later', 'आगे कम टैक्स') }, { v: R(C.feeSavedYr), l: T('a year in fees', 'फ़ीस में सालाना बचत') }]
+    };
+    var casDate = (+PF.asOf.slice(8, 10)) + ' ' + (hi ? MONHI : MON)[+PF.asOf.slice(5, 7) - 1];
+    return { theme: this.props.theme ?? 'light', disc: hi ? discHi(DISC) : DISC, c: CC, seePlan: CC.seePlan, d: d, planOpen: planOpen,
+      casLine: CAS_SRC === 'yours' ? T('Your CAS of ' + casDate + ' · read on your phone', 'आपका CAS, ' + casDate + ' · फ़ोन पर ही पढ़ा गया') : T('Sample CAS of ' + casDate, 'नमूना CAS, ' + casDate),
+      casCta: CAS_SRC === 'yours' ? T('Holdings look wrong? Add a newer statement ›', 'होल्डिंग गलत दिख रही हैं? नया स्टेटमेंट जोड़ें ›') : T('Add your CAS ›', 'अपना CAS जोड़ें ›'), isMine: CAS_SRC === 'yours', hasHistory: hist, noHistory: !hist, toast: !!s.toast,
+      saveReport: function () { self.setState({ toast: true }); }, hideToast: function () { self.setState({ toast: false }); },
+      openPlan: function () { self.setState({ plan: true }); }, closePlan: function () { self.setState({ plan: false }); } };
+  }
+}
+</script>
+</body>
+</html>
