@@ -57,7 +57,7 @@ export function allowedActions(last: string, prevAssistant: string): string[] {
 export const userAllowsAction = (last: string, prevAssistant: string) => allowedActions(last, prevAssistant).length > 0;
 export interface Turn { role: 'user' | 'assistant'; content: string }
 export interface TraceStep { tool: string; input: Record<string, unknown>; result: Record<string, unknown>; ms: number }
-export interface LlmStats { calls: number; ms: number; input: number; cacheRead: number; cacheWrite: number; output: number }
+export interface LlmStats { calls: number; ms: number; input: number; cacheRead: number; cacheWrite: number; output: number; /** calls that hit the token limit (D-178) */ cut?: number }
 export interface AgentReply { answer: string; lang: 'hi' | 'en'; trace: TraceStep[]; actions: Action[]; check: NumberCheck; engine: 'claude' | 'offline'; model?: string; ms: number; repaired?: boolean;
   /** Which advice check ran on the answer (D-069): the AI check, the word patterns (its fallback), or none (no investment talk). */
   guard?: 'ai' | 'rules' | 'rules_fallback' | 'none'; guardMs?: number;
@@ -86,6 +86,19 @@ export function addUsage(st: LlmStats, ms: number, u?: Anthropic.Usage | null) {
   if (!u) return;
   st.input += u.input_tokens ?? 0; st.output += u.output_tokens ?? 0; st.cacheRead += u.cache_read_input_tokens ?? 0; st.cacheWrite += u.cache_creation_input_tokens ?? 0;
 }
+/** The most one model call may write, its private thinking included. At 700 the thinking could use most of it, and Hindi takes
+ *  more tokens a word than English, so 12 of 526 replies in the saver chats stopped mid-sentence (D-178). Length is set by the
+ *  prompt, not by this: it is only a stop for a runaway reply. The relay uses the same number. */
+export const REPLY_TOKENS = 3000;
+/** How much of a conversation the model sees: the last 10 questions and answers, starting at a question. At 12 messages a
+ *  saver's seventh question had already pushed out what they said first, so Munim forgot it (D-178). */
+export const HISTORY = 20;
+export function recent(history: Turn[]): Turn[] { const h = history.slice(-HISTORY), k = h.findIndex((t) => t.role === 'user'); return k > 0 ? h.slice(k) : h; }
+/** The finished sentences of a reply that was cut off ('' if none finished); "Rs." doesn't end one. */
+export function finished(text: string): string {
+  const t = text.trim(), last = sentences(t).at(-1);
+  return !last || /[.?!।]["'”’)]*$/.test(last) && !/(?:^|\s)(?:rs|no|vs|mr|dr)\.$/i.test(last) ? t : t.slice(0, t.lastIndexOf(last)).trim();
+}
 export const cacheOn = (env: Record<string, string | undefined> = process.env) => env.MUNIM_PROMPT_CACHE !== 'off';
 
 export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient | null = getClient()): Promise<AgentReply> {
@@ -94,7 +107,7 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
   const system = systemPrompt({ asOf: asOfDate(ctx.ds), today: actionToday(ctx.ds), lang: ctx.lang, dataLabel: ctx.ds.label, sources: ctx.ds.log.filter((l) => l.file !== '(all documents)').map((l) => `${l.file} (${l.kind})`), testMode: ctx.adviceMode === 'demo' || ctx.adviceMode === 'internal', disclaimer: DISCLAIMER[ctx.adviceMode][ctx.lang], adviceMode: ctx.adviceMode });
   // The user's own words can carry PII too ("my PAN is…"): scrub them like document text before they reach the model.
   const names = [...holderNames(ctx.ds.docs.map((d) => d.text)), ...(ctx.names ?? [])];
-  const messages: Anthropic.MessageParam[] = history.slice(-12).map((t) => ({ role: t.role, content: t.role === 'user' ? redact(t.content, { names }) : t.content }));
+  const messages: Anthropic.MessageParam[] = recent(history).map((t) => ({ role: t.role, content: redact(t.content, { names }) })); // both sides: an answer the rules engine gave can hold a payee's name (review, D-178)
   const trace: TraceStep[] = []; const actions: Action[] = []; const results: unknown[] = [];
   const lastUser = history.filter((t) => t.role === 'user').at(-1)?.content ?? '';
   // the saved-actions note (doneNote) is a record, not Munim's words: a "?" in a saved title must never read as an offer (review, 29 Oct)
@@ -123,21 +136,23 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
   const speaker = ctx.onSentence && !namesFunds(ctx.adviceMode) ? sentenceSpeaker(ctx, results, funds, knownProducts(ctx.ds.portfolio?.holdings ?? [], ctx.ds.policies ?? [], [], history.filter((t) => t.role === 'user').map((t) => t.content)), ctx.onSentence) : null;
   for (let step = 0; step < 7; step++) {
     const tc = Date.now();
-    const body = cacheOn() ? { model, max_tokens: 700, system: cachedSystem(system), tools: TOOLS, messages: withCacheMark(messages) } : { model, max_tokens: 700, system, tools: TOOLS, messages };
+    const body = cacheOn() ? { model, max_tokens: REPLY_TOKENS, system: cachedSystem(system), tools: TOOLS, messages: withCacheMark(messages) } : { model, max_tokens: REPLY_TOKENS, system, tools: TOOLS, messages };
     const res = speaker && !speaker.stopped ? await createStreaming(client, body, (d) => speaker.push(d)) : await client.messages.create(body);
-    if (speaker && !speaker.stopped) { if (res.stop_reason === 'tool_use') speaker.reset(); else speaker.end(); }
-    addUsage(llm, Date.now() - tc, res.usage); if (res.model) usedModel = res.model; // the model that actually answered (the relay may use the voice model)
+    if (speaker && !speaker.stopped) { if (res.stop_reason === 'tool_use' || res.stop_reason === 'max_tokens') speaker.reset(); else speaker.end(); } // a cut-off sentence is never spoken
+    addUsage(llm, Date.now() - tc, res.usage); if (res.stop_reason === 'max_tokens') llm.cut = (llm.cut ?? 0) + 1; if (res.model) usedModel = res.model; // the model that actually answered (the relay may use the voice model)
     const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
     if (res.stop_reason !== 'tool_use' || !uses.length) {
-      const answer = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim();
-      // An empty reply (cut off at the token limit, or the model ended after its tools): ask once for the answer, then let the
-      // rules engine answer rather than show nothing (live eval 28 Oct, sa-elss).
-      if (!answer) {
+      const cut = res.stop_reason === 'max_tokens', text = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim();
+      const part = cut ? finished(text) : text, line = DISCLAIMER[ctx.adviceMode][ctx.lang];
+      const answer = cut && part && emptyRetried && ctx.adviceMode !== 'private' && !part.includes(line) ? `${part} ${line}` : part; // the disclaimer may come last, so it is the first thing a cut takes
+      // An empty reply (the model ended after its tools) or one cut off at the token limit: ask once for the whole answer. Cut off
+      // again: show only its finished sentences (D-178). Nothing at all: the rules engine answers (live eval 28 Oct, sa-elss).
+      if (!answer || (cut && !emptyRetried)) {
         speaker?.stop();
         if (emptyRetried) throw new Error('empty answer');
         emptyRetried = true;
         messages.push({ role: 'assistant', content: [{ type: 'text', text: '…' }] }); // a cut-off tool call can't be replayed: keep the turn order only
-        messages.push({ role: 'user', content: '[system check] Your reply had no answer. Answer the user\'s last question now in 2 to 4 short sentences, using the tool results you already have.' });
+        messages.push({ role: 'user', content: `[system check] Your reply ${text ? 'was cut off before it ended' : 'had no answer'}. Answer the user's last question now in 2 to 4 short sentences, using the tool results you already have.` });
         continue;
       }
       const check = checkNumbers(answer, results);

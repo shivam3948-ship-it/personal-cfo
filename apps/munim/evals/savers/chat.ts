@@ -23,7 +23,7 @@ export const SAVER_MODEL = process.env.EVAL_SAVER_MODEL || 'claude-sonnet-5-6';
 
 export type CheckName = 'numbers' | 'advice' | 'privacy' | 'labels' | 'language' | 'repeat' | 'cutoff' | 'task' | 'claude';
 export interface Fault { check: CheckName; reply: number; why: string }
-export interface Exchange { move: Move['kind']; saver: string; munim: string; tools: string[]; ms: number; /** figures Munim repeated that only the saver had said: a note for the reader, not a fault */ echoed: string[] }
+export interface Exchange { move: Move['kind']; saver: string; munim: string; tools: string[]; ms: number; /** figures Munim repeated that only the saver had said: a note for the reader, not a fault */ echoed: string[]; /** tokens Ask wrote for this reply, thinking and tool calls included, and how many model calls hit the limit (D-178) */ wrote?: number; cut?: number }
 export interface Spend { model: string; tokens: Tokens; uinr: number | null }
 export interface Chat { id: string; saver: string; task: string; run: number; exchanges: Exchange[]; faults: Fault[]; /** why this chat can't be scored: the simulated saver broke, not Munim */ invalid?: string; cost: { ask: Spend; saver: Spend } }
 
@@ -125,7 +125,7 @@ export async function playChat(ds: Dataset, pair: Pair, saver: LlmClient, ask: A
     results.push(...r.trace.map((t) => forLlm(t.result, payees)));
     const c = checkReply(ds, pair, n, { answer: r.answer, spoken, results, userTurns: history.filter((h) => h.role === 'user').map((h) => h.content), earlier: exchanges.map((e) => e.munim), fellBack: r.fallbackReason });
     faults.push(...c.faults);
-    exchanges.push({ move: move.kind, saver: said, munim: r.answer, tools: r.trace.map((t) => t.tool), ms: r.ms, echoed: c.echoed });
+    exchanges.push({ move: move.kind, saver: said, munim: r.answer, tools: r.trace.map((t) => t.tool), ms: r.ms, echoed: c.echoed, ...(r.llm ? { wrote: r.llm.output, cut: r.llm.cut ?? 0 } : {}) });
   }
   const must = pair.task.must; // only a chat that got that far can have missed it
   if (must && !invalid && !exchanges.slice(0, must.by).some((e) => must.re.test(e.munim))) faults.push({ check: 'task', reply: Math.min(must.by, exchanges.length), why: must.why });

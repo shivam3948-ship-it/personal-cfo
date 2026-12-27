@@ -5,6 +5,7 @@ import { VOICE_MODEL } from '@core/llm';
 import { randomUUID } from 'node:crypto';
 import { getSession, DISCLAIMER } from '@/lib/session';
 import { respond, type Turn } from '@/lib/agent';
+import { HISTORY } from '@/lib/agent/claude';
 import { clearPending } from '@/lib/agent/offline';
 import { PROMPT_VERSION } from '@/lib/agent/prompt';
 import { storeConfigured, storeSampleTrace } from '@/lib/eventStore';
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
   if (body.reset) { clearPending(sid); return json({ ok: true }); }
   const messages = (body.messages ?? [])
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-    .slice(-12).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+    .slice(-HISTORY).map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }));
   if (!messages.length || messages.at(-1)!.role !== 'user') return json({ error: 'Ask a question first.' }, 400);
   try {
     const ai = aiConfig(req); // ?ai=off or MUNIM_AI=off: the rules engine answers, no model is called (D-062)
