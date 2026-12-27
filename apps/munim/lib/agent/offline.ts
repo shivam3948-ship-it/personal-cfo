@@ -1,5 +1,8 @@
 // Rule-based fallback agent: no LLM, same tools, bilingual templates. Keeps the demo alive with no network or API key.
 import { committedOf } from '@/lib/spendCard';
+import { refuses } from './consent';
+import { fraudAnswer } from './fraud';
+import { dropRepeatOffers, offeredKinds, withoutDeclined } from './offers';
 import { runTool, actionToday, hasBank, type ToolCtx } from './tools';
 import { checkNumbers } from '@core/agent/guard';
 import { parseAmountRupees } from '@core/agent/lang';
@@ -172,9 +175,12 @@ export function goalDate(text: string, from: string): { date: string; words: str
   return date ? { date, words } : null;
 }
 
+/** "ok, don't draft it" opens like a yes and isn't one; "haan, kyun nahi" is. */
+const TURNS_DOWN = /\b(?:don[’']?t|do not|not now|leave it|skip|mat|nahi+n?|rehne)\b|मत|नहीं|रहने/i, YES_ANYWAY = /kyu?n?\s*nahi|क्यों\s*नहीं/i;
+
 export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentReply> {
   const t0 = Date.now();
-  const text = history.filter((t) => t.role === 'user').at(-1)?.content ?? '';
+  const { rest: text, declined } = withoutDeclined(history.filter((t) => t.role === 'user').at(-1)?.content ?? '');
   const hi = ctx.lang === 'hi';
   const trace: TraceStep[] = []; const actions: Action[] = []; const results: unknown[] = [];
   const call = async (tool: string, input: Record<string, unknown> = {}) => {
@@ -186,15 +192,19 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   const disc = () => ' ' + say(DISCLAIMER[ctx.adviceMode].hi, DISCLAIMER[ctx.adviceMode].en); // D-051: every recommendation carries it
   const d = (iso?: string | null) => (iso ? spokenDate(iso, ctx.lang) : '');
   let answer = ''; let next: Pending = null;
-  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6;
+  const loose = /^\s*(haan|han|haa|yes|yeah|ok|okay|sure|ji|theek|thik|हाँ|हां|जी|ठीक)\b/i.test(text) && text.trim().split(/\s+/).length <= 6 && !((TURNS_DOWN.test(text) || refuses(text, JSON.stringify(pendingBySid.get(ctx.sid) ?? ''))) && !YES_ANYWAY.test(text));
   const asked = askedBySid.get(ctx.sid); askedBySid.delete(ctx.sid);
   const saidNo = !!asked && !isQuestion(text) && ((NO.test(text) && text.trim().split(/\s+/).length <= 8) || DONT_USE.test(text) || CANCEL.test(text));
   // the reply to "by when?": a date or an amount alone finishes the goal; anything Munim knows as another question drops it
   const answering = pendingBySid.get(ctx.sid)?.tool === 'create_savings_goal' && (loose || (['help', 'goal'].includes(intentOf(text)) && !NO.test(text) && !!(goalDate(text, actionToday(ctx.ds)) || parseAmountRupees(text))));
-  const intent = answering ? 'goal' : pendingBySid.get(ctx.sid) && loose ? 'confirm' : saidNo ? 'subscriptions' : !namesFunds(ctx.adviceMode) && asksForPick(history.filter((t) => t.role === 'user').map((t) => t.content)) ? 'picks' : intentOf(text); // D-155: one rule for "which fund?", with and without the AI
+  // a fraud comes before everything, a waiting offer included: "ok I got scammed" is no yes to a reminder (D-179)
+  const fraud = fraudAnswer(history.filter((t) => t.role === 'user').map((t) => t.content), ctx.lang);
+  const intent = fraud ? 'fraud' : answering ? 'goal' : pendingBySid.get(ctx.sid) && loose ? 'confirm' : saidNo ? 'subscriptions' : !namesFunds(ctx.adviceMode) && asksForPick(history.filter((t) => t.role === 'user').map((t) => t.content)) ? 'picks' : intentOf(text); // D-155: one rule for "which fund?", with and without the AI
   const pending = pendingBySid.get(ctx.sid) ?? null;
 
-  if (intent === 'confirm' && pending) {
+  if (declined && (!text || ['help', 'confirm'].includes(intent))) { // nothing else asked: the offer is dropped, nothing is saved
+    answer = say('ठीक है, कोई रिमाइंडर नहीं लगाया। और कुछ पूछना है?', 'Okay, no reminder. Anything else?');
+  } else if (intent === 'confirm' && pending) {
     const r = await call(pending.tool, pending.input);
     pendingBySid.set(ctx.sid, null);
     if (r.error) answer = say(`यह नहीं हो पाया: ${r.error}`, `That didn't work: ${r.error}`);
@@ -390,6 +400,9 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
           `Your funds are worth ${r.value} and have earned ${r.your_return_per_year_pct}% a year since you started. Falls come and go; what matters is when you need the money. Money you need within 3 years shouldn’t be in equity; for long goals, keep the SIPs going.` + disc());
       break;
     }
+    case 'fraud':
+      answer = fraud!;
+      break;
     case 'picks':
       // D-051: no fund names in any mode; generic categories by horizon, the no-licence line, the education-only disclaimer
       answer = say(`${NO_LICENCE.hi} ${BY_HORIZON.hi}`, `${NO_LICENCE.en} ${BY_HORIZON.en}`) + disc();
@@ -589,6 +602,9 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
       break;
     }
   }
+  // an offer already made in this chat isn't made again, and a later "ok" can't run one that wasn't shown (D-178)
+  const once = dropRepeatOffers(answer, history, ctx.lang);
+  if (once !== answer) { if (next && offeredKinds(once).length < offeredKinds(answer).length) next = null; answer = once; }
   pendingBySid.set(ctx.sid, next);
   // advice switched on (D-066): every answer carries the honest not-registered line, not just the recommendations
   if (ctx.adviceMode === 'private' && !answer.includes(DISCLAIMER.private[ctx.lang])) answer = `${answer} ${DISCLAIMER.private[ctx.lang]}`;

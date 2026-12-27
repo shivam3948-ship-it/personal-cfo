@@ -51,9 +51,22 @@ def check(path: Path) -> list[str]:
     return errs
 
 
+def same_but_for_capitals(files: list[Path]) -> list[str]:
+    """AddTap.tsx beside addTap.ts: a Mac reads both as one name, so an import can load the wrong file."""
+    seen: dict[str, Path] = {}
+    errs = []
+    for f in files:
+        other = seen.setdefault(str(f.with_suffix("")).lower(), f)
+        if other.with_suffix("") != f.with_suffix(""):
+            errs.append(f"{f.relative_to(ROOT)}: differs from {other.name} only by capitals; rename one")
+    return errs
+
+
 def main(argv: list[str]) -> int:
     files = [Path(a).resolve() for a in argv] if argv else tracked_files()
     errs = [e for f in files for e in check(f)]
+    if not argv:
+        errs += same_but_for_capitals(files)
     for e in errs:
         print(e, file=sys.stderr)
     print(f"check_repo: {len(files)} file(s), {len(errs)} problem(s)")

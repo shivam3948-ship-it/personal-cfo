@@ -17,6 +17,8 @@ export const USD_INR_MILLI = 94_700;
 type ModelPrice = { input: number; cacheWrite: number; cacheRead: number; output: number }; // nano-dollars per token
 // longest prefix first, so 'claude-sonnet-5-5' never falls into 'claude-sonnet-5'
 const MODELS: [string, ModelPrice][] = [
+  ['claude-sonnet-5-6', { input: 2_000, cacheWrite: 2_500, cacheRead: 100, output: 10_000 }], // both 5.6 rows: checked 27 Dec 2026 (simulated savers, D-177)
+  ['claude-opus-5-6', { input: 4_000, cacheWrite: 5_000, cacheRead: 200, output: 20_000 }],
   ['claude-sonnet-5-5', { input: 2_000, cacheWrite: 2_500, cacheRead: 100, output: 10_000 }],
   ['claude-sonnet-5', { input: 2_000, cacheWrite: 2_500, cacheRead: 200, output: 10_000 }],
   ['claude-haiku-5-5', { input: 100, cacheWrite: 125, cacheRead: 10, output: 500 }], // prompts up to 100k tokens; ours are far smaller

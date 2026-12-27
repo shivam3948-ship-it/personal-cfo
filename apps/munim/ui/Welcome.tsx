@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { getProfile, saveProfile, cleanName, type Lang, type Profile } from '@/lib/local/profile';
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/local/theme';
 import { track } from '@/lib/analytics';
-import { saveVoiceChoice, voiceChoice, type VoiceChoice } from '@/ui/askTap';
+import { saveVoiceChoice, voiceChoice, type VoiceChoice } from '@/ui/askTapCore';
 import { deleteSent, noticeShown, privacySignal, usageOff } from '@/lib/telemetry';
 import { go } from '@/ui/nav';
 import { useTheme } from '@/ui/Screen';

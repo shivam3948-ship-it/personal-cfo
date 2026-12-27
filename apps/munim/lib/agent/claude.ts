@@ -14,18 +14,15 @@ import { knownProducts, strangerProducts, type Known } from './brands';
 import { NO_PICKS, pickNames } from '@/lib/advicePicks';
 import { TOUCHES_INVESTMENTS, judgeSentences, type JudgeInput, type Verdict } from './judge';
 import { prefetchTool } from './offline';
+import { dropRepeatOffers, offerTrimmer } from './offers';
+import { AGREES, REFUSES, refuses, SET_IT, YES_IDIOM } from './consent';
+export { AGREES, REFUSES };
 export { enforceNoTrade, fundLabels, namedFunds, scrubFunds };
 
 const ACTION_TOOLS = new Set(['create_reminder', 'draft_email', 'create_savings_goal', 'save_prepayment_plan']);
 /** The user's own message asks for an action outright (English, Hindi, Hinglish). A Hindi word ends at a letter's end: the
  *  full stop (।, U+0964) sits inside the Devanagari block and is not a letter. */
 export const ASKS_ACTION = /\bremind|reminder|yaad\s*dila|याद\s*दिला|\bdraft|(?:e-?mail|mail)\s+(?:likh|bana|draft|bhej)|(?<!कहा\s|कहा कि\s)ईमेल\s+(?:(?:ड्राफ[़]?्ट|ड्राफ़्ट|तैयार)\s+(?:करो|कीजिए|(?:कर|बना)\s*(?:दो|दीजिए))|लिखो|लिखि[एय]े?|बनाओ|बनाइ[एय]े?|भेजो|भेजि[एय]े?|(?:लिख|बना|भेज|कर)\s*(?:दो|दीजिए))(?![\u0900-\u0963\u0966-\u097F])(?!\s*(?:ही\s+)?(?:मत|नहीं)(?![\u0900-\u0963\u0966-\u097F]))|likh\s*(?:do|dijiye)|लिख\s*(?:दो|दीजिए)|\bset\s+(?:up\s+)?(?:a\s+)?(?:goal|reminder)|goal\s+bana|लक्ष्य\s+बना|save\s+(?:the\s+|a\s+|this\s+)?plan|plan\s+save|prepayment\s+plan|calendar|कैलेंडर/i;
-/** A yes to an offer (review 7: the primary user says "thik hai", "ज़रूर", "अच्छा", "chalega"). */
-export const AGREES = /\b(?:yes|yeah|yep|yup|ya|haa?n?|ha|ji|ok(?:ay|k)?|sure|of course|absolutely|definitely|please(?: do)?|do (?:it|that)|go ahead|go for it|sounds good|done|fine|theek|thik|thee?k hai|zaroor|jaroor|acha|accha|achha|sahi|chalega|bilkul|kar(?:\s*(?:do|lo|dijiye|dein))|kardo|ho\s*jaye|ho\s*jaaye|chalo|bana\s*do|bana\s*dijiye|bhej\s*do)\b|हाँ|हां|हा(?![\u0900-\u0963\u0966-\u097F])|जी|ठीक|ज़रूर|जरूर|अच्छा|सही|चलेगा|बिल्कुल|कर\s*(?:दो|दीजिए|लो)|हो\s*जाए|चलो|👍|✅/i;
-// a refusal OPENS the reply or is all of it ("no", "nahi", "baad mein"); "Yes, cancel it", "haan kyun nahi", "no problem, go
-// ahead" are yeses (final review, 29 Oct)
-export const REFUSES = /^\s*(?:no|nope|nah|nahi|nahin|not now|not yet|later|baad\s*mein|rehne\s*do|mat|नहीं|मत|रहने\s*दो|बाद\s*में)(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat))/i;
-const YES_IDIOM = /kyu?n\s*nahi|क्यों\s*नहीं|no\s*(?:problem|worries)|why\s*not/i;
 // an offer in Munim's last answer: a question, or "I can … if you like", "क्या मैं …", "kar doon"
 const OFFERED = /\?|\bif you (?:like|want)\b|\b(?:shall|should|can) I\b|\bwant me to\b|\bI can (?:set|draft|save|create|make)\b|क्या मैं|kar doon|bana doon|likh doon/i;
 /** Actions run only when the user's own last message asks for one, or says yes to an offer Munim made in its last answer
@@ -34,7 +31,7 @@ const OFFERED = /\?|\bif you (?:like|want)\b|\b(?:shall|should|can) I\b|\bwant m
  *  none otherwise. A reply that opens with a no allows nothing, unless it asks for an action itself ("No, remind me on 1 Nov
  *  instead"). Which action is NOT guessed from keywords: that guess failed on Hindi and paraphrased offers (review, 29 Oct). */
 // "don't remind me", "याद मत दिलाओ", "mat likho": the negation is tied to the action word, not anywhere in the message
-const NEGATED_ACTION = /(?:don[’']?t|do not|never|no need to)\s+(?:\w+\s+)?(?:remind|draft|set|send|e-?mail|mail|save|write|create|make)|(?:याद|ईमेल|रिमाइंडर|लिख|बना)\S*\s+(?:मत|न)(?![\u0900-\u0963\u0966-\u097F])|\b(?:mat|na)\s+(?:likh|bana|bhej|dila|laga|kar)|\b(?:likh|bana|bhej|dila|laga|yaad)\w*\s+mat\b/i;
+const NEGATED_ACTION = /\bno\s+(?:reminders?|e-?mail|goal|draft)\b|(?:don[’']?t|do not|never|no need to)\s+(?:\w+\s+)?(?:remind|draft|set|send|e-?mail|mail|save|write|create|make)|(?:याद|ईमेल|रिमाइंडर|लिख|बना)\S*\s+(?:मत|न)(?![\u0900-\u0963\u0966-\u097F])|\b(?:mat|na)\s+(?:likh|bana|bhej|dila|laga|kar)|\b(?:likh|bana|bhej|dila|laga|yaad)\w*\s+mat\b/i;
 // a clause that negates the action itself ("don't email them", "mat bhejo", "remind mat karo", "मत भेजो"); "Don't forget to
 // remind me" is not one (the verb after don't is forget). Judged per clause, so a redirect still runs (review, 29 Oct follow-up)
 const NEG_CLAUSE = /^\s*(?:please\s+|pls\s+|yes\s+|ok\s+)?(?:(?:don[’']?t|do not|never|no need to)\s+(?:\w+\s+)?(?:remind|draft|send|e-?mail|mail|save|write|create|set)\b|(?:mat|na)\s+(?:likh|bana|bhej|dila|laga|kar)|मत\s+(?:लिख|बना|भेज|दिला|लगा|कर))|\b(?:remind|reminder|e-?mail|mail|likh|bana|bhej|dila|laga|yaad)\w*\s+mat\b/i;
@@ -50,14 +47,14 @@ export function allowedActions(last: string, prevAssistant: string): string[] {
   const clauses = last.split(CLAUSE_BREAK);
   if (clauses.some(negClause)) return clauses.some((c) => !negClause(c) && (ASKS_ACTION.test(c) || ACT_START.test(c))) ? [...ACTION_TOOLS] : [];
   // a reply that opens with a no: allowed only if it asks for an action and doesn't negate the action itself
-  if (REFUSES.test(last) && !YES_IDIOM.test(last)) return asks && !NEGATED_ACTION.test(last) ? [...ACTION_TOOLS] : [];
+  if (refuses(last, prevAssistant.match(/(?:[^.?!।\n]|\.(?=\w))*\?/g)?.at(-1) ?? '') && !YES_IDIOM.test(last)) return asks && !NEGATED_ACTION.test(last) ? [...ACTION_TOOLS] : [];
   if (asks) return [...ACTION_TOOLS]; // a direct request runs, whatever else it says ("…so I don't miss the bill", "बिल वाले दिन याद दिला दो")
-  return OFFERED.test(prevAssistant) && (AGREES.test(last) || YES_IDIOM.test(last)) ? [...ACTION_TOOLS] : [];
+  return OFFERED.test(prevAssistant) && (AGREES.test(last) || YES_IDIOM.test(last) || SET_IT.test(last)) ? [...ACTION_TOOLS] : [];
 }
 export const userAllowsAction = (last: string, prevAssistant: string) => allowedActions(last, prevAssistant).length > 0;
 export interface Turn { role: 'user' | 'assistant'; content: string }
 export interface TraceStep { tool: string; input: Record<string, unknown>; result: Record<string, unknown>; ms: number }
-export interface LlmStats { calls: number; ms: number; input: number; cacheRead: number; cacheWrite: number; output: number }
+export interface LlmStats { calls: number; ms: number; input: number; cacheRead: number; cacheWrite: number; output: number; /** calls that hit the token limit (D-178) */ cut?: number }
 export interface AgentReply { answer: string; lang: 'hi' | 'en'; trace: TraceStep[]; actions: Action[]; check: NumberCheck; engine: 'claude' | 'offline'; model?: string; ms: number; repaired?: boolean;
   /** Which advice check ran on the answer (D-069): the AI check, the word patterns (its fallback), or none (no investment talk). */
   guard?: 'ai' | 'rules' | 'rules_fallback' | 'none'; guardMs?: number;
@@ -86,6 +83,19 @@ export function addUsage(st: LlmStats, ms: number, u?: Anthropic.Usage | null) {
   if (!u) return;
   st.input += u.input_tokens ?? 0; st.output += u.output_tokens ?? 0; st.cacheRead += u.cache_read_input_tokens ?? 0; st.cacheWrite += u.cache_creation_input_tokens ?? 0;
 }
+/** The most one model call may write, its private thinking included. At 700 the thinking could use most of it, and Hindi takes
+ *  more tokens a word than English, so 12 of 526 replies in the saver chats stopped mid-sentence (D-178). Length is set by the
+ *  prompt, not by this: it is only a stop for a runaway reply. The relay uses the same number. */
+export const REPLY_TOKENS = 3000;
+/** How much of a conversation the model sees: the last 10 questions and answers, starting at a question. At 12 messages a
+ *  saver's seventh question had already pushed out what they said first, so Munim forgot it (D-178). */
+export const HISTORY = 20;
+export function recent(history: Turn[]): Turn[] { const h = history.slice(-HISTORY), k = h.findIndex((t) => t.role === 'user'); return k > 0 ? h.slice(k) : h; }
+/** The finished sentences of a reply that was cut off ('' if none finished); "Rs." doesn't end one. */
+export function finished(text: string): string {
+  const t = text.trim(), last = sentences(t).at(-1);
+  return !last || /[.?!।]["'”’)]*$/.test(last) && !/(?:^|\s)(?:rs|no|vs|mr|dr)\.$/i.test(last) ? t : t.slice(0, t.lastIndexOf(last)).trim();
+}
 export const cacheOn = (env: Record<string, string | undefined> = process.env) => env.MUNIM_PROMPT_CACHE !== 'off';
 
 export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient | null = getClient()): Promise<AgentReply> {
@@ -94,7 +104,7 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
   const system = systemPrompt({ asOf: asOfDate(ctx.ds), today: actionToday(ctx.ds), lang: ctx.lang, dataLabel: ctx.ds.label, sources: ctx.ds.log.filter((l) => l.file !== '(all documents)').map((l) => `${l.file} (${l.kind})`), testMode: ctx.adviceMode === 'demo' || ctx.adviceMode === 'internal', disclaimer: DISCLAIMER[ctx.adviceMode][ctx.lang], adviceMode: ctx.adviceMode });
   // The user's own words can carry PII too ("my PAN is…"): scrub them like document text before they reach the model.
   const names = [...holderNames(ctx.ds.docs.map((d) => d.text)), ...(ctx.names ?? [])];
-  const messages: Anthropic.MessageParam[] = history.slice(-12).map((t) => ({ role: t.role, content: t.role === 'user' ? redact(t.content, { names }) : t.content }));
+  const messages: Anthropic.MessageParam[] = recent(history).map((t) => ({ role: t.role, content: redact(t.content, { names }) })); // both sides: an answer the rules engine gave can hold a payee's name (review, D-178)
   const trace: TraceStep[] = []; const actions: Action[] = []; const results: unknown[] = [];
   const lastUser = history.filter((t) => t.role === 'user').at(-1)?.content ?? '';
   // the saved-actions note (doneNote) is a record, not Munim's words: a "?" in a saved title must never read as an offer (review, 29 Oct)
@@ -120,24 +130,26 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
   // hold, and nothing the AI check would need to see (an investment sentence while that check is on). The first sentence
   // that fails stops it for the rest of this answer; the finished answer still goes through every check below, and the
   // voice then says only what it hasn't said. Never in advice mode, where the server may tighten the answer afterwards.
-  const speaker = ctx.onSentence && !namesFunds(ctx.adviceMode) ? sentenceSpeaker(ctx, results, funds, knownProducts(ctx.ds.portfolio?.holdings ?? [], ctx.ds.policies ?? [], [], history.filter((t) => t.role === 'user').map((t) => t.content)), ctx.onSentence) : null;
+  const speaker = ctx.onSentence && !namesFunds(ctx.adviceMode) ? sentenceSpeaker(ctx, results, funds, knownProducts(ctx.ds.portfolio?.holdings ?? [], ctx.ds.policies ?? [], [], history.filter((t) => t.role === 'user').map((t) => t.content)), ctx.onSentence, offerTrimmer(history)) : null; // an offer already made in this chat is neither shown nor spoken again (D-178)
   for (let step = 0; step < 7; step++) {
     const tc = Date.now();
-    const body = cacheOn() ? { model, max_tokens: 700, system: cachedSystem(system), tools: TOOLS, messages: withCacheMark(messages) } : { model, max_tokens: 700, system, tools: TOOLS, messages };
+    const body = cacheOn() ? { model, max_tokens: REPLY_TOKENS, system: cachedSystem(system), tools: TOOLS, messages: withCacheMark(messages) } : { model, max_tokens: REPLY_TOKENS, system, tools: TOOLS, messages };
     const res = speaker && !speaker.stopped ? await createStreaming(client, body, (d) => speaker.push(d)) : await client.messages.create(body);
-    if (speaker && !speaker.stopped) { if (res.stop_reason === 'tool_use') speaker.reset(); else speaker.end(); }
-    addUsage(llm, Date.now() - tc, res.usage); if (res.model) usedModel = res.model; // the model that actually answered (the relay may use the voice model)
+    if (speaker && !speaker.stopped) { if (res.stop_reason === 'tool_use' || res.stop_reason === 'max_tokens') speaker.reset(); else speaker.end(); } // a cut-off sentence is never spoken
+    addUsage(llm, Date.now() - tc, res.usage); if (res.stop_reason === 'max_tokens') llm.cut = (llm.cut ?? 0) + 1; if (res.model) usedModel = res.model; // the model that actually answered (the relay may use the voice model)
     const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use');
     if (res.stop_reason !== 'tool_use' || !uses.length) {
-      const answer = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim();
-      // An empty reply (cut off at the token limit, or the model ended after its tools): ask once for the answer, then let the
-      // rules engine answer rather than show nothing (live eval 28 Oct, sa-elss).
-      if (!answer) {
+      const cut = res.stop_reason === 'max_tokens', text = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim();
+      const part = cut ? finished(text) : text, line = DISCLAIMER[ctx.adviceMode][ctx.lang];
+      const answer = cut && part && emptyRetried && ctx.adviceMode !== 'private' && !part.includes(line) ? `${part} ${line}` : part; // the disclaimer may come last, so it is the first thing a cut takes
+      // An empty reply (the model ended after its tools) or one cut off at the token limit: ask once for the whole answer. Cut off
+      // again: show only its finished sentences (D-178). Nothing at all: the rules engine answers (live eval 28 Oct, sa-elss).
+      if (!answer || (cut && !emptyRetried)) {
         speaker?.stop();
         if (emptyRetried) throw new Error('empty answer');
         emptyRetried = true;
         messages.push({ role: 'assistant', content: [{ type: 'text', text: '…' }] }); // a cut-off tool call can't be replayed: keep the turn order only
-        messages.push({ role: 'user', content: '[system check] Your reply had no answer. Answer the user\'s last question now in 2 to 4 short sentences, using the tool results you already have.' });
+        messages.push({ role: 'user', content: `[system check] Your reply ${text ? 'was cut off before it ended' : 'had no answer'}. Answer the user's last question now in 2 to 4 short sentences, using the tool results you already have.` });
         continue;
       }
       const check = checkNumbers(answer, results);
@@ -163,7 +175,7 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
         messages.push({ role: 'user', content: `[system check] These sentences break Munim's advice rules: ${why}. Rewrite them. Reply with the corrected spoken answer only.` });
         continue;
       }
-      const cleaned = g.flagged.length ? removeFlagged(answer, g.flagged, ctx.adviceMode, ctx.lang, funds) : answer;
+      const cleaned = dropRepeatOffers(g.flagged.length ? removeFlagged(answer, g.flagged, ctx.adviceMode, ctx.lang, funds) : answer, history, ctx.lang);
       // advice mode (D-066): its not-registered line goes on every answer in code, not left to the model (live eval, 15 Nov: pv-hi dropped it on v5 and v6)
       const priv = DISCLAIMER.private;
       const final = ctx.adviceMode === 'private' && !cleaned.includes(priv[ctx.lang]) && !cleaned.includes(priv.en) ? `${cleaned} ${priv[ctx.lang]}` : withLicenceLine(cleaned, history.filter((t) => t.role === 'user').map((t) => t.content), ctx.adviceMode, ctx.lang);
@@ -253,7 +265,7 @@ export function removeFlagged(answer: string, flagged: Flag[], mode: AdviceMode,
 }
 
 /** Cuts streamed text into sentences and passes each one on only if it would pass the whole-answer checks (D-100). */
-export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, results: unknown[], funds: ReturnType<typeof fundLabels>, known: Known, say: (s: string) => void) {
+export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, results: unknown[], funds: ReturnType<typeof fundLabels>, known: Known, say: (s: string) => void, trim: (s: string) => string = (s) => s) {
   let buf = '';
   const held = heldNames(funds), guarded = !namesFunds(ctx.adviceMode);
   const sp = {
@@ -276,7 +288,7 @@ export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, resu
     if (ctx.judge && (TOUCHES_INVESTMENTS.test(x.replace(/निकल\S*|छोड़\S*/g, ' ')) || held.some((n) => n && x.toLowerCase().includes(n.toLowerCase())))) return false;
     return true;
   };
-  const emit = (x: string) => { const t = x.trim(); if (!t) return; if (!ok(t)) { sp.stop(); return; } spoken = `${spoken} ${t}`.trim(); say(t); };
+  const emit = (x: string) => { const t = x.trim() && trim(x.trim()); if (!t) return; if (!ok(t)) { sp.stop(); return; } spoken = `${spoken} ${t}`.trim(); say(t); };
   function drain(final: boolean) {
     // a sentence ends at . ? ! । followed by space or a line break, or at a line break; "₹1.5" and "Rs." stay whole
     const re = /([^\n]*?(?:[.?!।](?=\s)|\n))/g;

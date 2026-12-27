@@ -6,7 +6,8 @@ import { forLlm } from '@core/privacy/forLlm';
 import { defang } from '@core/privacy/injection';
 import { TOOLS } from '@/lib/agent/tools';
 
-export const MAX_BYTES = 48_000, MAX_MESSAGES = 24;
+// room for the last 20 messages (HISTORY) and every tool round of one answer (up to 7, two messages each) (D-178)
+export const MAX_BYTES = 80_000, MAX_MESSAGES = 40;
 const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
 // a bare 9+ digit whole number in a tool call is an account or phone number, not an argument any tool takes: that key is left out
 const redactJson = (v: unknown) => { try { return JSON.parse(JSON.stringify(redactDeep(v ?? {})), (_, x) => (typeof x === 'number' && Number.isInteger(x) && Math.abs(x) >= 1e8 ? undefined : x)); } catch { return {}; } };

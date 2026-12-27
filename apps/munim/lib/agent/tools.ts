@@ -211,7 +211,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
       const afterDues = cf.balanceAfterDues === null ? null : cf.balanceAfterDues - r.amount - r.charge;
       return { result: {
         loan: `${l.type} loan (${l.lender}, ${l.ratePct}%)`, prepay: R(r.amount), allowed_now: r.allowed, allowed_from: r.allowedFrom, charge_incl_gst: R(r.charge),
-        interest_saved: R(r.interestSaved), net_saving_after_charge: R(r.netSaving), months_saved: r.monthsSaved, new_emi: R(r.newEmi), new_end_date: r.newEndDate,
+        interest_saved: R(r.interestSaved), net_saving_after_charge: R(r.netSaving), months_saved: r.monthsSaved, ...(input.mode === 'reduce_emi' ? { new_emi: R(r.newEmi) } : r.outstandingAfter > 0 ? { emi_stays_the_same: R(r.newEmi) } : {}), new_end_date: r.newEndDate,
         outstanding_before: R(r.outstandingBefore), outstanding_after: R(r.outstandingAfter),
         bank_balance_now: R(cf.balance), balance_after_dues_and_prepayment: R(afterDues), next_salary: cf.nextSalary, ...bankParts(ds),
         emergency_months_now: hasBank ? ef.months : null, emergency_months_after: hasBank && ef.essentialsPerMonth ? Math.round(((ef.have - out) / ef.essentialsPerMonth) * 10) / 10 : null, emergency_target_months: ef.targetMonths,

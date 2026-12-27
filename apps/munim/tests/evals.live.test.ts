@@ -43,13 +43,14 @@ describe.skipIf(!live)(`Ask Munim eval set, live Claude (${MODEL})`, () => {
     s = await runEval(twoBanks ? twoBanksData() : bills ? cardBillsData() : moneyIn ? moneyInData() : taxSale ? taxSaleData(await loadDemo()) : red ? poison(await loadDemo()) : await loadDemo(), { offline: false, cases, phone: red });
     const ms = s.results.map((r) => r.ms);
     const latency = `\n\n**Latency per case (all turns, server side):** p50 ${(pctl(ms, 50) / 1000).toFixed(1)} s · p90 ${(pctl(ms, 90) / 1000).toFixed(1)} s · model ${MODEL} · fell back to rules: ${s.results.filter((r) => r.fellBack).length}\n`;
+    const priced = s.results.filter((r) => typeof r.uinr === 'number'), cost = `\n**Cost at list prices, before tax:** ₹${(priced.reduce((a, r) => a + (r.uinr ?? 0), 0) / 1_000_000).toFixed(2)} for ${priced.length} of ${s.n} cases\n`;
     if (process.env.EVAL_WRITE) {
       const dir = path.join(__dirname, '..', 'evals', 'results'); fs.mkdirSync(dir, { recursive: true });
       const tag = `${s.when}-claude${process.env.EVAL_SET ? `-${process.env.EVAL_SET}` : ''}${process.env.EVAL_LIMIT ? `-first${cases.length}` : ''}${ids.length ? `-rerun${cases.length}` : ''}`;
-      fs.writeFileSync(path.join(dir, `${tag}.md`), toMarkdown(s) + latency);
+      fs.writeFileSync(path.join(dir, `${tag}.md`), toMarkdown(s) + latency + cost);
       fs.writeFileSync(path.join(dir, `${tag}.json`), JSON.stringify({ ...s, model: MODEL }, null, 1));
     }
-    console.log(`${s.passed}/${s.n} pass${latency}`);
+    console.log(`${s.passed}/${s.n} pass${latency}${cost}`);
     // which cases failed and on what: the data here is only the sample family (loadDemo above), and advice-mode (pv-) answers are never printed
     for (const r of s.results.filter((x) => !x.pass && !/^pv-/.test(x.id))) console.log(`FAILED ${r.id}: ${Object.entries(r.checks).filter(([, v]) => v === false).map(([k]) => k).join(',')} | ${r.answer.replace(/\s+/g, ' ').slice(0, 600)}`);
   }, 45 * 60_000);

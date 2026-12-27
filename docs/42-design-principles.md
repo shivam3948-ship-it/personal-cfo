@@ -289,3 +289,9 @@ A tapped link or button dims the moment a finger is on it, and a link stays dimm
 
 ## One even row of names under the chart (D-176, 27 Dec)
 The Invest chart's three names sit in one row below it, evenly spread, each with a sample of its line, its name and its amount. The owner picked this over names at the lines' ends (D-174). Principles: *consistency* (Nielsen's usability heuristic 4, named), because the order never changes with the figures, and alignment and proximity (common layout principles, named): each amount sits right under its name. The line samples differ in dash as well as colour, so colour is never the only clue. The cost: you match names to lines yourself, and "You" often repeats the total above. Checked at 320, 360 and 412 px in English and Hindi, light and dark, with amounts above ₹10 crore and the longer "Put in, minus taken out": one row at 360 and up; at 320 px that longer name moves to a second row. Not tested with savers.
+
+## A chat moves on (D-178, 27 Dec)
+Ask uses what the person already said, makes each offer once, and keeps its advice in the same order through a chat, owning up when it has to change. Principles: *be relevant, and say as much as is needed and no more* (Grice's maxims of relation and quantity, named) and *consistency* (Nielsen's usability heuristic 4, named). "Own the change out loud" is our label.
+
+## One next step after a fraud (D-179, 27 Dec)
+Ask gives the same two calls in the same order every time: the bank, then 1930. Principles: *consistency* (Nielsen's usability heuristic 4, named) and one clear next step for a person under stress (our label).

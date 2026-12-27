@@ -4,7 +4,7 @@
 // suggested questions and the way back.
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { markAskTap, showsMic } from './askTap';
+import { markAskTap, showsMic } from './askTapCore';
 
 export function AskTap() {
   const router = useRouter();

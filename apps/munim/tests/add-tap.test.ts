@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { giveFiles, opensPicker, takeFiles } from '@/ui/addTap';
+import { giveFiles, opensPicker, takeFiles } from '@/ui/addTapCore';
 
 const src = (f: string) => readFileSync(path.join(__dirname, '..', f), 'utf8');
 const here = (pathname: string) => ({ origin: 'https://munim.test', pathname });
@@ -25,7 +25,7 @@ describe('Add a statement opens the file picker in one tap (D-162)', () => {
     expect(src('ui/Welcome.tsx')).toMatch(/data-add="page"[^>]*>\{t\.addData\}/);
   });
   it('the files stay in memory: neither file stores or sends anything', () => {
-    for (const f of ['ui/addTap.ts', 'ui/AddTap.tsx']) expect(src(f)).not.toMatch(/\bfetch\(|sendBeacon|localStorage|sessionStorage|indexedDB|FormData|track\(/);
+    for (const f of ['ui/addTapCore.ts', 'ui/AddTap.tsx']) expect(src(f)).not.toMatch(/\bfetch\(|sendBeacon|localStorage|sessionStorage|indexedDB|FormData|track\(/);
   });
   it('Today\'s "Add statement" card works: its link helper isn\'t replaced by another one of the same name', () => {
     const t = src('screens/Today.jsx');

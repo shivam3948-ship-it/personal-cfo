@@ -13,7 +13,7 @@ import type { BankRead } from '@core/ingest/banks';
 import { deleteAllSms } from '@/lib/local/sms';
 import { getProfile } from '@/lib/local/profile';
 import { usageOff } from '@/lib/telemetry';
-import { ACCEPT, takeFiles } from './addTap';
+import { ACCEPT, takeFiles } from './addTapCore';
 import { markUploadSeen } from './uploadSeen';
 import { StaysHere, WhatMunimGets } from './UploadPrivacy';
 import { FailedUpload, Recorded, ReportButton, caseOf } from './FailedUpload';
