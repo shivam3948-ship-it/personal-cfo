@@ -14,7 +14,7 @@ import { knownProducts, strangerProducts, type Known } from './brands';
 import { NO_PICKS, pickNames } from '@/lib/advicePicks';
 import { TOUCHES_INVESTMENTS, judgeSentences, type JudgeInput, type Verdict } from './judge';
 import { prefetchTool } from './offline';
-import { dropRepeatOffers, isRepeatOffer, spentOffers } from './offers';
+import { dropRepeatOffers, offerTrimmer } from './offers';
 export { enforceNoTrade, fundLabels, namedFunds, scrubFunds };
 
 const ACTION_TOOLS = new Set(['create_reminder', 'draft_email', 'create_savings_goal', 'save_prepayment_plan']);
@@ -134,8 +134,7 @@ export async function runClaude(history: Turn[], ctx: ToolCtx, client: LlmClient
   // hold, and nothing the AI check would need to see (an investment sentence while that check is on). The first sentence
   // that fails stops it for the rest of this answer; the finished answer still goes through every check below, and the
   // voice then says only what it hasn't said. Never in advice mode, where the server may tighten the answer afterwards.
-  const spent = spentOffers(history); // offers already made in this chat: neither shown nor spoken again (D-178)
-  const speaker = ctx.onSentence && !namesFunds(ctx.adviceMode) ? sentenceSpeaker(ctx, results, funds, knownProducts(ctx.ds.portfolio?.holdings ?? [], ctx.ds.policies ?? [], [], history.filter((t) => t.role === 'user').map((t) => t.content)), ctx.onSentence, (x) => isRepeatOffer(x, spent)) : null;
+  const speaker = ctx.onSentence && !namesFunds(ctx.adviceMode) ? sentenceSpeaker(ctx, results, funds, knownProducts(ctx.ds.portfolio?.holdings ?? [], ctx.ds.policies ?? [], [], history.filter((t) => t.role === 'user').map((t) => t.content)), ctx.onSentence, offerTrimmer(history)) : null; // an offer already made in this chat is neither shown nor spoken again (D-178)
   for (let step = 0; step < 7; step++) {
     const tc = Date.now();
     const body = cacheOn() ? { model, max_tokens: REPLY_TOKENS, system: cachedSystem(system), tools: TOOLS, messages: withCacheMark(messages) } : { model, max_tokens: REPLY_TOKENS, system, tools: TOOLS, messages };
@@ -270,7 +269,7 @@ export function removeFlagged(answer: string, flagged: Flag[], mode: AdviceMode,
 }
 
 /** Cuts streamed text into sentences and passes each one on only if it would pass the whole-answer checks (D-100). */
-export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, results: unknown[], funds: ReturnType<typeof fundLabels>, known: Known, say: (s: string) => void, skip: (s: string) => boolean = () => false) {
+export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, results: unknown[], funds: ReturnType<typeof fundLabels>, known: Known, say: (s: string) => void, trim: (s: string) => string = (s) => s) {
   let buf = '';
   const held = heldNames(funds), guarded = !namesFunds(ctx.adviceMode);
   const sp = {
@@ -293,7 +292,7 @@ export function sentenceSpeaker(ctx: Pick<ToolCtx, 'adviceMode' | 'judge'>, resu
     if (ctx.judge && (TOUCHES_INVESTMENTS.test(x.replace(/निकल\S*|छोड़\S*/g, ' ')) || held.some((n) => n && x.toLowerCase().includes(n.toLowerCase())))) return false;
     return true;
   };
-  const emit = (x: string) => { const t = x.trim(); if (!t || skip(t)) return; if (!ok(t)) { sp.stop(); return; } spoken = `${spoken} ${t}`.trim(); say(t); };
+  const emit = (x: string) => { const t = x.trim() && trim(x.trim()); if (!t) return; if (!ok(t)) { sp.stop(); return; } spoken = `${spoken} ${t}`.trim(); say(t); };
   function drain(final: boolean) {
     // a sentence ends at . ? ! । followed by space or a line break, or at a line break; "₹1.5" and "Rs." stay whole
     const re = /([^\n]*?(?:[.?!।](?=\s)|\n))/g;

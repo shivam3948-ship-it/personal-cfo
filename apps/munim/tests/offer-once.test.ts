@@ -16,7 +16,7 @@ describe('an offer is made once a chat', () => {
     for (const x of OFFERS) expect(offeredKinds(x), x).toEqual(['reminder']);
     for (const x of NOT) expect(offeredKinds(x), x).toEqual([]);
   });
-  for (const no of ['रिमाइंडर रहने दो', 'ये सब छोड़ो, मेरे पैसे वापस दिलवाओ', 'अब रिमाइंडर से क्या होगा?', 'Reminder ki baat baad mein', 'ठीक है']) it(`not again after: ${no}`, () => {
+  for (const no of ['रिमाइंडर रहने दो', 'ये सब छोड़ो, मेरे पैसे वापस दिलवाओ', 'अब रिमाइंडर से क्या होगा?', 'Reminder ki baat baad mein', 'ok, अब क्या करूँ?', 'बार बार याद दिलाने को मत पूछो', 'Why do you keep asking to set a reminder?']) it(`not again after: ${no}`, () => {
     const h = [u('fraud हो गया'), a(`1930 पर कॉल करें। ${OFFERS[0]}`), u(no)];
     for (const x of OFFERS) expect(dropRepeatOffers(`बैंक को बताइए। ${x}`, h, 'hi'), x).toBe('बैंक को बताइए।');
   });
@@ -32,8 +32,43 @@ describe('an offer is made once a chat', () => {
     expect(dropRepeatOffers('Fill it first. Should I create a savings goal? Shall I draft an email to the bank?', h, 'en')).toBe('Fill it first. Shall I draft an email to the bank?');
   });
   it('never drops the fraud helpline, and never leaves an empty answer', () => {
-    const h = [u('x'), a(OFFERS[0]), u('y')], x = 'अभी 1930 पर कॉल करें, और चाहें तो रिमाइंडर लगा दूँ?';
-    expect(dropRepeatOffers(x, h, 'hi')).toBe(x); expect(dropRepeatOffers(OFFERS[0], h, 'hi')).toBe('ठीक है।');
+    const h = [u('x'), a(OFFERS[0]), u('y')];
+    expect(dropRepeatOffers('अभी 1930 पर कॉल करें, और चाहें तो रिमाइंडर लगा दूँ?', h, 'hi')).toBe('अभी 1930 पर कॉल करें।'); expect(dropRepeatOffers(OFFERS[0], h, 'hi')).toBe('ठीक है।');
+  });
+  const had = [u('x'), a('Want a reminder? Should I set a goal? Shall I draft an email?'), u('what next?')];
+  it('takes out only the offer, never the step, deadline or advice beside it (compliance review)', () => {
+    for (const [x, left] of [
+      ['Call your bank now to block the card, and shall I set a reminder to follow up?', 'Call your bank now to block the card.'],
+      ['बैंक को तुरंत फ़ोन करके कार्ड बंद कराइए, और क्या मैं फ़ॉलो-अप का रिमाइंडर लगा दूँ?', 'बैंक को तुरंत फ़ोन करके कार्ड बंद कराइए।'],
+      ['अभी १९३० पर कॉल करें, और चाहें तो रिमाइंडर लगा दूँ?', 'अभी १९३० पर कॉल करें।'],
+      ['Report it on the cyber crime portal today, and want a reminder to follow up?', 'Report it on the cyber crime portal today.'],
+      ['Your card bill is due on 5 January; want a reminder?', 'Your card bill is due on 5 January.'],
+      ['कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है, रिमाइंडर लगा दूँ?', 'कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है।'],
+      ['Build three months of expenses in a liquid fund first, and should I set a goal for it?', 'Build three months of expenses in a liquid fund first.'],
+      ['Pay ₹50,000 first. Shall I set a reminder? It will ring a day before.', 'Pay ₹50,000 first.'],
+      ['Want a reminder? For education only, not investment advice.', 'Okay. For education only, not investment advice.'],
+      ['Do this:\n1. Call the bank.\n2. Want me to set a reminder?', 'Do this:\n1. Call the bank.'],
+    ]) expect(dropRepeatOffers(x, had, 'en'), x).toBe(left);
+  });
+  it('leaves what is not an offer', () => {
+    for (const x of ['If you want the money back, email the bank within 3 days.', 'अगर पैसा वापस चाहिए तो 3 दिन में बैंक को ईमेल करें, चाहें तो कॉल भी करें।', "If you want to stay safe, don't click any link in that email.", 'I can only remind you if you save it to your calendar.', 'As far as I can see, your reminder is saved for 5 January.', 'Want a reminder (for education only, not investment advice)?'])
+      expect(dropRepeatOffers(x, had, 'en'), x).toBe(x);
+  });
+  it('after a yes, the follow-up question stays', () => {
+    for (const yes of ['yes please', 'haan', 'हाँ', 'haan laga do', 'ok set it', 'yes, set one', 'ठीक है']) for (const x of ['Should I set the reminder for tomorrow or the day after?', '5 जनवरी का रिमाइंडर लगा दूँ या 6 जनवरी का?', OFFERS[0]])
+      expect(dropRepeatOffers(x, [u('x'), a(OFFERS[0]), u(yes)], 'hi'), `${yes}: ${x}`).toBe(x);
+  });
+  it('a no to an email or goal is a no; a request in other words is a request', () => {
+    const mail = 'Shall I draft an email to the bank?', goal = 'Should I create a savings goal of ₹50,000 for the trip?', on = (t: string) => [...had.slice(0, 2), u(t)];
+    for (const no of ['No email please', 'ईमेल नहीं चाहिए']) expect(dropRepeatOffers(mail, on(no), 'en'), no).toBe('Okay.');
+    for (const no of ["I don't want a goal", 'goal rehne do', 'लक्ष्य नहीं बनाना']) expect(dropRepeatOffers(goal, on(no), 'en'), no).toBe('Okay.');
+    for (const y of ['bank ko complaint likh do', 'write to the bank for me']) expect(dropRepeatOffers(mail, on(y), 'en'), y).toBe(mail);
+    expect(dropRepeatOffers(goal, on('I want to save 50,000 for a trip'), 'en')).toBe(goal);
+    expect(dropRepeatOffers('Shall I draft an email to cancel LingoPro?', had, 'en')).toBe('Shall I draft an email to cancel LingoPro?');
+  });
+  it('knows the other common ways of offering', () => {
+    for (const x of ['Want me to remind you when the bill is due?', 'Do you want a reminder so you know which day to pay?', "Let me know if you'd like a reminder.", 'Need a reminder?', 'How about a reminder?', 'Happy to set a reminder for that.', 'Want me to set an alert for the due date?', 'Reminder chahiye?', 'Reminder laga dun?', 'Reminder lagaun?', 'Reminder laga deta hoon, theek hai?', 'रिमाइंडर सेट करें?', 'रिमाइंडर लगा देता हूँ, ठीक है?', 'क्या मैं याद दिलाऊँ कि बिल कब भरना है?'])
+      expect(dropRepeatOffers(x, had, 'en'), x).toBe('Okay.');
   });
   it('holds for a real answer, shown and spoken', async () => {
     const said: string[] = [], text = `बैंक को अभी बताइए। ${OFFERS[2]}`, m = { content: [{ type: 'text', text }], stop_reason: 'end_turn', model: 'x' } as unknown as Anthropic.Message;

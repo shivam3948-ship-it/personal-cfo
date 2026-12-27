@@ -597,7 +597,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   }
   // an offer already made in this chat isn't made again, and a later "ok" can't run one that wasn't shown (D-178)
   const once = dropRepeatOffers(answer, history, ctx.lang);
-  if (once !== answer) { if (next && !offeredKinds(once).length) next = null; answer = once; }
+  if (once !== answer) { if (next && offeredKinds(once).length < offeredKinds(answer).length) next = null; answer = once; }
   pendingBySid.set(ctx.sid, next);
   // advice switched on (D-066): every answer carries the honest not-registered line, not just the recommendations
   if (ctx.adviceMode === 'private' && !answer.includes(DISCLAIMER.private[ctx.lang])) answer = `${answer} ${DISCLAIMER.private[ctx.lang]}`;
