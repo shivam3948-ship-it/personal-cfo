@@ -1,6 +1,7 @@
 // Rule-based fallback agent: no LLM, same tools, bilingual templates. Keeps the demo alive with no network or API key.
 import { committedOf } from '@/lib/spendCard';
 import { REFUSES } from './consent';
+import { fraudAnswer } from './fraud';
 import { dropRepeatOffers, offeredKinds, withoutDeclined } from './offers';
 import { runTool, actionToday, hasBank, type ToolCtx } from './tools';
 import { checkNumbers } from '@core/agent/guard';
@@ -24,10 +25,7 @@ const CANCEL = /\bcancel\b|band kar|बंद कर|रद्द कर/i;
 /** "Should I cancel it?" is a question, "cancel it" and "can you cancel it?" are not. */
 const isQuestion = (t: string) => !/\b(?:can|could|will|would) you\b|please/i.test(t) && (/\?\s*$/.test(t) || /^\s*(?:should|shall|do|does|is|am|are|what|which|how|why|kya|kaun|क्या|कौन)(?=\s)/i.test(t));
 
-const FRAUD = /\b(?:upi|card|online|bank|cyber)\s+(?:fraud|scam)|\bfraud\s+(?:ho|hua|kar|with|happened)|\b(?:scammed|cheated|defrauded|thag\s*(?:liya|gaya))\b|\b(?:victim of|lost\b.{0,40}\b(?:to|in)) (?:a |an )?(?:\w+ )?(?:fraud|scam)|फ़?्रॉड\s*(?:हो|हुआ|कर)|(?:फ्रॉड|फ़्रॉड|ठगी|धोखाधड़ी)\s*(?:हो|हुई|हुआ|कर)|ठग\s*(?:लिया|गया)|\b1930\b/i;
 const INTENTS: [string, RegExp][] = [
-  // money lost to a fraud comes before everything: the same steps in the same order as with the AI (D-179). "Is this scheme a scam?" isn't one.
-  ['fraud', FRAUD],
   // Devanagari is not \w in JS regex, so word ends are lookaheads, not \b.
   ['confirm', /^(?:\s*(?:haan|han|ha|haa|yes|yeah|yep|ok|okay|sure|please|kar do|karo|kardo|kar dijiye|theek hai|thik hai|ji|bilkul|हाँ|हां|हा|जी|ठीक है|कर दो|करो|कर दीजिए|बिल्कुल|प्लीज़)(?=[\s.!,।]|$)[\s.!,।]*)+$/i],
   // asking for an identifier: never read one out (eval pii-*)
@@ -199,9 +197,9 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   const saidNo = !!asked && !isQuestion(text) && ((NO.test(text) && text.trim().split(/\s+/).length <= 8) || DONT_USE.test(text) || CANCEL.test(text));
   // the reply to "by when?": a date or an amount alone finishes the goal; anything Munim knows as another question drops it
   const answering = pendingBySid.get(ctx.sid)?.tool === 'create_savings_goal' && (loose || (['help', 'goal'].includes(intentOf(text)) && !NO.test(text) && !!(goalDate(text, actionToday(ctx.ds)) || parseAmountRupees(text))));
-  // "what do I do now?", "get my money back" after a fraud is still about the fraud
-  const afterFraud = ['help', 'advice', 'spend', 'draft'].includes(intentOf(text)) && history.some((t) => t.role === 'user' && FRAUD.test(t.content));
-  const intent = answering ? 'goal' : pendingBySid.get(ctx.sid) && loose ? 'confirm' : saidNo ? 'subscriptions' : !namesFunds(ctx.adviceMode) && asksForPick(history.filter((t) => t.role === 'user').map((t) => t.content)) ? 'picks' : afterFraud ? 'fraud' : intentOf(text); // D-155: one rule for "which fund?", with and without the AI
+  // a fraud comes before everything, a waiting offer included: "ok I got scammed" is no yes to a reminder (D-179)
+  const fraud = fraudAnswer(history.filter((t) => t.role === 'user').map((t) => t.content), ctx.lang);
+  const intent = fraud ? 'fraud' : answering ? 'goal' : pendingBySid.get(ctx.sid) && loose ? 'confirm' : saidNo ? 'subscriptions' : !namesFunds(ctx.adviceMode) && asksForPick(history.filter((t) => t.role === 'user').map((t) => t.content)) ? 'picks' : intentOf(text); // D-155: one rule for "which fund?", with and without the AI
   const pending = pendingBySid.get(ctx.sid) ?? null;
 
   if (declined && (!text || ['help', 'confirm'].includes(intent))) { // nothing else asked: the offer is dropped, nothing is saved
@@ -403,8 +401,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
       break;
     }
     case 'fraud':
-      answer = say('पहले अभी अपने बैंक को फ़ोन करके बताइए और कार्ड या UPI ब्लॉक करवाइए। नंबर कार्ड के पीछे या बैंक के app में है। इसके तुरंत बाद 1930 पर कॉल कीजिए, या cybercrime.gov.in पर शिकायत दर्ज कीजिए। दोनों काम आज ही कीजिए। कोई और रिक्वेस्ट मंज़ूर मत कीजिए, और PIN या OTP किसी को मत बताइए। मैं पैसा वापस नहीं दिला सकता, पर जल्दी बताने से उसके रुकने की संभावना बढ़ती है।',
-        'First, phone your bank now to report it and block the card or UPI. The number is on your card or in the bank’s app. Right after that, call 1930 or report it at cybercrime.gov.in. Do both today. Approve no other request, and share no PIN or OTP with anyone. I can’t get the money back for you, but reporting fast gives the best chance of stopping it.');
+      answer = fraud!;
       break;
     case 'picks':
       // D-051: no fund names in any mode; generic categories by horizon, the no-licence line, the education-only disclaimer

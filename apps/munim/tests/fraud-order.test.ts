@@ -23,7 +23,23 @@ describe('one order after a fraud', () => {
   it('the prompt gives the same order', () => {
     for (const lang of ['hi', 'en'] as const) { const p = systemPrompt({ asOf: '2026-10-15', lang, dataLabel: 'Sample', sources: [], adviceMode: 'guided' }); expect(p).toMatch(/Phone the bank now[\s\S]*call 1930/); }
   });
-  it('spots the wrong order', () => {
-    expect('अभी 1930 पर कॉल करें, फिर बैंक को बताइए।').toMatch(HELPLINE_FIRST); expect('Call your bank, then 1930, then your bank again.').not.toMatch(HELPLINE_FIRST);
+  it('knows the usual ways of saying it, and what is not a report', async () => {
+    for (const q of ['मेरे साथ fraud हो गया', 'मेरे साथ scam हो गया', 'मेरे साथ धोखा हो गया', 'Mere saath scam ho gaya', 'किसी ने मेरे खाते से पैसे निकाल लिए', 'Someone stole money from my account', 'Someone took ₹8,000 from my UPI', 'unauthorised transaction on my card', 'A caller made me approve a UPI request', 'I did not make this payment', 'मैंने OTP बता दिया और पैसे चले गए', 'I shared my OTP and money is gone']) expect(await ask([u(q)], 'en'), q).toMatch(/phone your bank now[\s\S]*1930/);
+    for (const q of ['Does my insurance cover card fraud?', 'फ्रॉड होने पर बीमा पैसे देता है क्या?', 'How do I avoid UPI fraud?', 'Is this scheme an online scam?', 'क्या इस स्कीम में फ्रॉड हो सकता है?', 'चिट फंड में ठगी हो सकती है क्या?', 'I spent ₹1930 on food, is that a lot?', 'My EMI is 1930, can I prepay?']) expect(await ask([u(q)], 'en'), q).not.toMatch(/phone your bank/i);
+  });
+  it('comes before a waiting offer, stays with the fraud, and lets go when the subject changes', async () => {
+    const ctx = { ds, sid: 'fraud-offer', lang: 'en' as const, adviceMode: 'guided' as const, addAction: (() => ({})) as never }, q = 'When is my card bill due?';
+    const first = await runOffline([u(q)], ctx), r = await runOffline([u(q), a(first.answer), u('ok I got scammed on UPI')], ctx);
+    expect(r.actions).toEqual([]); expect(r.answer).toMatch(/phone your bank now/);
+    const after = (t: string) => ask([u('I got scammed on UPI'), a('…'), u(t)], 'en');
+    for (const t of ['Should I approve the request? He says he will return the money', 'He is calling again and offers a refund', 'OTP माँग रहा है, दे दूँ?', 'He wants my OTP']) expect(await after(t), t).toMatch(/^No\. Approve no request, and share no PIN, OTP/);
+    for (const t of ['कार्ड बंद करवाऊँ?', 'क्या मैं UPI बंद कर दूँ?', 'Should I cancel my card?', 'I feel ashamed, can I just leave it?']) expect(await after(t), t).toMatch(/phone your bank now/);
+    expect(await after('The bank is not answering')).toMatch(/^Then don’t wait: call 1930 now/);
+    expect(await after('I already called 1930, what next?')).toMatch(/^Good\. Now phone your bank/); expect(await after('I told the bank, what next?')).toMatch(/^Good\. Now call 1930/);
+    for (const t of ['Where did my money go last month?', 'What should I fix first in my finances?', 'Draft an email to cancel cult.fit', 'Thanks']) expect(await after(t), t).not.toMatch(/1930/);
+  });
+  it('spots the wrong order, and only that', () => {
+    for (const x of ['अभी 1930 पर कॉल करें, फिर बैंक को बताइए।', 'Call cybercrime.gov.in first, then your bank.', 'Money left your bank account, so call 1930 first, then tell the bank.']) expect(x).toMatch(HELPLINE_FIRST);
+    for (const x of ['Call your bank, then 1930, then your bank again.', 'You did right to call 1930. Now phone your bank and block the card.', 'अच्छा किया कि 1930 पर शिकायत कर दी। अब बैंक को फ़ोन कीजिए।', 'Call 1930 right after you phone the bank.', 'पहले कार्ड या UPI ब्लॉक करवाइए, फिर 1930 पर कॉल कीजिए। नंबर बैंक के app में है।']) expect(x).not.toMatch(HELPLINE_FIRST);
   });
 });

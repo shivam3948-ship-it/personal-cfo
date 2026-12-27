@@ -114,9 +114,9 @@ describe('an offer is made once a chat', () => {
   });
   it('a polite no is a no, with and without the AI', async () => {
     const o = 'Shall I set a reminder for the card bill?';
-    for (const n of ['जी नहीं', 'ji nahi', 'ठीक है, रहने दो', 'ok leave it', 'haan par abhi nahi', 'okay, not needed', 'ok stop asking']) { expect(allowedActions(n, o), n).toEqual([]); expect(cut('Want a reminder?', [u('x'), a(o), u(n)]), n).toBe('Fine.'); }
+    for (const n of ['जी नहीं', 'ji nahi', 'ठीक है, रहने दो', 'ok leave it', 'haan par abhi nahi', 'okay, not needed', 'ok stop asking', 'ok but no', 'ok forget it', 'sure, but later', 'ज़रूरत नहीं', 'ok zarurat nahi', 'fine, leave it', 'ठीक है छोड़ो', 'ok no reminder']) { expect(allowedActions(n, o), n).toEqual([]); expect(cut('Want a reminder?', [u('x'), a(o), u(n)]), n).toBe('Fine.'); }
     for (const y of ['yes, but not tomorrow', 'haan kyun nahi', 'ok no problem', 'हाँ, नहीं तो भूल जाऊँगा', 'जी हाँ']) expect(allowedActions(y, o), y).not.toEqual([]);
-    for (const n of ['okay, not needed', 'ok stop asking', 'जी नहीं']) {
+    for (const n of ['okay, not needed', 'ok stop asking', 'जी नहीं', 'ok but no', 'ok forget it', 'sure, but later']) {
       const ctx = { ds, sid: `no-${n}`, lang: 'en' as const, adviceMode: 'guided' as const, addAction: (() => ({})) as never }, q = 'When is my card bill due?';
       const first = await runOffline([u(q)], ctx); expect(first.answer).toMatch(/reminder/i);
       expect((await runOffline([u(q), a(first.answer), u(n)], ctx)).actions, n).toEqual([]);
