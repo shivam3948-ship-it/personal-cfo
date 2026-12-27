@@ -2,9 +2,11 @@
 
 /** A yes to an offer (review 7: the primary user says "thik hai", "ज़रूर", "अच्छा", "chalega"). */
 export const AGREES = /\b(?:yes|yeah|yep|yup|ya|haa?n?|ha|ji|ok(?:ay|k)?|sure|of course|absolutely|definitely|please(?: do)?|do (?:it|that)|go ahead|go for it|sounds good|done|fine|theek|thik|thee?k hai|zaroor|jaroor|acha|accha|achha|sahi|chalega|bilkul|kar(?:\s*(?:do|lo|dijiye|dein))|kardo|ho\s*jaye|ho\s*jaaye|chalo|bana\s*do|bana\s*dijiye|bhej\s*do)\b|हाँ|हां|हा(?![\u0900-\u0963\u0966-\u097F])|जी|ठीक|ज़रूर|जरूर|अच्छा|सही|चलेगा|बिल्कुल|कर\s*(?:दो|दीजिए|लो)|हो\s*जाए|चलो|👍|✅/i;
-// a refusal OPENS the reply or is all of it ("no", "nahi", "baad mein"); "Yes, cancel it", "haan kyun nahi", "no problem, go
+// a refusal OPENS the reply, after a polite "ji" or "ok" at most, or is all of it ("ji nahi", "ok leave it"; "no", "nahi", "baad mein"); "Yes, cancel it", "haan kyun nahi", "no problem, go
 // ahead" are yeses (final review, 29 Oct)
-export const REFUSES = /^\s*(?:no|nope|nah|nahi|nahin|not now|not yet|later|baad\s*mein|rehne\s*do|mat|नहीं|मत|रहने\s*दो|बाद\s*में)(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat))/i;
+const NOPE = String.raw`(?:no|nope|nah|nahi|nahin|not now|not yet|not needed|leave it|stop asking|later|baad\s*mein|rehne\s*do|नहीं|रहने\s*दो|बाद\s*में)`;
+const POLITE = String.raw`(?:(?:ok(?:ay)?|ji|thee?k(?:\s+hai)?|thik(?:\s+hai)?|acc?h?ha|जी|ठीक(?:\s+है)?|अच्छा|(?:yes|haa?n|हाँ|हां)[\s,]+(?:but|par|lekin|पर|लेकिन))[\s,.।]+){0,2}(?:(?:abhi|अभी)\s+)?`;
+export const REFUSES = new RegExp(String.raw`^\s*(?:mat|मत|${POLITE}${NOPE})(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat|to\b|तो))`, 'i');
 export const YES_IDIOM = /kyu?n\s*nahi|क्यों\s*नहीं|no\s*(?:problem|worries)|why\s*not/i;
 /** "laga do" on its own says yes to a reminder; inside a longer message it can mean "invest it" or "don't", so only the short reply counts. */
 export const SET_IT = /^\s*(?:(?:haa?n|ok(?:ay)?|yes|ji|please|ab|हाँ|हां|जी|अब)[\s,]+){0,2}(?:(?:reminder|रिमाइंडर)\s+)?(?:laga\s*(?:do|dijiye|dena)|lagao|set\s+it|लगा\s*(?:दो|दीजिए|देना)|लगाओ|लगाइए)\s*[.!।]*\s*$/i;

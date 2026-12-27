@@ -35,7 +35,7 @@ const HI = [
 ];
 // words that carry a condition, a warning, a choice or a step: with one of these beside it, an offer is left alone
 const CARRIES = /\b(?:not|never|only|unless|if|but|or|must|call|block|report|share|mat|na|nahi+n?|agar|ya|kis|hai|hain|otp|pin|link|sebi|advice|cyber\w*|kijiye|dijiye|kare?in?|karen)\b|n['’]t\b|1930|१९३०|(?:^|\s)(?:मत|नहीं|न|या|अगर|सिर्फ़|केवल|किस|कौन|कितने|है|हैं)(?=[\s?।,.]|$)|कीजिए|दीजिए|ाइए|करें|लिंक|ओटीपी|साइबर|सलाह/i;
-const DEADLINE = /\d.*(?:\bdue\b|deadline|\bwithin\b|तक|अंदर)|(?:\bdue\b|deadline|last\s+date|\bwithin\b|\bby\b|\bbefore\b|आख़िरी).*\d/i;
+const DEADLINE = /\d.*(?:\b(?:bills?|premium|renewal|emi|payment)\b|बिल|प्रीमियम|किस्त|रिन्यूअल|ईएमआई)|(?:\b(?:bills?|premium|renewal|emi|payment)\b|बिल|प्रीमियम|किस्त|रिन्यूअल|ईएमआई).*\d|\d.*(?:\bdue\b|deadline|\bwithin\b|तक|अंदर)|(?:\bdue\b|deadline|last\s+date|\bwithin\b|\bby\b|\bbefore\b|आख़िरी).*\d/i;
 const TIME = /[₹\d][\d,.]*(?:\s+[\p{L}\p{M}]+)?|(?<!\p{L})(?:one|two|three|four|five|six|seven|ten|एक|दो|तीन|चार|पाँच|सात|दस|do|teen|char)\s+(?:days?|hours?|weeks?|months?|दिन|घंटे|हफ़्ते|महीने|din|ghante)(?!\p{L})|(?<!\p{L})(?:today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day|आज|कल|परसों|aaj|kal)(?![\p{L}\p{M}])/giu;
 const TASK = /\bremind(?:ers?)?(?:\s+you)?\b.*\b(?:to|that)\s|(?:ने|ना|नी)\s+(?:का|के|है|हैं)|\S+ne\s+k[ae]\b|\s(?:कि|ki)\s/i;
 // "a reminder for tomorrow to look at this": the day is the reminder's own, not a limit on the job
@@ -89,7 +89,7 @@ export function spentOffers(history: Said[]): Set<Kind> {
   const yes = YES_IDIOM.test(last) || SET_IT.test(last) || (AGREES.test(last) && !REFUSES.test(last) && !LATER.test(last) && !ASKING.test(last));
   const agreed = (k: Kind) => yes && !(declined && k === 'reminder') && !said.some((c) => NO.test(c) && NAMES[k].test(c)) && !!earlier.at(-1)?.includes(k);
   // a reply that opens with a plain yes is about the offer, whatever follows ("haan, kal nahi parso")
-  const openYes = /^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(last) || /^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(history.at(-1)?.content ?? '');
+  const openYes = !REFUSES.test(history.at(-1)?.content ?? '') && (/^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(last) || /^\s*(?:(?:yes|yeah|yep|sure|haa?n)\b|हाँ|हां|जी\s+हाँ)/i.test(history.at(-1)?.content ?? ''));
   return new Set(earlier.flat().filter((k) => !(openYes && earlier.at(-1)?.includes(k)) && !agreed(k) && !wants.some((c) => ASKS[k].test(c))));
 }
 
@@ -117,6 +117,7 @@ export function offerTrimmer(history: Said[]): (sentence: string) => string {
     const lead = [...o.lead];
     while (lead.length && JUST_LEAD.test(`${lead[lead.length - 1].text.replace(/[,;:\s]+$/, '')} `)) lead.pop();
     if (!lead.length) { cut = true; return ''; }
+    if (/^(?:तो|to)\s/i.test(o.offer)) return sentence; // "वह मना कर दे, तो…": what stands before is a condition
     const last = lead[lead.length - 1], kept = sentence.trim().slice(0, last.from + last.text.length).replace(/[,;:\s—–-]+$/, '');
     if (lead.some((p) => HANGS.test(p.text)) || kept.split(/\s+/).length < 3) return sentence;
     cut = true;

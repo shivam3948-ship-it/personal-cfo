@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
 import { loadDemo } from '@core/demo';
 import { allowedActions, runClaude, type Turn } from '@/lib/agent/claude';
+import { runOffline } from '@/lib/agent/offline';
 import { dropRepeatOffers, offeredKinds } from '@/lib/agent/offers';
 import { offersAgain } from '../evals/savers/chat';
 
@@ -106,6 +107,20 @@ describe('an offer is made once a chat', () => {
     for (const y of ['लगाओ', 'lagao', 'laga dena', 'set it', 'लगा दो', 'haan laga do']) { expect(allowedActions(y, o), y).not.toEqual([]); expect(cut('Should I set the reminder for 5 January?', [u('x'), a(o), u(y)]), y).toContain('5 January'); }
     for (const y of ['yes, set a reminder but not at night', 'haan, reminder kal nahi parso', 'haan theek hai, kya time?']) expect(cut('Should I set the reminder for 5 January?', [u('x'), a(o), u(y)]), y).toContain('5 January');
     for (const n of ['ये मत लगा दो', 'इसे मत लगा दो', 'लगा दो मत', 'लगा दोगे तो क्या होगा?', 'सारा पैसा FD में लगा दो']) expect(allowedActions(n, o), n).toEqual([]);
+  });
+  it('keeps a condition said without अगर, and a due date the chat hasn\'t heard', () => {
+    for (const x of ['वह मना कर दे, तो मैं ईमेल ड्राफ़्ट कर दूँ?', '10 दिन में पैसा नहीं आता, तो मैं ईमेल ड्राफ़्ट कर दूँ?', 'बैंक से जवाब नहीं मिला, तो मैं ईमेल लिख दूँ?', 'Want a reminder for the policy renewal on 2 November?', '2 नवंबर के प्रीमियम का रिमाइंडर लगा दूँ?', '24 अक्टूबर के बिल का रिमाइंडर लगा दूँ?', 'Shall I set a reminder for the 5 January card bill?']) expect(cut(x), x).toBe(`Fine. ${x}`);
+    expect(cut('Shall I set a reminder for 1 November?')).toBe('Fine.');
+  });
+  it('a polite no is a no, with and without the AI', async () => {
+    const o = 'Shall I set a reminder for the card bill?';
+    for (const n of ['जी नहीं', 'ji nahi', 'ठीक है, रहने दो', 'ok leave it', 'haan par abhi nahi', 'okay, not needed', 'ok stop asking']) { expect(allowedActions(n, o), n).toEqual([]); expect(cut('Want a reminder?', [u('x'), a(o), u(n)]), n).toBe('Fine.'); }
+    for (const y of ['yes, but not tomorrow', 'haan kyun nahi', 'ok no problem', 'हाँ, नहीं तो भूल जाऊँगा', 'जी हाँ']) expect(allowedActions(y, o), y).not.toEqual([]);
+    for (const n of ['okay, not needed', 'ok stop asking', 'जी नहीं']) {
+      const ctx = { ds, sid: `no-${n}`, lang: 'en' as const, adviceMode: 'guided' as const, addAction: (() => ({})) as never }, q = 'When is my card bill due?';
+      const first = await runOffline([u(q)], ctx); expect(first.answer).toMatch(/reminder/i);
+      expect((await runOffline([u(q), a(first.answer), u(n)], ctx)).actions, n).toEqual([]);
+    }
   });
   it('holds for a real answer, shown and spoken', async () => {
     const said: string[] = [], text = `बैंक को अभी बताइए। ${OFFERS[2]}`, m = { content: [{ type: 'text', text }], stop_reason: 'end_turn', model: 'x' } as unknown as Anthropic.Message;
