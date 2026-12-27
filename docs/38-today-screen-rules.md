@@ -88,7 +88,7 @@ Before v14 the button only closed the card, so the user's correction went nowher
    - "See how ₹775 was worked out": the sources and the as-of time.
 2. **Fraud path:**
    - block the card or UPI in the bank app (or call the number on the card);
-   - report on 1930 or cybercrime.gov.in ⚠ (national cyber-fraud helpline; verify before launch);
+   - report on 1930 or cybercrime.gov.in ⚠ (national cyber-fraud helpline; verify before launch), straight after the bank (D-179);
    - do it today.
    - Munim never shows a bank phone number it hasn't verified and never asks for a PIN, OTP or card number.
    - "I've reported it" marks the transaction disputed and leaves it out of spending.

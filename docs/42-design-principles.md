@@ -292,3 +292,6 @@ The Invest chart's three names sit in one row below it, evenly spread, each with
 
 ## A chat moves on (D-178, 27 Dec)
 Ask uses what the person already said, makes each offer once, and keeps its advice in the same order through a chat, owning up when it has to change. Principles: *be relevant, and say as much as is needed and no more* (Grice's maxims of relation and quantity, named) and *consistency* (Nielsen's usability heuristic 4, named). "Own the change out loud" is our label.
+
+## One next step after a fraud (D-179, 27 Dec)
+Ask gives the same two calls in the same order every time: the bank, then 1930. Principles: *consistency* (Nielsen's usability heuristic 4, named) and one clear next step for a person under stress (our label).
