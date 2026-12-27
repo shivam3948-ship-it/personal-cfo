@@ -70,6 +70,28 @@ describe('an offer is made once a chat', () => {
     for (const x of ['Do you want a reminder for tomorrow morning to look at this again, with a clear head?', 'Want me to remind you when the bill is due?', 'Do you want a reminder so you know which day to pay?', "Let me know if you'd like a reminder.", 'Need a reminder?', 'How about a reminder?', 'Happy to set a reminder for that.', 'Want me to set an alert for the due date?', 'Reminder chahiye?', 'Reminder laga dun?', 'Reminder lagaun?', 'Reminder laga deta hoon, theek hai?', 'रिमाइंडर सेट करें?', 'रिमाइंडर लगा देता हूँ, ठीक है?', 'क्या मैं याद दिलाऊँ कि बिल कब भरना है?'])
       expect(dropRepeatOffers(x, had, 'en'), x).toBe('Okay.');
   });
+  it('leaves the sentence whole when the offer can\'t be cut cleanly (second compliance review)', () => {
+    for (const x of ['I can set a reminder, so call the bank within 3 days.', "I can set a reminder, so don't pay the caller.", 'Shall I set a reminder, with ₹50,000 to pay before 5 January?', "If the bank doesn't reply by Friday, shall I draft an email?", 'अगर बैंक 3 दिन में जवाब न दे, तो मैं ईमेल लिख दूँ?', 'Unless you block the card today, I can set a reminder.', 'Did you call the bank, and should I set a reminder?', 'If the surgery can wait, shall I set a reminder for 10 July 2027?', 'If not, I can draft a dispute email.', 'मैं बता देती हूँ कि उस ईमेल का लिंक मत खोलिए।', 'Main bata deta hoon ki email ka link mat kholna.', 'मैं बता देता हूँ कि बैंक को ईमेल तीन दिन के अंदर करें।', 'I can add that the email from the bank is fake.', "I'll put the 3-day deadline first: email the bank today.", "I'll make one thing clear: the goal comes after the card debt.", 'I can set a reminder only if you save it to your calendar.', 'Do you need the goal money by March?', 'क्या मैं उस ईमेल पर पिन भेज दूँ? नहीं, कभी नहीं।'])
+      expect(dropRepeatOffers(x, had, 'en'), x).toBe(x);
+  });
+  it('cuts after a dash, a colon or "then" too, and keeps what follows the offer', () => {
+    for (const [x, left] of [
+      ['Call the bank right now — want me to set a reminder?', 'Call the bank right now.'], ['Call the bank right now: want me to set a reminder?', 'Call the bank right now.'],
+      ['कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है — रिमाइंडर लगा दूँ?', 'कार्ड बिल की आख़िरी तारीख़ 5 जनवरी है।'], ['Card ka bill 5 January tak bharna hai - reminder laga dun?', 'Card ka bill 5 January tak bharna hai.'],
+      ['पहले कार्ड ब्लॉक करें फिर मैं रिमाइंडर लगा दूँ?', 'पहले कार्ड ब्लॉक करें।'], ['Block the card first but I can set a reminder too.', 'Block the card first.'],
+      ["Shall I set a reminder? Say yes, and don't share your OTP.", "Say yes, and don't share your OTP."], ['Shall I set a reminder? It will remind you, but the bank must be told in 3 days.', 'It will remind you, but the bank must be told in 3 days.'],
+      ['रिमाइंडर लगा दूँ? बस हाँ कहिए, और OTP किसी को मत दीजिए।', 'बस हाँ कहिए, और OTP किसी को मत दीजिए।'],
+    ]) expect(dropRepeatOffers(x, had, 'en'), x).toBe(left);
+  });
+  it('after any yes the app would act on, a follow-up question stays', () => {
+    for (const yes of ['kar do', 'bilkul', 'bana do', 'achha', 'zaroor', 'ज़रूर', 'चलेगा', 'go for it', 'sounds good', '👍', 'sure, why not', 'haan ab laga do', 'हाँ, कल नहीं परसों', 'Yes but not tomorrow, Friday', 'laga do', 'लगा दो'])
+      expect(dropRepeatOffers('Should I set the reminder for 5 January?', [u('x'), a('Should I set a reminder?'), u(yes)], 'en'), yes).toBe('Should I set the reminder for 5 January?');
+  });
+  it('a deadline inside the offer stays the first time and goes once the chat has heard it', () => {
+    const x = 'Want a reminder for the 31 March 2027 tax-free gains deadline?';
+    expect(dropRepeatOffers(x, had, 'en')).toBe(x);
+    expect(dropRepeatOffers(x, [u('x'), a('The limit resets after 31 March 2027. Want a reminder?'), u('what next?')], 'en')).toBe('Okay.');
+  });
   it('holds for a real answer, shown and spoken', async () => {
     const said: string[] = [], text = `बैंक को अभी बताइए। ${OFFERS[2]}`, m = { content: [{ type: 'text', text }], stop_reason: 'end_turn', model: 'x' } as unknown as Anthropic.Message;
     const r = await runClaude([u('fraud हो गया'), a(OFFERS[0]), u('ये सब छोड़ो, अब क्या करूँ?')], { ds, sid: 't', lang: 'hi', adviceMode: 'guided', addAction: (() => ({})) as never, onSentence: (x) => said.push(x) },

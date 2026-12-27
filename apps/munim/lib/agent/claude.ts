@@ -15,18 +15,14 @@ import { NO_PICKS, pickNames } from '@/lib/advicePicks';
 import { TOUCHES_INVESTMENTS, judgeSentences, type JudgeInput, type Verdict } from './judge';
 import { prefetchTool } from './offline';
 import { dropRepeatOffers, offerTrimmer } from './offers';
+import { AGREES, REFUSES, YES_IDIOM } from './consent';
+export { AGREES, REFUSES };
 export { enforceNoTrade, fundLabels, namedFunds, scrubFunds };
 
 const ACTION_TOOLS = new Set(['create_reminder', 'draft_email', 'create_savings_goal', 'save_prepayment_plan']);
 /** The user's own message asks for an action outright (English, Hindi, Hinglish). A Hindi word ends at a letter's end: the
  *  full stop (।, U+0964) sits inside the Devanagari block and is not a letter. */
 export const ASKS_ACTION = /\bremind|reminder|yaad\s*dila|याद\s*दिला|\bdraft|(?:e-?mail|mail)\s+(?:likh|bana|draft|bhej)|(?<!कहा\s|कहा कि\s)ईमेल\s+(?:(?:ड्राफ[़]?्ट|ड्राफ़्ट|तैयार)\s+(?:करो|कीजिए|(?:कर|बना)\s*(?:दो|दीजिए))|लिखो|लिखि[एय]े?|बनाओ|बनाइ[एय]े?|भेजो|भेजि[एय]े?|(?:लिख|बना|भेज|कर)\s*(?:दो|दीजिए))(?![\u0900-\u0963\u0966-\u097F])(?!\s*(?:ही\s+)?(?:मत|नहीं)(?![\u0900-\u0963\u0966-\u097F]))|likh\s*(?:do|dijiye)|लिख\s*(?:दो|दीजिए)|\bset\s+(?:up\s+)?(?:a\s+)?(?:goal|reminder)|goal\s+bana|लक्ष्य\s+बना|save\s+(?:the\s+|a\s+|this\s+)?plan|plan\s+save|prepayment\s+plan|calendar|कैलेंडर/i;
-/** A yes to an offer (review 7: the primary user says "thik hai", "ज़रूर", "अच्छा", "chalega"). */
-export const AGREES = /\b(?:yes|yeah|yep|yup|ya|haa?n?|ha|ji|ok(?:ay|k)?|sure|of course|absolutely|definitely|please(?: do)?|do (?:it|that)|go ahead|go for it|sounds good|done|fine|theek|thik|thee?k hai|zaroor|jaroor|acha|accha|achha|sahi|chalega|bilkul|kar(?:\s*(?:do|lo|dijiye|dein))|kardo|ho\s*jaye|ho\s*jaaye|chalo|bana\s*do|bana\s*dijiye|bhej\s*do)\b|हाँ|हां|हा(?![\u0900-\u0963\u0966-\u097F])|जी|ठीक|ज़रूर|जरूर|अच्छा|सही|चलेगा|बिल्कुल|कर\s*(?:दो|दीजिए|लो)|हो\s*जाए|चलो|👍|✅/i;
-// a refusal OPENS the reply or is all of it ("no", "nahi", "baad mein"); "Yes, cancel it", "haan kyun nahi", "no problem, go
-// ahead" are yeses (final review, 29 Oct)
-export const REFUSES = /^\s*(?:no|nope|nah|nahi|nahin|not now|not yet|later|baad\s*mein|rehne\s*do|mat|नहीं|मत|रहने\s*दो|बाद\s*में)(?![\w\u0900-\u0963\u0966-\u097F])(?!\s*(?:problem|worries|issue|dikkat))/i;
-const YES_IDIOM = /kyu?n\s*nahi|क्यों\s*नहीं|no\s*(?:problem|worries)|why\s*not/i;
 // an offer in Munim's last answer: a question, or "I can … if you like", "क्या मैं …", "kar doon"
 const OFFERED = /\?|\bif you (?:like|want)\b|\b(?:shall|should|can) I\b|\bwant me to\b|\bI can (?:set|draft|save|create|make)\b|क्या मैं|kar doon|bana doon|likh doon/i;
 /** Actions run only when the user's own last message asks for one, or says yes to an offer Munim made in its last answer
