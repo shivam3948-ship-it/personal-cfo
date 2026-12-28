@@ -272,6 +272,18 @@ describe('X-ray in pictures (D-167)', () => {
     const x = text(render(Xray, { data: { ...data, PF: { ...data.PF, funds: [1, 2, 3, 4, 5, 6, 7].map(f) } } }));
     expect(x).toContain('2 more funds · ₹30,000'); expect(x).toContain('Fund 3'); expect(x).not.toContain('Fund 2');
   });
+  it('says so when every fund is Direct, instead of only leaving the cost tile out (D-182)', () => {
+    const data = buildXray(ds, { adviceMode: 'guided' }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const all = (plan: string, n = 9) => ({ ...data, PF: { ...data.PF, funds: data.PF.funds.slice(0, n).map((f: unknown[]) => [f[0], plan, ...f.slice(2)]) }, XR: { ...data.XR, regular: { ...data.XR.regular, feeTotal: 0 } } });
+    const x = (d: unknown, variant = 'standard') => text(render(Xray, { data: d, variant }));
+    expect(x(all('Direct'))).toContain('All your funds are Direct. No extra commission.');
+    expect(x(all('Direct'))).not.toContain('Extra cost of Regular plans');
+    expect(x(all('Direct'), 'bharat')).toContain('सभी फ़ंड डायरेक्ट हैं। कोई अतिरिक्त कमीशन नहीं।');
+    expect(x(all('Direct', 1))).toContain('Your fund is Direct.');
+    expect(x({ ...all('Direct'), MISSING: ['Heron Value'] })).toContain('All funds included here are Direct.'); // one fund's plan isn't in the numbers
+    expect(x(all('Regular'))).not.toContain('No extra commission'); // a Regular fund whose cost rounds to ₹0 is still Regular
+    expect(x(data)).not.toContain('No extra commission');
+  });
   it('the plan sheet carries the disclaimer itself, because it covers the page', () => {
     const x = text(render(Xray, { open: 'plan', data: buildXray(ds, { adviceMode: 'advised' }) }));
     expect(x.split(DISCLAIMER.advised.en).length - 1).toBe(2);

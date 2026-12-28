@@ -75,7 +75,8 @@ export function parseCas(text: string): CasResult {
       // "-Demat) - ISIN: …" here. Read alone, the fund had no name and counted as a Regular plan (the owner's CAS, 15 Nov).
       if (/^-|^\(?non\b/i.test(raw) || !/[a-z]{3,}/i.test(raw.replace(/\b(?:non|demat)\b/gi, ''))) raw = (lines[i - 1] ?? '').replace(/\s*Registrar\s*:.*$/i, '') + raw;
       const scheme = raw.replace(/^[A-Z0-9]{2,12}-(?=\S)/, '').trim(); // drop the RTA scheme code prefix
-      const plan: Holding['plan'] = /\bdirect\b/i.test(scheme) || /\(Advisor:\s*DIRECT/i.test(l) ? 'Direct' : 'Regular';
+      // "Advisor: DIRECT" only says no distributor is on the folio: a fund named Regular still charges the Regular plan's costs (D-182)
+      const plan: Holding['plan'] = /\bdirect\b/i.test(scheme) || (/\(Advisor:\s*DIRECT/i.test(l) && !/\bregular\b/i.test(scheme)) ? 'Direct' : 'Regular';
       cur = { isin: isinM[1], scheme, amc, plan, ...classify(scheme), flows: [], walk: 0, opening: 0 };
       const ob0 = /Opening Unit Balance:\s*([\d,]+\.\d+)/i.exec(l); // MF Central puts it on the scheme line
       if (ob0) { cur.opening = num(ob0[1]); cur.walk = cur.opening; }

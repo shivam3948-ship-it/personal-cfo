@@ -70,7 +70,7 @@
   - A done card shows "✓ Done", the choice made ("You chose: Not now") and **Change**, which brings the buttons back.
   - **Lock rule:** if money already moved (a payment or a one-time save once those are live), Change is replaced by one line saying why it can't be undone here and where to go (e.g. "Payments are final · see receipt"). Everything else stays changeable until midnight.
   - On Sunday and salary day, the recap card has "Do today's 3 cards instead".
-- **Order** (D-147): a question or one fix, then the latest spending day, then Save. A bill due within 3 days takes the first card, card debt comes before everything, and with nothing to ask or fix the spending day leads. On your own statements the bill and the card debt don't have a first card yet: the bill shows in its own row on the same screen.
+- **Order** (D-181, 28 Dec; it changes D-147, where Save came last): the auto-save card, then a question or one fix, then the latest spending day. With nothing to ask or fix, the spending day comes straight after auto-save. Two things still come before auto-save: a bill due within 3 days, and card debt. The insurance and "ready to invest" cards share the Save slot but aren't auto-save, so they stay last. On your own statements the bill and the card debt don't have a first card yet: the bill shows in its own row on the same screen.
 - **Amount:** pre-set to ₹50 a day. The amount chips sit in the autopay setup sheet, not on the card (v11), so the card has only two tappable things. The card's detail line says "Change the amount or stop anytime".
 - **Label honesty:** the button reads "Set up autopay", not "Turn on autopay", because it opens a setup step (today a fake door: "Reserve my autopay", marked Coming soon).
 

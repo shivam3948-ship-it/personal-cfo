@@ -666,9 +666,17 @@ class Component extends DCLogic {
       return { label: a.label, on: on, bg: on ? 'var(--btn)' : 'var(--card)', ink: on ? 'var(--on-btn)' : 'var(--ink)', ring: on ? 'none' : 'inset 0 0 0 1px var(--hair2)', pick: function () { self.setState({ amt: i }); } };
     });
     var done = { save: s.d.save || sc === 'autopayOn', yday: s.d.yday, fix: s.d.fix };
-    var askFirst = !!(TD ? TD.sub || TD.fix : SUB) || (this.props.bills ?? 'pending') === 'dueSoon';   // something real to answer or do
-    var debtFirst = !TD && this.props.moneyStep === 'debt' && !auto;   // card debt costs more than anything a question can save
-    var order = debtFirst ? ['save', 'fix', 'yday'] : askFirst ? ['fix', 'yday', 'save'] : ['yday', 'fix', 'save'];   // what works today comes first, Save last (D-147)
+    var mstep = this.props.moneyStep ?? 'emergency';
+    var ESS = 79897;                       // essentials per month (D-040): Jul–Sep average of fixed costs + family + groceries, utilities, fuel, mobile, yearly premiums spread over 12 months (packages/core essentialsByMonth)
+    var BUF = { saved: 141764, target: ESS };   // starter buffer = the bank balance alone against 1 month of essentials (D-112); the app fills this from the engine's starterBuffer()
+    var EMG = { saved: 141764 + 128962, target: 479384 };   // emergency fund = bank balance + liquid, debt and arbitrage funds against 6 months of essentials (D-112); from the engine's safetyNet()
+    if (TD) mstep = EMG.target > 0 && EMG.saved >= EMG.target ? 'insurance' : 'emergency'; // no target yet (no full month of essentials) is not "ready" (29 Oct QA) // your data: emergency fund full → the insurance check (debt/buffer steps need loan and card data)
+    var billFirst = (this.props.bills ?? 'pending') === 'dueSoon';
+    var askFirst = !!(TD ? TD.sub || TD.fix : SUB) || billFirst;   // something real to answer or do
+    var debtFirst = !TD && mstep === 'debt' && !auto;   // card debt costs more than anything a question can save
+    var autoSaveFirst = !billFirst && !auto && sc !== 'debitFailed' && (mstep === 'buffer' || mstep === 'emergency');   // the auto-save ask itself (D-181), not the insurance or invest card that shares its slot
+    var rest = askFirst ? ['fix', 'yday'] : ['yday', 'fix'];   // a question or a bill before the day's spending (D-147)
+    var order = debtFirst || autoSaveFirst ? ['save'].concat(rest) : rest.concat('save');
     var curKey = s.cur || ((this.props.offStep ?? 'none') !== 'none' ? 'yday' : null);
     if (!curKey) { for (var i = 0; i < order.length; i++) { if (!done[order[i]]) { curKey = order[i]; break; } } }
     var allDone = done.save && done.yday && done.fix;
@@ -734,11 +742,6 @@ class Component extends DCLogic {
     var openAuto = function () { openSheet('autopay'); };
     // ---- money path (D-036, D-037): the step decides the Save card; never shown on Today itself ----
     var STEPS = ['buffer', 'debt', 'emergency', 'insurance', 'invest'];
-    var mstep = this.props.moneyStep ?? 'emergency';
-    var ESS = 79897;                       // essentials per month (D-040): Jul–Sep average of fixed costs + family + groceries, utilities, fuel, mobile, yearly premiums spread over 12 months (packages/core essentialsByMonth)
-    var BUF = { saved: 141764, target: ESS };   // starter buffer = the bank balance alone against 1 month of essentials (D-112); the app fills this from the engine's starterBuffer()
-    var EMG = { saved: 141764 + 128962, target: 479384 };   // emergency fund = bank balance + liquid, debt and arbitrage funds against 6 months of essentials (D-112); from the engine's safetyNet()
-    if (TD) mstep = EMG.target > 0 && EMG.saved >= EMG.target ? 'insurance' : 'emergency'; // no target yet (no full month of essentials) is not "ready" (29 Oct QA) // your data: emergency fund full → the insurance check (debt/buffer steps need loan and card data)
     var DEBT = { bal: 48200, rate: 0.035 }; DEBT.interest = Math.round(DEBT.bal * DEBT.rate);
     var openWhy = function () { self.setState({ why: true }); };
     if ((sc === 'new' || sc === 'day4') && mstep === 'debt') {
@@ -760,7 +763,7 @@ class Component extends DCLogic {
       var goal = mstep === 'buffer' ? { name: T('Starter buffer', 'शुरुआती बफ़र'), g: BUF, note: T('1 month of essentials', '1 महीने का ज़रूरी खर्च') } : { name: T('Emergency fund', 'इमरजेंसी फ़ंड'), g: EMG, note: T('6 months of essentials', '6 महीने का ज़रूरी खर्च') };
       items.save = { kicker: (sc === 'day4' ? T('You saved 3 days running', 'आपने लगातार 3 दिन बचत की') : hi ? 'बचत · ' + goal.name : 'Save · ' + goal.name.toLowerCase()), kickerInk: sc === 'day4' ? 'var(--warn)' : plain,
         title: sc === 'day4' ? T('Make it automatic?', 'इसे अपने आप करवाएँ?') : T('Auto-save ' + amt.label + ' a day', 'रोज़ ' + amt.label + ' अपने आप बचाएँ'), titleSize: '24px',
-        sub: !goal.g.target ? T(goal.name + ': ' + v(fmtR(goal.g.saved)) + ' saved. Your target appears once Munim sees a full month of essential spending. Change or stop anytime.', goal.name + ': ' + v(fmtR(goal.g.saved)) + ' जमा। एक पूरे महीने का ज़रूरी खर्च दिखते ही आपका लक्ष्य दिखेगा। कभी भी बदलें या रोकें।')
+        sub: !goal.g.target ? T(v(fmtR(goal.g.saved)) + ' saved. Target shows after a full month of spends.', v(fmtR(goal.g.saved)) + ' जमा। पूरे महीने का खर्च दिखते ही लक्ष्य दिखेगा।')   // short: this card is first now (D-181), and net worth must still show under it
           : hi ? v(fmtR(goal.g.target)) + ' में से ' + v(fmtR(goal.g.saved)) + ' जमा' : v(fmtR(goal.g.saved)) + ' saved of ' + v(fmtR(goal.g.target)), hasWhy: true,
         hasAmounts: false, hasAmountLink: false, hasButtons: true, hasSkip: false, soon: true, primaryLabel: T('Reserve my autopay', 'मेरे लिए ऑटोपे बुक करें'), secondaryLabel: T('Save once', 'एक बार बचाएँ'), tertiaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: openAuto, secondary: function () { openSheet('once'); }, tertiary: function () { self.complete('save', T('Not now', 'अभी नहीं')); } };

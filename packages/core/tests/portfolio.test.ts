@@ -77,6 +77,12 @@ describe('CAS edge cases', () => {
     expect(h.scheme).toMatch(/^Alpha Multi Asset Allocation Fund - Direct Plan - Growth/);
     expect(h.category).toBe('Hybrid');
   });
+  it('no distributor on the folio does not make a Regular plan Direct (D-182)', () => {
+    const plan = (name: string, advisor: string) => parseCas(mini.replace('Alpha Liquid Fund - Direct Plan', name).replace('Advisor: DIRECT', `Advisor: ${advisor}`)).holdings[0].plan;
+    expect(plan('Alpha Liquid Fund - Regular Plan', 'DIRECT')).toBe('Regular');
+    expect(plan('Alpha Liquid Fund', 'DIRECT')).toBe('Direct');
+    expect(plan('Alpha Liquid Fund', 'ARN-0000')).toBe('Regular');
+  });
   it('flags a unit walk that does not add up instead of fixing it', () => {
     const r = parseCas(mini.replace('Closing Unit Balance: 60.000', 'Closing Unit Balance: 61.000').replace('INR 6,720.00', 'INR 6,832.00'));
     expect(r.checks.find((c) => c.id.startsWith('units:'))!.ok).toBe(false);
