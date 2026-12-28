@@ -302,5 +302,5 @@ The owner chose to put the saving habit in the card everyone sees. Principle: *s
 ## Say "all good", don't leave a gap (D-182, 28 Dec)
 When no Regular plan is found, the X-ray says so in one quiet line instead of only leaving the cost tile out, because a missing tile can't be told from a check that wasn't done. Principle: *visibility of system status* (Nielsen's usability heuristic 1, named). It is a line, not a tile, and isn't counted as a finding, because there is nothing to act on.
 
-## One place to save (D-183, 28 Dec)
-Spends no longer offers to save; Home's auto-save card does. Spends answers where the money went, and "below your usual pace" now sits right on top of the graph that shows it. Principles: *aesthetic and minimalist design* (Nielsen's usability heuristic 8, named) and *proximity* (a Gestalt principle, named). "One place to save" is our label. The cost: Spends no longer turns a cheaper month into an amount to save. Not tested with savers.
+## One main place to save (D-183, 28 Dec)
+Spends' main screen no longer offers to save; Home's auto-save card does. (A category well above its usual still offers to set aside what you skip.) Spends answers where the money went, and "below your usual pace" now sits right on top of the graph that shows it. Principles: *aesthetic and minimalist design* (Nielsen's usability heuristic 8, named) and *proximity* (a Gestalt principle, named). "One main place to save" is our label. The cost: Spends no longer turns a cheaper month into an amount to save. Not tested with savers.

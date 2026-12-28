@@ -97,7 +97,7 @@
 | Kind | Categories | Card |
 |---|---|---|
 | Choice, ≥20% above usual, 2+ payments | Food delivery, Quick commerce, Dining, Shopping, Cabs | **Save what you skip** (below) |
-| Choice, ≥20% below usual | same | "₹1,747 below your usual here. Nothing to change here." No save button (D-183) |
+| Choice, ≥20% below usual | same | "₹1,747 below your usual here. Compared with the same days of your usual month." No save button (D-183) |
 | Choice, within ±20% | same | "In line with your usual. Nothing to change here." |
 | Essential | Fuel, Utilities, Mobile & internet | "An essential cost. Munim won't push savings here; it flags only an unusual jump." |
 | Cash | Cash withdrawal | **Blind spot:** "You take out ₹5,000 in cash every month. What is it for?" Household help / Groceries / Family / Something else, then "Yes, every month" (a rule) or "Just this time". This is the first piece of the uncategorised sort flow |
@@ -183,7 +183,7 @@
   - **"Remember for <payee>" is off unless you turn it on**;
   - Save, or Skip for now (skipped items come back last).
 - **Spends updates as you answer:**
-  - Groceries ₹2,340 makes everyday spending ₹30,519 and the save amount ₹1,100;
+  - Groceries ₹2,340 makes everyday spending ₹30,519;
   - Household help makes fixed costs ₹45,101;
   - Side income makes Money in ₹1,53,000.
 - **Done:** a summary of every answer, with "Undo all".
@@ -209,7 +209,7 @@
   4. EMI conversions;
   5. cashback shortfalls;
   6. unmatched refunds.
-  - These rank **above savings** in "What you can change": security first, then savings, then fixes.
+  - These come first in "What you can change": security first, then fixes.
 - **Merchant grouping:** gateway variants of one merchant are grouped (Swiggy via PYU*/RAZ*/Cashfree…).
 - **Categorisation:** word-boundary rules, priority-ordered (already in `categorize.ts`).
 - **Recurring fixed-amount items named:** rent, SIP, premiums, allowance transfers.

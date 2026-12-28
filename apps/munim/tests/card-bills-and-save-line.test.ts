@@ -45,6 +45,7 @@ describe('Spends has no savings card (D-183)', () => {
     expect(text(Spends, { data, variant: 'bharat' })).toContain(`आप क्या बदल सकते हैं ${n} सुधार`);
   });
   it('no screen points at the card that is gone', () => {
+    expect(readFileSync('screens/Category.jsx', 'utf8')).toContain('Compared with the same days of your usual month.');
     for (const f of ['Spends', 'Category']) for (const dir of ['designs/%.dc.html', 'screens/%.jsx']) expect(readFileSync(dir.replace('%', f), 'utf8'), f).not.toMatch(/Savings first|सबसे पहले बचत|openSoon|canSave/);
   });
 });

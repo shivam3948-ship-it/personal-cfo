@@ -77,7 +77,7 @@ class Component extends DCLogic {
       a.isNote = true;
       if (pct !== null && pct <= -20 && kind === 'choice') {
         a.noteTitle = hi ? 'आम तौर से ' + R(usual - total) + ' कम' : R(usual - total) + ' below your usual here';
-        a.noteSub = hi ? 'यहाँ बदलने को कुछ नहीं।' : 'Nothing to change here.';
+        a.noteSub = hi ? 'आपके आम महीने के इतने ही दिनों से तुलना।' : 'Compared with the same days of your usual month.';
       } else if (kind === 'need') {
         a.noteTitle = hi ? 'ज़रूरी खर्च' : 'An essential cost';
         a.noteSub = hi ? 'यहाँ बचत का सुझाव नहीं; मुनीम सिर्फ़ असामान्य बढ़त पर बताएगा।' : 'Munim won’t push savings here; it flags only an unusual jump.';
