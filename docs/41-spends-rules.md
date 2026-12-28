@@ -41,6 +41,7 @@
    - everyday spending, the pace line ("₹3,512 below your usual pace · How?") and a **medium pace chart (326×88 plot, about 100px)**: this month in teal against a dashed usual month, labelled directly on the lines, with day marks 1 · Today · 31 and tap/hover values (v4, user, 21 Oct).
      - Why medium: the v2 chart lost its space to the legend row and the separate math button, not to the chart itself. The v3 sparkline (120×44) saved space but read as decoration and hid the values behind a sheet.
      - **How?** opens the "How your pace is worked out" sheet: the 3-month math and the Not counted amount.
+   - the **save card, directly below the pace chart** (owner, 28 Dec, D-183; it sat between the pace line and the chart): "Save the ₹3,500 you didn't spend", or "Nothing extra to save yet", or "Not checked yet" (D-161). You read the pace line, see it on the chart, then get the offer. A past month, or one at or above the usual pace, has no save card.
    - the split bar (Everyday / Fixed / Others, with the month's total);
    - **Money in ₹1,45,000 · left after spending ₹63,220**. It opens the **Money in sheet** (v4), described below.
    - Below the hero: **"✓ Every statement balances to the rupee · Your data"**. This opens the data sheet: each file read, its period, its transaction count and the checks it passed (from the ingest log: balance walk, opening + credits − debits = closing, card total due, SMS continuity, 11/11 cross-document checks). Files never leave the phone.
@@ -48,7 +49,7 @@
 2. **What you can change**, collapsible and **collapsed by default**:
    - The header shows a summary ("Save ₹3,500 · 5 more fixes").
    - v4 adds a **pace fix** at the top of the list when a category runs ≥20% above its usual by the same day: "Food delivery up 28% this month · Skip 2 orders, save ₹1,094". It opens the category screen.
-   - The **savings card stays visible even when collapsed** (savings come first).
+   - The save card is in the hero, so it shows even when this section is collapsed (savings come first).
    - The fixes open on tap.
 3. **Where it went:** top 6 categories. **Each row is tappable**: Subscriptions opens the Subscriptions screen; other categories open the transactions for that category. The separate Subscriptions card is removed.
    - Note: the Subscriptions *screen* shows all recurring charges, including some filed under other categories (cult.fit is Fitness, ACT Fibernet is Internet). It is reached from the Subscriptions row and from the fixes.

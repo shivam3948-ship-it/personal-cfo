@@ -301,3 +301,6 @@ The owner chose to put the saving habit in the card everyone sees. Principle: *s
 
 ## Say "all good", don't leave a gap (D-182, 28 Dec)
 When no Regular plan is found, the X-ray says so in one quiet line instead of only leaving the cost tile out, because a missing tile can't be told from a check that wasn't done. Principle: *visibility of system status* (Nielsen's usability heuristic 1, named). It is a line, not a tile, and isn't counted as a finding, because there is nothing to act on.
+
+## Show why, then ask (D-183, 28 Dec)
+On Spends, the offer to save what you didn't spend comes after the graph that shows you spent less. Principle: *proximity* (a Gestalt principle, named): the line "₹3,512 below your usual pace" and the graph that proves it now sit together. "Show why, then ask" is our label. The cost: the save button sits lower, so fewer people may tap it. At 360×640 it is still on the first screen, above the tab bar, in English and Hindi. Not tested with savers.

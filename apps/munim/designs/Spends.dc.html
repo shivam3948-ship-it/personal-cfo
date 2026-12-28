@@ -85,21 +85,6 @@ button{font:inherit;color:inherit}
         <b class="serif" style="font-size: 32px; line-height: 1.05">{{d.outTotal}}</b>
         <sc-if value="{{m.hasBills}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 1.4; color: var(--muted)">{{m.billsLine}}</span></sc-if>
         <button type="button" onClick="{{paceClick}}" aria-haspopup="dialog" style="justify-self: start; min-height: 44px; border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; font-size: 14px; font-weight: 600; color: {{d.paceInk}}">{{d.paceLine}} <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}"><span style="color: var(--link)">· {{c.how}} ›</span></sc-if></button>
-        <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}">
-        <sc-if value="{{d.canSave}}" hint-placeholder-val="{{ true }}">
-        <div style="background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 8px">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{c.saveKicker}}</span><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap">{{c.soonTag}}</span></div>
-          <b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.saveTitle}}</b>
-          <div style="display: flex; gap: 8px; align-items: center">
-            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{d.saveCta}}</button>
-            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer">{{c.otherAmount}}</button>
-          </div>
-        </div>
-        </sc-if>
-        <sc-if value="{{d.noSave}}" hint-placeholder-val="{{ false }}">
-        <div style="background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 4px"><b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.noSaveTitle}}</b><span style="font-size: 14px; line-height: 1.4; color: var(--ink2)">{{d.noSaveWhy}}</span></div>
-        </sc-if>
-        </sc-if>
         <figure style="margin: 2px 0 0; position: relative">
           <svg viewBox="0 0 326 104" role="img" aria-label="{{d.chartLabel}}" style="display: block; width: 100%; height: auto; overflow: visible">
             <line x1="0" y1="88" x2="326" y2="88" stroke="var(--hair)" stroke-width="1"></line>
@@ -121,6 +106,21 @@ button{font:inherit;color:inherit}
             <div role="status" style="position: absolute; top: -10px; left: {{hov.left}}; transform: translateX(-50%); background: var(--ink); color: var(--on-btn); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: none">{{hov.text}}</div>
           </sc-if>
         </figure>
+        <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{d.canSave}}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top: 8px; background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 8px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{c.saveKicker}}</span><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap">{{c.soonTag}}</span></div>
+          <b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.saveTitle}}</b>
+          <div style="display: flex; gap: 8px; align-items: center">
+            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{d.saveCta}}</button>
+            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer">{{c.otherAmount}}</button>
+          </div>
+        </div>
+        </sc-if>
+        <sc-if value="{{d.noSave}}" hint-placeholder-val="{{ false }}">
+        <div style="margin-top: 8px; background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 4px"><b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.noSaveTitle}}</b><span style="font-size: 14px; line-height: 1.4; color: var(--ink2)">{{d.noSaveWhy}}</span></div>
+        </sc-if>
+        </sc-if>
         <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); display: grid; gap: 8px">
           <span style="font-size: 13px; color: var(--muted)">{{c.outLabel}}</span>
           <div role="img" aria-label="{{d.splitLabel}}" style="display: flex; gap: 2px; height: 10px">

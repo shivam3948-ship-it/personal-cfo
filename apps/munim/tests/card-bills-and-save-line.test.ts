@@ -56,6 +56,21 @@ describe('Spends suggests saving only what the bank holds', () => {
   });
 });
 
+describe('The save card comes after the graph that shows why (D-183)', () => {
+  const html = (ds: Dataset, variant: string, month?: string) => renderToStaticMarkup(createElement(Spends as never, { theme: 'light', state: 'ready', data: buildSpendsMain(ds, { reportFrom: null }), variant, month } as never));
+  const cards: [string, number | undefined, string, string][] = [['the offer', 20000, 'you didn’t spend</b>', 'कम ख'], ['nothing extra to save', 1500, 'Nothing extra to save yet', 'अभी अलग से बचाने को कुछ नहीं'], ['not checked yet', undefined, 'Can you save it? Not checked yet', 'बचा सकते हैं या नहीं: अभी जाँचा नहीं']];
+  for (const [name, left, en, hi] of cards) for (const variant of variants) it(`${name}, ${variant}`, () => {
+    const h = html(saver(left), variant), graph = h.indexOf('</figure>'), split = h.indexOf('role="img"', graph);
+    expect(graph).toBeGreaterThan(0); expect(split).toBeGreaterThan(graph);
+    expect(h.slice(graph, split)).toContain(variant === 'standard' ? en : hi);
+    expect(h.slice(h.indexOf('aria-labelledby="hero"'), graph)).not.toContain('background:var(--tint)'); // nothing between the pace line and its graph
+  });
+  it('a past month has a graph and no save card', () => {
+    const ds = saver(20000), [past] = Object.keys(buildSpendsMain(ds, { reportFrom: null }).PAST), h = html(ds, 'standard', past);
+    expect(h).toContain('</figure>'); expect(h).not.toMatch(/Save the ₹|Nothing extra to save yet|Not checked yet/);
+  });
+});
+
 describe('Credit when card bills are only in the bank statement', () => {
   const CRED = 'UPI/DR/600000000001/CRED Club/UTIB/cred.club@/pay';
   const ds = saver(20000, [['2026-11-05', CRED, 7000], ['2026-11-06', CRED, 2500]]);
