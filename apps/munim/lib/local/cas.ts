@@ -1,7 +1,7 @@
 'use client';
 // Your CAS, on this phone only. Read in the browser (pdf.js), checked by the same parser as the server's sample, saved in
 // this browser's IndexedDB without name, PAN, email, address or folio number. The server never receives it.
-import { fundName, parseCas, type CasResult, type Holding } from '@core/portfolio/cas';
+import { fundName, parseCas, planInName, type CasResult, type Holding } from '@core/portfolio/cas';
 import { shortName } from '@core/portfolio/engine';
 import { pdfLines, PdfPasswordError } from '@core/ingest/pdfLines';
 import type { Portfolio } from '@/lib/views/portfolioBlocks';
@@ -15,7 +15,7 @@ export interface LocalCas extends Portfolio { checks: CasResult['checks']; added
   midway?: string[] }
 
 const KEY = 'cas';
-export async function loadCas(): Promise<LocalCas | null> { const c = await idbGet<LocalCas>(KEY); return c ? { ...c, lastSale: c.lastSale === undefined ? 'unread' : c.lastSale } : null; } // saved before sales were read (D-159)
+export async function loadCas(): Promise<LocalCas | null> { const c = await idbGet<LocalCas>(KEY); return c ? { ...c, holdings: c.holdings.map((h) => ({ ...h, plan: planInName(h.scheme) ?? h.plan })), lastSale: c.lastSale === undefined ? 'unread' : c.lastSale } : null; } // saved before sales were read (D-159), or before a Regular fund bought without a distributor was read as Regular (D-182)
 export async function saveCas(c: LocalCas) { await idbPut(KEY, c); switchToMyData(); }
 export async function deleteCas() { await idbDel(KEY); const st = await idbGet<unknown[]>('statements'); if (!st?.length) await forgetEverything(); else await forgetTopics(); } // what Munim remembered goes with your data (D-108)
 

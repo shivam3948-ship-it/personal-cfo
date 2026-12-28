@@ -7,6 +7,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadDemo } from '@core/demo';
 import { buildInvest, buildXray } from '@/lib/views/invest';
+import { pfFrom, xrayFrom } from '@/lib/views/portfolioBlocks';
+import { planInName } from '@core/portfolio/cas';
 import { DISCLAIMER, type AdviceMode } from '@/lib/advice';
 import Invest from '@/screens/Invest';
 import Xray from '@/screens/Xray';
@@ -273,16 +275,22 @@ describe('X-ray in pictures (D-167)', () => {
     expect(x).toContain('2 more funds · ₹30,000'); expect(x).toContain('Fund 3'); expect(x).not.toContain('Fund 2');
   });
   it('says so when every fund is Direct, instead of only leaving the cost tile out (D-182)', () => {
-    const data = buildXray(ds, { adviceMode: 'guided' }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const all = (plan: string, n = 9) => ({ ...data, PF: { ...data.PF, funds: data.PF.funds.slice(0, n).map((f: unknown[]) => [f[0], plan, ...f.slice(2)]) }, XR: { ...data.XR, regular: { ...data.XR.regular, feeTotal: 0 } } });
-    const x = (d: unknown, variant = 'standard') => text(render(Xray, { data: d, variant }));
-    expect(x(all('Direct'))).toContain('All your funds are Direct. No extra commission.');
-    expect(x(all('Direct'))).not.toContain('Extra cost of Regular plans');
-    expect(x(all('Direct'), 'bharat')).toContain('सभी फ़ंड डायरेक्ट हैं। कोई अतिरिक्त कमीशन नहीं।');
-    expect(x(all('Direct', 1))).toContain('Your fund is Direct.');
-    expect(x({ ...all('Direct'), MISSING: ['Heron Value'] })).toContain('All funds included here are Direct.'); // one fund's plan isn't in the numbers
-    expect(x(all('Regular'))).not.toContain('No extra commission'); // a Regular fund whose cost rounds to ₹0 is still Regular
-    expect(x(data)).not.toContain('No extra commission');
+    const base = buildXray(ds, { adviceMode: 'guided' }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const held = ds.portfolio!.holdings;
+    const x = (rename: (s: string) => string, extra: Props = {}, n = 9, variant = 'standard') => {
+      const p = { asOf: ds.portfolio!.asOf, holdings: held.slice(0, n).map((h) => { const scheme = rename(h.scheme); return { ...h, scheme, plan: planInName(scheme) ?? 'Direct' as const }; }) };
+      const xr = xrayFrom(p, {}, 'none'); return text(render(Xray, { variant, data: { ...base, PF: { ...pfFrom(p), ...extra }, XR: xr.XR, X3: xr.X3 } }));
+    };
+    const direct = (s: string) => s.replace(/Regular/, 'Direct'), noPlan = (s: string) => s.replace(/ - (Regular|Direct) Plan/, '');
+    expect(x(direct)).toContain('All your funds are Direct. No extra commission.');
+    expect(x(direct)).not.toContain('Extra cost of Regular plans');
+    expect(x(direct, {}, 9, 'bharat')).toContain('आपके सभी फ़ंड डायरेक्ट हैं। अतिरिक्त कमीशन नहीं।');
+    expect(x(direct, {}, 1)).toContain('Your fund is Direct.');
+    expect(x(direct, { left: 1 })).toContain('All funds included here are Direct.'); // a fund that didn't add up is left out of the numbers
+    expect(x(direct, { left: 1 }, 1)).toContain('The one fund included here is Direct.');
+    expect(text(render(Xray, { data: { ...base, PF: { ...base.PF, allDirect: true }, MISSING: ['Heron Value'] } }))).toContain('All funds included here are Direct.');
+    expect(x(noPlan)).not.toContain('No extra commission'); // no plan in the name: not known, so not claimed
+    expect(x((s) => s)).not.toContain('No extra commission');
   });
   it('the plan sheet carries the disclaimer itself, because it covers the page', () => {
     const x = text(render(Xray, { open: 'plan', data: buildXray(ds, { adviceMode: 'advised' }) }));

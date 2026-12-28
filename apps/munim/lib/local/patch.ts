@@ -51,7 +51,7 @@ export async function withMyCasXray(v: View): Promise<View> {
   const series = await benchSeries();
   const own = ownMode(v);
   const XR = { ...gateXR(x.XR, own.MODE), bench: vsBenchmarks(c.holdings, series, c.asOf) };
-  return { ...v, ...own, PF: pfFrom(c), XR, X3: x.X3, CAS_SRC: 'yours', MISSING: c.midway ?? [], _mine: true };
+  return { ...v, ...own, PF: { ...pfFrom(c), left: c.skipped?.length ?? 0 }, XR, X3: x.X3, CAS_SRC: 'yours', MISSING: c.midway ?? [], _mine: true };
 }
 
 // ---- your bank and card statements → Spends, Transactions, Category (computed here, never sent) ----

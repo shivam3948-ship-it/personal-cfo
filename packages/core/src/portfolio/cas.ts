@@ -23,7 +23,10 @@ const paise = (rupees: number): Paise => Math.round(rupees * 100);
 /** Category and asset class from the scheme name (SEBI category words). */
 /** The fund's own name from a scheme line, which also carries the distributor ("(Advisor: …/NEXTBILLION TECHNOLOGY PVT LTD)",
  *  Groww's company, once read as a technology fund), the registrar, and an old name ("(formerly … Long Term Value Fund)"). */
-export const fundName = (scheme: string) => scheme.replace(/\(\s*advisor\s*:[^)]*\)/gi, ' ').replace(/\(\s*formerly[^)]*\)/gi, ' ').replace(/registrar\s*:.*$/i, ' ').replace(/\s+/g, ' ').trim();
+export const fundName = (scheme: string) => scheme.replace(/\(\s*advisor\s*:[^)]*\)?/gi, ' ').replace(/\(\s*formerly[^)]*\)/gi, ' ').replace(/registrar\s*:.*$/i, ' ').replace(/\s+/g, ' ').trim();
+
+/** The plan the fund's own name states, or null when it states none. Never read from the distributor or an old name (D-182). */
+export const planInName = (scheme: string): Holding['plan'] | null => { const n = fundName(scheme); return /\bdirect\b/i.test(n) ? 'Direct' : /\breg(ular)?\b/i.test(n) ? 'Regular' : null; };
 
 export function classify(scheme: string): { category: string; asset: AssetClass } {
   const s = fundName(scheme).toLowerCase();
@@ -75,8 +78,8 @@ export function parseCas(text: string): CasResult {
       // "-Demat) - ISIN: …" here. Read alone, the fund had no name and counted as a Regular plan (the owner's CAS, 15 Nov).
       if (/^-|^\(?non\b/i.test(raw) || !/[a-z]{3,}/i.test(raw.replace(/\b(?:non|demat)\b/gi, ''))) raw = (lines[i - 1] ?? '').replace(/\s*Registrar\s*:.*$/i, '') + raw;
       const scheme = raw.replace(/^[A-Z0-9]{2,12}-(?=\S)/, '').trim(); // drop the RTA scheme code prefix
-      // "Advisor: DIRECT" only says no distributor is on the folio: a fund named Regular still charges the Regular plan's costs (D-182)
-      const plan: Holding['plan'] = /\bdirect\b/i.test(scheme) || (/\(Advisor:\s*DIRECT/i.test(l) && !/\bregular\b/i.test(scheme)) ? 'Direct' : 'Regular';
+      // the fund's own name decides. "Advisor: DIRECT" only says no distributor is on the folio, so it is a guess for a name that states no plan (D-182)
+      const plan: Holding['plan'] = planInName(scheme) ?? (/\(Advisor:\s*DIRECT/i.test(l) ? 'Direct' : 'Regular');
       cur = { isin: isinM[1], scheme, amc, plan, ...classify(scheme), flows: [], walk: 0, opening: 0 };
       const ob0 = /Opening Unit Balance:\s*([\d,]+\.\d+)/i.exec(l); // MF Central puts it on the scheme line
       if (ob0) { cur.opening = num(ob0[1]); cur.walk = cur.opening; }
