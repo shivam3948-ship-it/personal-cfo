@@ -4,7 +4,7 @@
 // transfers and card bill payments, because that money hasn't left you or is counted as card purchases. So every rupee is in once.
 import type { Dataset, Txn } from '@core/types';
 import { shiftText } from '@core/sampleClock';
-import { bankHeld, asOfDate, coverage, refundCategory, leaks, recurring } from '@core/finance/picture';
+import { asOfDate, coverage, refundCategory, leaks, recurring } from '@core/finance/picture';
 import { groupOf } from '@core/finance/categorize';
 import { compareRefinance } from '@core/finance/loans';
 import { billWithoutStatement } from '@core/finance/cards';
@@ -129,12 +129,7 @@ export function buildSpendsMain(ds: Dataset, opts: SpendsOpts = { reportFrom: sh
     ...(curOther.length ? { other: curOther.map((t) => [t.date, t.merchant === 'Person-to-person' ? '' : cleanMerchant(t.merchant ?? t.desc), t.category, t.amount]) } : {}),
   };
   const bankAcct = (salary.at(-1)?.account ?? ds.accounts.find((a) => a.kind === 'bank')?.id ?? '').split(':')[1] ?? '';
-  // what the bank held at the end of the statements, all accounts together; null when any account's balance isn't printed (D-161).
-  // The date only when every account ends on it.
-  const held = bankHeld(ds).map((h) => (h.balance === null ? null : { bal: h.balance, date: h.date }));
-  const deposit = sum(bankHeld(ds).map((h) => h.deposit)); // already set aside, so never offered as money to save (D-168); the screen says it is left out
-  const known = held.length > 0 && held.every((x) => x !== null), endDays = new Set(held.map((x) => x?.date));
-  const META = { ...(deposit ? { bankDeposit: deposit } : {}), bankHas: known ? sum(held.map((x) => x!.bal)) : null, bankHasOn: known && endDays.size === 1 ? held[0]!.date : '', cur: Number(cur.key.slice(5)) - 1, year: Number(cur.key.slice(0, 4)), day: d, pastN: keys.length, bank: bankAcct, files: null, reportFrom: opts.reportFrom ?? null, ...noteOf(yearlyRec, oneOff, isFirst) };
+  const META = { cur: Number(cur.key.slice(5)) - 1, year: Number(cur.key.slice(0, 4)), day: d, pastN: keys.length, bank: bankAcct, files: null, reportFrom: opts.reportFrom ?? null, ...noteOf(yearlyRec, oneOff, isFirst) };
   return {
     META, FIXES, INSAL,
     CAT: Object.fromEntries(cats.map((k) => [k, now.ev[k]])),

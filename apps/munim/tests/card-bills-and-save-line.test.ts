@@ -1,4 +1,5 @@
-// Credit with card bills seen only in the bank statement (D-160), and the "Save ₹X" card when the bank doesn't hold ₹X (D-161).
+// Credit with card bills seen only in the bank statement (D-160), and no savings card on Spends (D-183).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/ui/dc', async (orig) => {
   const m = await orig<typeof import('@/ui/dc')>();
@@ -28,31 +29,24 @@ function saver(left: number | undefined, extra: [string, string, number][] = [])
 }
 const spends = (ds: Dataset, variant: string) => text(Spends, { data: buildSpendsMain(ds, { reportFrom: null }), variant });
 
-describe('Spends suggests saving only what the bank holds', () => {
-  it('enough in the bank: the suggestion shows, as for the sample family', async () => {
-    expect(spends(saver(20000), 'standard')).toMatch(/Save the ₹[\d,]+ you didn’t spend/);
-    expect(text(Spends, { data: buildSpendsMain(await loadDemo()), variant: 'standard' })).toMatch(/Save the ₹[\d,]+ you didn’t spend/);
+describe('Spends has no savings card (D-183)', () => {
+  const draw = (ds: Dataset, variant: string) => renderToStaticMarkup(createElement(Spends as never, { theme: 'light', state: 'ready', data: buildSpendsMain(ds, { reportFrom: null }), variant } as never));
+  it('whatever the bank holds: the pace line and its graph stay, with no offer to save beside them', async () => {
+    const demo = await loadDemo();
+    for (const [name, ds] of [['plenty', saver(20000)], ['little', saver(1500)], ['no balance', saver(undefined)], ['sample family', demo]] as const) for (const variant of variants) {
+      const h = draw(ds, variant), t = spends(ds, variant), where = `${name}, ${variant}`;
+      expect(h, where).toContain('</figure>'); expect(t, where).toMatch(variant === 'standard' ? /₹[\d,]+ below your usual pace/ : /आम रफ़्तार से ₹[\d,]+ कम/);
+      expect(t, where).not.toMatch(/Savings first|didn’t spend|Other amount|Coming soon|extra to save|Can you save it|Save ₹[\d,]+ ·|सबसे पहले बचत|कम खर्च हुए|दूसरी रक़म|जल्द आ रहा है|अलग से बचाने|बचा सकते हैं|₹[\d,]+ बचत|undefined|NaN/);
+    }
   });
-  it('less in the bank: says so with the balance and its date, and offers no amount anywhere', () => {
-    const en = spends(saver(1500), 'standard'), hi = spends(saver(1500), 'bharat');
-    expect(en).toContain('Nothing extra to save yet You spent less than usual, but your bank had ₹1,500 on 12 Nov.');
-    expect(hi).toContain('अभी अलग से बचाने को कुछ नहीं आपने कम खर्च किया, पर 12 नवंबर को बैंक में ₹1,500 ही थे।');
-    for (const t of [en, hi]) expect(t).not.toMatch(/Save (the )?₹|बचाएँ|₹[\d,]+ बचत|undefined|NaN/);
+  it('"What you can change" counts its fixes only', async () => {
+    const data = buildSpendsMain(await loadDemo()), n = data.FIXES.length; expect(n).toBeGreaterThan(1);
+    expect(text(Spends, { data, variant: 'standard' })).toContain(`What you can change ${n} fixes`);
+    expect(text(Spends, { data, variant: 'bharat' })).toContain(`आप क्या बदल सकते हैं ${n} सुधार`);
   });
-  it('no balance to see: "not checked yet", never a suggestion', () => {
-    expect(spends(saver(undefined), 'standard')).toContain('Can you save it? Not checked yet');
-    expect(spends(saver(undefined), 'bharat')).toContain('अभी जाँचा नहीं');
-  });
-  it('all bank accounts count together', () => {
-    const ds = saver(1500); ds.accounts.push({ id: 'bank:7788', kind: 'bank', last4: '7788', label: 'Bank ••7788', closing: 3000000, closingDate: '2026-11-10' });
-    expect(buildSpendsMain(ds, { reportFrom: null }).META.bankHas).toBe(3150000);
-    expect(spends(ds, 'standard')).toMatch(/Save the ₹/);
-    ds.accounts.at(-1)!.closing = undefined; // one account's balance unseen: no figure is given for "your bank"
-    expect(spends(ds, 'standard')).toContain('Not checked yet');
-  });
-  it('the statement’s closing balance wins over same-day rows listed newest first', () => {
-    const ds = saver(20000); Object.assign(ds.accounts[0], { closing: 150000, closingDate: '2026-11-12' });
-    expect(buildSpendsMain(ds, { reportFrom: null }).META.bankHas).toBe(150000);
+  it('no screen points at the card that is gone', () => {
+    expect(readFileSync('screens/Category.jsx', 'utf8')).toContain('Compared with the same days of your usual month.');
+    for (const f of ['Spends', 'Category']) for (const dir of ['designs/%.dc.html', 'screens/%.jsx']) expect(readFileSync(dir.replace('%', f), 'utf8'), f).not.toMatch(/Savings first|सबसे पहले बचत|openSoon|canSave/);
   });
 });
 

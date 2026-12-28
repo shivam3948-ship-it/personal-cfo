@@ -5,7 +5,6 @@ import type { Dataset } from '@core/types';
 import { twoBanksData } from '../evals/twoBanks';
 import { runTool, type ToolCtx } from '@/lib/agent/tools';
 import { buildTodayMine } from '@/lib/views/todayMine';
-import { buildSpendsMain } from '@/lib/views/spendsMain';
 
 const withBill = (rupees: number): Dataset => { const ds = twoBanksData(), p = rupees * 100;
   ds.accounts.push({ id: 'card:3333', kind: 'card', last4: '3333', label: 'Card ••3333' });
@@ -20,8 +19,7 @@ describe('two bank accounts', () => {
     expect(buildTodayMine(oneBank(withBill(30000))).bill).toMatchObject({ covered: true });
     expect(buildTodayMine(oneBank(withBill(30000))).bill).not.toHaveProperty('manyBanks');
   });
-  it('the money path counts the linked deposit; Spends keeps it out of what could still be saved, and says so', () => {
-    expect(buildSpendsMain(twoBanksData(), { reportFrom: null }).META).toMatchObject({ bankHas: 5000000, bankDeposit: 1500000 });
+  it('the money path counts the linked deposit', () => {
     expect(cashflowCheck(twoBanksData()).balance).toBe(6500000);
   });
   it('Ask gets each account with its own date, by bank name only; one plain account adds nothing', async () => {

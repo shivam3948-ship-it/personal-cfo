@@ -146,7 +146,6 @@ The tab was called Today until D-173. The screen value stays `today`, so old and
 | `pace_how_opened` | `pace` (below / above), `delta_band` |
 | `money_in_opened` | `earner_type` (salaried / irregular), `credits_count` |
 | `spends_change_tapped` | `fix_type` (pace / unused_sub / duplicate / trial / rate), `rupee_band` |
-| `save_difference_tapped` | `amount_band` |
 | `skip_save_chosen` | `category` (food_delivery / …), `orders` (1–3), `amount_band` |
 | `skip_save_undone` | `category`, `seconds_since_save` |
 | `category_opened` | `category`, `kind` (choice / need / cash / member), `card` (skip / below / usual / essential / cash / member) |

@@ -41,14 +41,14 @@
    - everyday spending, the pace line ("₹3,512 below your usual pace · How?") and a **medium pace chart (326×88 plot, about 100px)**: this month in teal against a dashed usual month, labelled directly on the lines, with day marks 1 · Today · 31 and tap/hover values (v4, user, 21 Oct).
      - Why medium: the v2 chart lost its space to the legend row and the separate math button, not to the chart itself. The v3 sparkline (120×44) saved space but read as decoration and hid the values behind a sheet.
      - **How?** opens the "How your pace is worked out" sheet: the 3-month math and the Not counted amount.
+   - **No savings card** (owner, 28 Dec, D-183). "Save the ₹3,500 you didn't spend" and its other versions (D-161) are gone, because auto-save on Home covers saving. The pace line and the chart now sit together.
    - the split bar (Everyday / Fixed / Others, with the month's total);
    - **Money in ₹1,45,000 · left after spending ₹63,220**. It opens the **Money in sheet** (v4), described below.
    - Below the hero: **"✓ Every statement balances to the rupee · Your data"**. This opens the data sheet: each file read, its period, its transaction count and the checks it passed (from the ingest log: balance walk, opening + credits − debits = closing, card total due, SMS continuity, 11/11 cross-document checks). Files never leave the phone.
    - **Month switcher:** a sheet of months with totals. The current month is ticked; a past month opens its Close your month report card.
 2. **What you can change**, collapsible and **collapsed by default**:
-   - The header shows a summary ("Save ₹3,500 · 5 more fixes").
+   - The header shows a summary ("4 fixes"; it named the save amount too until D-183).
    - v4 adds a **pace fix** at the top of the list when a category runs ≥20% above its usual by the same day: "Food delivery up 28% this month · Skip 2 orders, save ₹1,094". It opens the category screen.
-   - The **savings card stays visible even when collapsed** (savings come first).
    - The fixes open on tap.
 3. **Where it went:** top 6 categories. **Each row is tappable**: Subscriptions opens the Subscriptions screen; other categories open the transactions for that category. The separate Subscriptions card is removed.
    - Note: the Subscriptions *screen* shows all recurring charges, including some filed under other categories (cult.fit is Fitness, ACT Fibernet is Internet). It is reached from the Subscriptions row and from the fixes.
@@ -97,7 +97,7 @@
 | Kind | Categories | Card |
 |---|---|---|
 | Choice, ≥20% above usual, 2+ payments | Food delivery, Quick commerce, Dining, Shopping, Cabs | **Save what you skip** (below) |
-| Choice, ≥20% below usual | same | "₹1,747 below your usual here. It's already part of the Savings first amount on Spends." No second save button, so savings aren't counted twice |
+| Choice, ≥20% below usual | same | "₹1,747 below your usual here. Compared with the same days of your usual month." No save button (D-183) |
 | Choice, within ±20% | same | "In line with your usual. Nothing to change here." |
 | Essential | Fuel, Utilities, Mobile & internet | "An essential cost. Munim won't push savings here; it flags only an unusual jump." |
 | Cash | Cash withdrawal | **Blind spot:** "You take out ₹5,000 in cash every month. What is it for?" Household help / Groceries / Family / Something else, then "Yes, every month" (a rule) or "Just this time". This is the first piece of the uncategorised sort flow |
@@ -183,7 +183,7 @@
   - **"Remember for <payee>" is off unless you turn it on**;
   - Save, or Skip for now (skipped items come back last).
 - **Spends updates as you answer:**
-  - Groceries ₹2,340 makes everyday spending ₹30,519 and the save amount ₹1,100;
+  - Groceries ₹2,340 makes everyday spending ₹30,519;
   - Household help makes fixed costs ₹45,101;
   - Side income makes Money in ₹1,53,000.
 - **Done:** a summary of every answer, with "Undo all".
@@ -209,7 +209,7 @@
   4. EMI conversions;
   5. cashback shortfalls;
   6. unmatched refunds.
-  - These rank **above savings** in "What you can change": security first, then savings, then fixes.
+  - These come first in "What you can change": security first, then fixes.
 - **Merchant grouping:** gateway variants of one merchant are grouped (Swiggy via PYU*/RAZ*/Cashfree…).
 - **Categorisation:** word-boundary rules, priority-ordered (already in `categorize.ts`).
 - **Recurring fixed-amount items named:** rent, SIP, premiums, allowance transfers.
@@ -252,4 +252,4 @@ Spends is where Munim learns what each person needs. It **finds** an opportunity
   - engine: `Interest` → income group; `incomeRange()` for irregular earners; an "unsorted" flag on low-confidence lines.
 - Search (user: later). Native-speaker review of the Hindi copy.
 - Engine before build: `Interest` → income group; `incomeRange()` for irregular earners.
-- Which events from docs/39 fire on Spends; add `spends_change_tapped` (fix type, rupee band), `save_difference_tapped` (amount band), `pace_how_opened`, `money_in_opened` (`earner_type`: salaried / irregular) and `skip_save_chosen` (`orders`: 1–3, `undone`).
+- Which events from docs/39 fire on Spends; add `spends_change_tapped` (fix type, rupee band), `pace_how_opened`, `money_in_opened` (`earner_type`: salaried / irregular) and `skip_save_chosen` (`orders`: 1–3, `undone`).
