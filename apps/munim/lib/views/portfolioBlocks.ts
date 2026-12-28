@@ -1,6 +1,6 @@
 // Portfolio blocks for Invest and X-ray (PF, XR, X3, XRS), from holdings alone. Pure: no Node APIs, so the phone can
 // compute them from a CAS read on the device (lib/local) with the same code the server uses for the sample family.
-import type { Holding } from '@core/portfolio/cas';
+import { planInName, type Holding } from '@core/portfolio/cas';
 import { portfolioView, fundGrowth, investingHabits, sipVsOneTime, sameCategory } from '@core/portfolio/engine';
 import { type LastSale, xrayInsights, overlap, fdComparison } from '@core/portfolio/insights';
 import { namesFunds, type AdviceMode } from '../advice';
@@ -17,6 +17,7 @@ export function pfFrom(p: Portfolio) {
   const habits = investingHabits(p.holdings);
   const byIsin = new Map(p.holdings.map((h) => [h.isin, h]));
   return {
+    allDirect: p.holdings.length > 0 && p.holdings.every((h) => h.plan === 'Direct' && planInName(h.scheme) === 'Direct'), // every fund's own name says Direct; a guess is not enough to say "all" (D-182)
     asOf: p.asOf, value: v.value, cost: v.cost, xirr: v.xirrPct, sipGaps: habits.sipGaps, sells: habits.sells,
     habit: (() => { const h = sipVsOneTime(p.holdings, p.asOf); return h && h.sip.ratePct !== null && h.oneTime.ratePct !== null ? { sip: h.sip.ratePct, one: h.oneTime.ratePct, oneBuys: h.oneTime.buys, skipped: h.skippedFunds } : null; })(), // your SIPs vs your one-time investments (2 Nov)
     since: habits.since ? `${MON[Number(habits.since.slice(5, 7)) - 1]} ${habits.since.slice(0, 4)}` : null,

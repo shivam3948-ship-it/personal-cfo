@@ -1,5 +1,5 @@
-// D-147: Today opens with something you can answer now. The card that isn't live yet (Save) comes last, card debt first,
-// and with nothing to ask, the day's spending leads rather than "Nothing to fix today".
+// D-181: the auto-save card opens the check-in (the owner's choice; it came last under D-147). A bill due within 3 days and
+// card debt still come before it, and the cards after it keep D-147's order: something to answer, then the day's spending.
 import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -16,19 +16,25 @@ vi.mock('@/ui/dc', async (orig) => {
 });
 const order = (props: object) => { renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', ...props } as never)); return H.last.steps.map((s: { label: string }) => s.label); };
 
-describe('what Today shows first (D-147)', async () => {
+describe('what the Home check-in shows first (D-181)', async () => {
   const s = await loadDemo(), who = { kind: 'user' as const, memberLabel: 'Me', displayName: 'Asha' }, data = buildToday(s, who);
-  it('a question first, then the day, then Save', () => {
-    expect(order({ data })).toEqual(['One fix', 'Yesterday', 'Save']);
-    expect(H.last.cur.even).toBe(true); // two equal answers
+  it('auto-save first, then a question, then the day', () => {
+    expect(order({ data })).toEqual(['Save', 'One fix', 'Yesterday']);
+    expect(H.last.cur.title).toBe('Auto-save ₹50 a day'); expect(H.last.cur.soon).toBe(true); // first, and still marked Coming soon
+    order({ data, __state: { cur: 'fix' } }); expect(H.last.cur.even).toBe(true); // two equal answers
   });
   it('a bill due in 2 days takes the first card, with one main button', () => {
     expect(order({ data, bills: 'dueSoon' })).toEqual(['Bill', 'Yesterday', 'Save']); expect(H.last.cur.even).toBe(false);
   });
   it('card debt comes before a subscription', () => { expect(order({ data, moneyStep: 'debt' })[0]).toBe('Card'); });
-  it('nothing to ask or fix: the day leads', () => {
-    expect(order({ data: { ...data, SUB: null } })[0]).toBe('Yesterday');
-    expect(order({ data: { ...data, TD: { ...buildTodayMine(s), sub: null, fix: null } } })[0]).toBe('Last day');
+  it('nothing to ask or fix: the day comes straight after auto-save', () => {
+    expect(order({ data: { ...data, SUB: null } }).slice(0, 2)).toEqual(['Save', 'Yesterday']);
+    expect(order({ data: { ...data, TD: { ...buildTodayMine(s), sub: null, fix: null } } }).slice(0, 2)).toEqual(['Save', 'Last day']);
+  });
+  it('the insurance question shares the Save slot but is not auto-save, so it stays last', () => {
+    const ready = { ...data, TD: buildTodayMine(s), EMG: { saved: 200, target: 100 } };
+    order({ data: ready }); expect(H.last.cur.title).not.toMatch(/insurance/);
+    order({ data: ready, __state: { cur: 'save' } }); expect(H.last.cur.title).toMatch(/insurance/); expect(H.last.steps.length).toBe(3);
   });
   it('the streak shows only once there is one, and Save still says it is not live', () => {
     order({ data }); expect(H.last.hasStreak).toBe(false);

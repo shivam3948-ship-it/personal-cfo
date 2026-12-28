@@ -10,8 +10,8 @@
 ## 1. Autopay states
 | State | Meaning | How it is entered | What Today shows |
 |---|---|---|---|
-| `off` | Never set up | Default | The Save card comes **last** in the check-in and asks for autopay (D-147; it came first until 24 Dec) |
-| `reserved` | Tapped "Reserve my autopay" while it is a fake door | Fake-door tap | The Save card stays last (D-147). The ask is replaced by "Reserved ✓ · we'll tell you when it's live" plus "Just today" |
+| `off` | Never set up | Default | The Save card comes **first** in the check-in and asks for autopay (D-181; it came last from 24 to 28 Dec, D-147) |
+| `reserved` | Tapped "Reserve my autopay" while it is a fake door | Fake-door tap | The Save card stays first (D-181). The ask is replaced by "Reserved ✓ · we'll tell you when it's live" plus "Just today" |
 | `setting_up` | Mandate sent to the bank, awaiting approval in the UPI app | User starts the mandate | "Approve in your UPI app" with a deep link. If not approved after 24 h, one reminder ⚠ (to define) |
 | `active` | Mandate live, daily debits running | Mandate approved | The Save step **ticks itself** and moves to **last**: "₹50 saved today ✓ · ₹X since <start date>" |
 | `paused` | User paused | Pause (1 day, 1 week, or until resumed) | "Paused until <date> · Resume". After 7 days paused, one gentle resume nudge |
@@ -40,7 +40,7 @@
 
 ## 3. When to ask for autopay (and when not to)
 Every ask is a choice; none is pre-selected.
-1. **Save card last** in every state (D-147, replacing "Save card first" of 19 Oct): card 1 is the only one every user sees, so it holds something that works today. Card debt is the exception and still comes first (sample family only: your own statements have no card-debt step yet).
+1. **Save card first** while it asks for auto-save (D-181, replacing D-147's "Save card last"). A bill due within 3 days and card debt still come before it (sample family only: your own statements have no first card for either yet). Once autopay is on, or after a failed debit, the card moves last. The card still says "Coming soon", because autopay isn't live.
 2. **One autopay ask per day at most**, across the card, sheets and notifications.
 3. **Frequency cap:** after **5 consecutive days** of "Save ₹50 once" or "Not now", stop asking daily. From then on, ask only on a *good day*:
    - yesterday's spend was below the usual day (§5); or

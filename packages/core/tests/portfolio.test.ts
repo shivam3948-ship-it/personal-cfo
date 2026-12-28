@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { classify, parseCas } from '@core/portfolio/cas';
+import { classify, parseCas, planInName } from '@core/portfolio/cas';
 import { portfolioView, xirr } from '@core/portfolio/engine';
 
 const dir = path.join(process.cwd(), 'data', 'demo-cas');
@@ -76,6 +76,19 @@ describe('CAS edge cases', () => {
     expect(h.plan).toBe('Direct');
     expect(h.scheme).toMatch(/^Alpha Multi Asset Allocation Fund - Direct Plan - Growth/);
     expect(h.category).toBe('Hybrid');
+  });
+  it('no distributor on the folio does not make a Regular plan Direct (D-182)', () => {
+    const plan = (name: string, advisor: string) => parseCas(mini.replace('Alpha Liquid Fund - Direct Plan', name).replace('Advisor: DIRECT', `Advisor: ${advisor}`)).holdings[0].plan;
+    expect(plan('Alpha Liquid Fund - Regular Plan', 'DIRECT')).toBe('Regular');
+    expect(plan('Alpha Liquid Fund - Reg Plan', 'DIRECT')).toBe('Regular');
+    expect(plan('Alpha Liquid Fund', 'DIRECT')).toBe('Direct'); // a guess: the X-ray never says "all Direct" on it
+    expect(plan('Alpha Liquid Fund', 'ARN-0000')).toBe('Regular');
+    // the advisor printed before the ISIN, and an old name that says Direct
+    const before = (name: string) => parseCas(mini.replace('A12-Alpha Liquid Fund - Direct Plan - Growth - ISIN: INF000A12AB9(Advisor: DIRECT)', `${name} (Advisor: DIRECT) - ISIN: INF000A12AB9`)).holdings[0].plan;
+    expect(before('A12-Alpha Liquid Fund - Regular Plan - Growth')).toBe('Regular');
+    expect(before('A12-Alpha Liquid Fund - Direct Plan - Growth')).toBe('Direct');
+    expect(before('A12-Alpha Liquid Fund - Regular Plan - Growth (formerly Alpha Direct Cash Fund)')).toBe('Regular');
+    expect([planInName('Alpha Liquid Fund - Growth (Advisor: DIRECT)'), planInName('Alpha Liquid Fund - Growth (Advisor: DIRECT')]).toEqual([null, null]);
   });
   it('flags a unit walk that does not add up instead of fixing it', () => {
     const r = parseCas(mini.replace('Closing Unit Balance: 60.000', 'Closing Unit Balance: 61.000').replace('INR 6,720.00', 'INR 6,832.00'));

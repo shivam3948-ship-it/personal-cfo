@@ -63,7 +63,7 @@ function sampleCases(): Case[] {
   out.push({ name: 'debitFailed: save now / skip', props: { scenario: 'debitFailed' }, steps: [tap((V) => V.steps[2].go()), tap((V) => V.cur.primary()), set({ sheet: null }), tap((V) => V.cur.secondary()), tap((V) => V.steps[2].go())] });
   out.push({ name: 'hidden + math', props: {}, steps: [tap((V) => V.toggleHidden()), tap((V) => V.toggleMath())] });
   // "Something's off?" journey, every branch
-  const off = (steps: Step[]): Step[] => [tap((V) => V.steps[1].go()), tap((V) => V.cur.secondary()), ...steps];
+  const off = (steps: Step[]): Step[] => [on('yday'), tap((V) => V.cur.secondary()), ...steps];
   out.push({ name: 'off: math', props: {}, steps: off([tap((V) => V.toggleOffMath())]) });
   out.push({ name: 'off: category always (work)', props: {}, steps: off([tap((V) => V.off.rows[0].go()), tap((V) => V.off.rows[0].go()), tap((V) => V.off.rows[0].go()), tap((V) => V.offCats[2].pick()), tap((V) => V.applyAlways())]) });
   out.push({ name: 'off: category once', props: {}, steps: off([tap((V) => V.off.rows[0].go()), tap((V) => V.off.rows[1].go()), tap((V) => V.off.rows[0].go()), tap((V) => V.offCats[0].pick()), tap((V) => V.applyOnce()), tap((V) => V.offFinish())]) });
@@ -137,7 +137,7 @@ describe('Today in Hindi', async () => {
   const tdSteps: Case[] = [
     { name: 'answer all', props: {}, steps: [tap((V) => V.cur.tertiary?.()), tap((V) => V.cur.primary()), tap((V) => V.cur.primary()), tap((V) => V.reviewCards()), tap((V) => V.steps[1].go()), tap((V) => V.steps[2].go())] },
     { name: 'sub secondary', props: {}, steps: [on('fix'), tap((V) => V.cur.secondary()), on('fix')] },
-    { name: 'sub later', props: {}, steps: [tap((V) => V.steps[2].go()), tap((V) => V.cur.tertiary?.() ?? V.cur.secondary()), tap((V) => V.steps[2].go())] },
+    { name: 'sub later', props: {}, steps: [on('fix'), tap((V) => V.cur.tertiary?.() ?? V.cur.secondary()), on('fix')] },
     { name: 'math', props: {}, steps: [tap((V) => V.toggleMath())] },
   ];
 
@@ -153,9 +153,11 @@ describe('Today in Hindi', async () => {
       for (const k of Object.keys(want)) expect(got[k], k).toBe(want[k]);
     }
     const t = readable(got['new/pending/emergency']);
-    for (const line of ['Rohan, your money’s okay', '₹23,988 a year', 'month. Still using it?', 'No, help me cancel', 'Net worth', 'Card bill ₹36,343', 'due 24 Oct', 'Today', 'Home', 'Ask Munim'])
+    for (const line of ['Rohan, your money’s okay', 'Auto-save ₹50 a day', 'Coming soon', 'Reserve my autopay', 'Net worth', 'Card bill ₹36,343', 'due 24 Oct', 'Today', 'Home', 'Ask Munim'])
       expect(t).toContain(line);
-    for (const gone of ['Thursday, 15 Oct', 'Bills covered', 'Coming soon', 'Your bank statement can', 'Streak']) expect(t).not.toContain(gone); // half the words (D-147)
+    for (const gone of ['Thursday, 15 Oct', 'Bills covered', 'Still using it?', 'Your bank statement can', 'Streak']) expect(t).not.toContain(gone); // half the words (D-147); auto-save first (D-181)
+    const ask = readable(run({ name: '', props: {}, steps: [on('fix')] }, 'standard', sample));
+    for (const line of ['₹23,988 a year', 'month. Still using it?', 'No, help me cancel']) expect(ask).toContain(line);
     // D-173: the screen is Home and its check-in card is Today, whichever of the three cards is up
     for (const k of ['fix', 'yday', 'save']) for (const [variant, card, tab] of [['standard', 'Today', 'होम'], ['bharat', 'आज', 'Home']] as const) {
       const h = run({ name: '', props: {}, steps: [on(k)] }, variant, sample);
@@ -179,11 +181,13 @@ describe('Today in Hindi', async () => {
 
   it('bharat: key lines, numbers unchanged, the Hindi disclaimer', () => {
     const t = readable(run({ name: '', props: {} }, 'bharat', sample));
-    for (const line of ['Rohan, आपका पैसा ठीक है', 'साल के ₹23,988', 'अभी भी इस्तेमाल करते हैं?', 'नहीं, बंद करना है', '₹8,58,754', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
+    for (const line of ['Rohan, आपका पैसा ठीक है', 'रोज़ ₹50 अपने आप बचाएँ', 'जल्द आ रहा है', '₹8,58,754', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
+    const ask = readable(run({ name: '', props: {}, steps: [on('fix')] }, 'bharat', sample));
+    for (const line of ['साल के ₹23,988', 'अभी भी इस्तेमाल करते हैं?', 'नहीं, बंद करना है']) expect(ask).toContain(line);
     expect(readable(run({ name: '', props: {}, steps: [tap((V) => V.openWhy())] }, 'bharat', sample))).toContain('सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।');
     expect(readable(run({ name: '', props: {}, steps: [set({ sheet: 'ins' })] }, 'bharat', sample))).toContain('सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।');
     const td = buildTodayMine(bankOnly);
-    const m = readable(run({ name: '', props: {}, steps: [tap((V) => V.steps[1].go())] }, 'bharat', { ...buildToday(bankOnly, user), NAME: 'Asha', TD: td }));
+    const m = readable(run({ name: '', props: {}, steps: [on('yday')] }, 'bharat', { ...buildToday(bankOnly, user), NAME: 'Asha', TD: td }));
     expect(m).toContain(td.day.labelHi); expect(m).toContain(`₹${td.day.spent.toLocaleString('en-IN')} खर्च`);
   });
 

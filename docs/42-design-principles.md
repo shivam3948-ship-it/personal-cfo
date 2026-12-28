@@ -209,7 +209,7 @@ The sample family has no findings that need an email, because Munim can't read o
 ## Say what matters before yes, the rest one tap away (D-149, 24 Dec)
 Ask's voice notice says what you need to decide (where your voice goes, that it isn't kept, that the mic stays on while Munim speaks, when it stops, what turns it on next time) and puts the rest under "More about voice". Principles: *progressive disclosure* (Nielsen Norman Group's term, named), and *Fitts's law* (named) for a sheet only as tall as its content, which keeps every choice near the thumb. Nothing that would change your answer may sit behind the tap: that limit is our own rule.
 
-## Open with one thing you can do now (D-147, 24 Dec)
+## Open with one thing you can do now (D-147, 24 Dec; the card order was changed by D-181)
 Today opens with a question that takes one tap, not with a card marked "Coming soon", and shows about half the words it did. Principles: *aesthetic and minimalist design* (Nielsen's usability heuristic 8, named): each extra line competes with the one that matters; *recognition rather than recall* (heuristic 6, named): the question names the charge and the amount. The two answers look the same, because Munim has no evidence for either; a brighter button would push one. That last part is our own rule, not a named framework.
 
 ## State the fact, then ask (D-146, 24 Dec)
@@ -295,3 +295,9 @@ Ask uses what the person already said, makes each offer once, and keeps its advi
 
 ## One next step after a fraud (D-179, 27 Dec)
 Ask gives the same two calls in the same order every time: the bank, then 1930. Principles: *consistency* (Nielsen's usability heuristic 4, named) and one clear next step for a person under stress (our label).
+
+## Auto-save opens the check-in (D-181, 28 Dec)
+The owner chose to put the saving habit in the card everyone sees. Principle: *serial position effect* (a named finding in memory research: the first item in a list is remembered best), applied here to a set of cards, which is our reading. The cost: the first card is again one that isn't live, so "Coming soon" and "Munim doesn't move your money yet" stay on it, and "Not now" is as easy as before. Net worth still shows under the card at 360×640 in English and Hindi, so the line for someone with no savings target yet was shortened. Not tested with savers.
+
+## Say "all good", don't leave a gap (D-182, 28 Dec)
+When no Regular plan is found, the X-ray says so in one quiet line instead of only leaving the cost tile out, because a missing tile can't be told from a check that wasn't done. Principle: *visibility of system status* (Nielsen's usability heuristic 1, named). It is a line, not a tile, and isn't counted as a finding, because there is nothing to act on.
