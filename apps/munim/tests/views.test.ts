@@ -109,7 +109,6 @@ describe('Spends view reproduces the design from the engine', () => {
     for (const k of ['INCOME', 'USUALCUM', 'FIXES']) { delete v[k]; delete d[k]; }
     delete v.INSAL.hist; delete d.INSAL.hist;
     for (const m of ['07', '08', '09']) { delete v.PAST[m].top; delete d.PAST[m].top; delete v.PAST[m].inc; delete d.PAST[m].inc; }
-    delete v.META.bankHas; delete v.META.bankHasOn; // the bank balance behind the save suggestion (D-161), not in the design's sample
     expect(v).toEqual(d);
   });
 });

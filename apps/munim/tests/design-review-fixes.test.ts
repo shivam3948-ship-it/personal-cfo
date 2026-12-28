@@ -55,9 +55,7 @@ describe('design review fixes (10 Dec)', () => {
     for (const l of lists) for (const b of banks) expect(l.toLowerCase(), `${b} in "${l.slice(0, 60)}…"`).toContain(b);
   });
 
-  it('the Spends save buttons open a sheet, and the Subscriptions row has a real page (findings 2, 3)', () => {
-    const s = src('designs/Spends.dc.html');
-    expect([...s.matchAll(/onClick="\{\{openSoon\}\}"/g)].length).toBe(2);
+  it('the Subscriptions row has a real page (finding 3)', () => {
     for (const f of ['designs/Spends.dc.html', 'designs/Category.dc.html']) expect(src(f)).not.toContain('Subscriptions.dc.html');
   });
 });

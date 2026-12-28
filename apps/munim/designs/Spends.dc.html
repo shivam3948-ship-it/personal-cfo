@@ -106,21 +106,6 @@ button{font:inherit;color:inherit}
             <div role="status" style="position: absolute; top: -10px; left: {{hov.left}}; transform: translateX(-50%); background: var(--ink); color: var(--on-btn); border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; pointer-events: none">{{hov.text}}</div>
           </sc-if>
         </figure>
-        <sc-if value="{{isCurrent}}" hint-placeholder-val="{{ true }}">
-        <sc-if value="{{d.canSave}}" hint-placeholder-val="{{ true }}">
-        <div style="margin-top: 8px; background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 8px">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">{{c.saveKicker}}</span><span style="flex: none; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px; white-space: nowrap">{{c.soonTag}}</span></div>
-          <b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.saveTitle}}</b>
-          <div style="display: flex; gap: 8px; align-items: center">
-            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 15px; font-weight: 600; cursor: pointer">{{d.saveCta}}</button>
-            <button type="button" onClick="{{openSoon}}" aria-haspopup="dialog" style="min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: 14px; color: var(--muted); cursor: pointer">{{c.otherAmount}}</button>
-          </div>
-        </div>
-        </sc-if>
-        <sc-if value="{{d.noSave}}" hint-placeholder-val="{{ false }}">
-        <div style="margin-top: 8px; background: var(--tint); border-radius: 16px; padding: 12px; display: grid; gap: 4px"><b style="font-size: 16px; font-weight: 600; line-height: 1.3">{{d.noSaveTitle}}</b><span style="font-size: 14px; line-height: 1.4; color: var(--ink2)">{{d.noSaveWhy}}</span></div>
-        </sc-if>
-        </sc-if>
         <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); display: grid; gap: 8px">
           <span style="font-size: 13px; color: var(--muted)">{{c.outLabel}}</span>
           <div role="img" aria-label="{{d.splitLabel}}" style="display: flex; gap: 2px; height: 10px">
@@ -276,26 +261,6 @@ button{font:inherit;color:inherit}
           </button>
         </sc-for>
         <span style="font-size: 13px; color: var(--muted)">{{c.monthsNote}}</span>
-      </section>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{soonOpen}}" hint-placeholder-val="{{ false }}">
-    <div style="position: absolute; inset: 0; background: var(--scrim)">
-      <section class="sheet" role="dialog" aria-label="{{d.saveTitle}}" style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 92%; overflow-y: auto; box-sizing: border-box; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
-        <span aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; background: var(--hair2); justify-self: center"></span>
-        <span style="justify-self: start; font-size: 13px; font-weight: 600; color: var(--mari-ink); background: var(--mari-tint); border-radius: 999px; padding: 3px 10px">{{c.soonTag}}</span>
-        <h2 class="serif" style="margin: 0; font-size: 24px; line-height: 1.2">{{d.saveTitle}}</h2>
-        <sc-if value="{{soonTodo}}" hint-placeholder-val="{{ true }}">
-          <span style="font-size: 15px; color: var(--ink2)">{{c.soonBody}}</span>
-          <button type="button" onClick="{{soonNotify}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.soonCta}}</button>
-          <button type="button" onClick="{{closeSheets}}" style="min-height: 44px; border: 0; background: transparent; font-size: 15px; color: var(--muted); cursor: pointer">{{c.soonNo}}</button>
-        </sc-if>
-        <sc-if value="{{soonDone}}" hint-placeholder-val="{{ false }}">
-          <span aria-live="polite" style="font-size: 15px; font-weight: 600; color: var(--ink)">{{c.soonOk}}</span>
-          <button type="button" onClick="{{closeSheets}}" style="min-height: 52px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 16px; font-weight: 600; cursor: pointer">{{c.soonDoneBtn}}</button>
-        </sc-if>
-        <span style="font-size: 13px; color: var(--muted); text-align: center">{{c.soonNoMove}}</span>
       </section>
     </div>
   </sc-if>
@@ -470,7 +435,7 @@ class Component extends DCLogic {
       otherHead: 'आमदनी में नहीं गिना', otherNote: 'इनमें से कुछ आपकी आमदनी हो, तो भी स्टेटमेंट से पता नहीं चलता, इसलिए मुनीम उसे नहीं गिनता।', moneyIn: 'पैसा आया', leftAfter: 'बचे', trust: 'हर स्टेटमेंट का हिसाब मिलता है ·', yourData: 'आपका डेटा', dataTitle: 'आपका डेटा', dataIntro: 'मुनीम ने ये फ़ाइलें आपके फ़ोन पर पढ़ीं। हर स्टेटमेंट के टोटल रुपये तक मिलाए गए।', addStatement: 'नया स्टेटमेंट जोड़ें', dataPrivacy: 'फ़ाइलें आपके फ़ोन से बाहर नहीं जातीं।',
       monthsTitle: 'महीने', monthsNote: 'पिछला महीना चुनने पर उसका रिपोर्ट कार्ड खुलता है।', mathHead: DAY + ' तारीख़ तक रोज़मर्रा का खर्च, पिछले ' + META.pastN + ' महीने', mathFoot: 'बीच वाला महीना ही "आम तौर" है।', notCounted: 'गिना नहीं गया', notCountedWhat: 'अपने खातों में ट्रांसफ़र और कार्ड बिल भुगतान।',
       outLabel: 'पैसा कहाँ गया', everyday: 'रोज़मर्रा', fixed: 'तय खर्च', others: 'अन्य', othersSub: 'परिवार, बिना कैटेगरी', invested: 'निवेश', investedSub: 'अब भी आपका', taxes: 'टैक्स', taxesSub: 'सैलरी से कटे टैक्स के अलावा',
-      soonTag: 'जल्द आ रहा है', soonBody: 'मुनीम से सीधे बचत करना अभी बना नहीं है। बताइए, और शुरू होने पर आपको यहीं app में दिखेगा।', soonCta: 'मुझे भी चाहिए', soonNo: 'अभी नहीं', soonOk: '✓ नोट कर लिया। शुरू होने पर आपको यहीं app में दिखेगा।', soonDoneBtn: 'हो गया', soonNoMove: 'मुनीम अभी आपका पैसा ख़ुद कहीं नहीं भेजता।', changeHead: 'आप क्या बदल सकते हैं', saveKicker: 'सबसे पहले बचत', otherAmount: 'दूसरी रक़म', whereHead: 'कैटेगरी के हिसाब से', vsUsual: 'आम तौर से तुलना', recentHead: 'हाल के लेन-देन',
+      changeHead: 'आप क्या बदल सकते हैं', whereHead: 'कैटेगरी के हिसाब से', vsUsual: 'आम तौर से तुलना', recentHead: 'हाल के लेन-देन',
       retry: 'फिर कोशिश करें', errLine: 'ताज़ा नहीं हो पाया। 7:40 बजे तक का हिसाब दिख रहा है।', loading: 'आपका खर्च जोड़ा जा रहा है…',
       emptyTitle: 'अपना पहला बैंक स्टेटमेंट जोड़ें', emptyBody: 'मुनीम स्टेटमेंट आपके फ़ोन पर ही पढ़ता है और बताता है पैसा कहाँ गया।', emptyCta: 'बैंक स्टेटमेंट जोड़ें', emptyAlt: 'नमूना डेटा से देखें', emptyNote: 'अभी पढ़ता है: HDFC, SBI, Canara और Federal Bank सेविंग्स · HDFC, Axis और ICICI क्रेडिट कार्ड।'
     } : {
@@ -481,7 +446,7 @@ class Component extends DCLogic {
       otherHead: 'Not counted as income', otherNote: 'If some of this is your income, your statement doesn’t show it, so Munim doesn’t count it.', moneyIn: 'Money in', leftAfter: 'left', trust: 'Every statement balances to the rupee ·', yourData: 'Your data', dataTitle: 'Your data', dataIntro: 'Munim read these files on your phone and matched every statement\u2019s totals to the rupee.', addStatement: 'Add a statement', dataPrivacy: 'Files never leave your phone.',
       monthsTitle: 'Months', monthsNote: 'Picking a past month opens its report card.', mathHead: 'Everyday spending by the ' + th(DAY) + ', last ' + (META.pastN === 1 ? 'month' : META.pastN + ' months'), mathFoot: 'The middle month is your usual pace.', notCounted: 'Not counted', notCountedWhat: 'Transfers between your own accounts and card bill payments.',
       outLabel: 'Where it went', everyday: 'Everyday', fixed: 'Fixed costs', others: 'Others', othersSub: 'Family, uncategorised', invested: 'Invested', investedSub: 'Still yours', taxes: 'Taxes', taxesSub: 'Besides tax cut from salary',
-      soonTag: 'Coming soon', soonBody: 'Saving from inside Munim isn’t built yet. Ask, and you’ll see it here in the app when it’s live.', soonCta: 'Count me in', soonNo: 'Not now', soonOk: '✓ Noted. You’ll see it here in the app when it’s live.', soonDoneBtn: 'Done', soonNoMove: 'Munim doesn’t move your money yet.', changeHead: 'What you can change', saveKicker: 'Savings first', otherAmount: 'Other amount', whereHead: 'By category', vsUsual: 'vs a usual month', recentHead: 'Recent',
+      changeHead: 'What you can change', whereHead: 'By category', vsUsual: 'vs a usual month', recentHead: 'Recent',
       retry: 'Retry', errLine: 'Couldn’t refresh. Showing numbers from 7:40 am.', loading: 'Adding up your spending…',
       emptyTitle: 'Add your first bank statement', emptyBody: 'Munim reads it on your phone and shows where your money went, and what you can change.', emptyCta: 'Add bank statement', emptyAlt: 'Try with sample data', emptyNote: 'Reads today: HDFC, SBI, Canara and Federal Bank savings · HDFC, Axis and ICICI credit cards.'
     };
@@ -527,8 +492,8 @@ class Component extends DCLogic {
     // ---- the month on screen ----
     var catMap = past ? P.ev : cat2, cumV = past ? P.cum : cum2;
     var everyday = sumv(catMap), fixedV = past ? P.fx : FIXED + fixedAdd, famV = past ? P.fam : FAMILY + famAdd, uncV = past ? P.unc : uncatV, invV = past ? P.iv || 0 : INVESTED, taxV = past ? P.tx || 0 : TAXES;
-    var noHist = !PACE.length; // first month in Munim: no usual pace yet, so no "above/below usual" and nothing to save against
-    var below = med - everyday, saveAmt = Math.floor(below / 10000) * 10000;
+    var noHist = !PACE.length; // first month in Munim: no usual pace yet, so no "above/below usual"
+    var below = med - everyday;
     var paceLine, paceInk;
     if (past) {
       var pi = PKEYS.indexOf(past), prevK = pi > 0 ? PKEYS[pi - 1] : null;
@@ -539,9 +504,6 @@ class Component extends DCLogic {
       C.period = full; C.heroLabel = hi ? full + ' में गए' : 'Went out in ' + full; // the headline is everything that went out, investments included and tagged (29 Oct and 23 Dec, owner): for a UPI-heavy month everyday is a small slice
     } else if (noHist) { paceLine = hi ? 'तुलना के लिए पिछले महीने अभी नहीं' : 'No earlier months to compare yet'; paceInk = 'var(--ink2)'; C.legendUsual = ''; }
     else { paceLine = below >= 0 ? C.paceBelow(R(below)) : C.paceAbove(R(-below)); paceInk = below >= 0 ? 'var(--ink)' : 'var(--warn)'; }
-    var bankHas = META.bankHas, under = !past && !noHist && saveAmt > 0;
-    var canSave = under && (bankHas === undefined || (bankHas !== null && bankHas >= saveAmt)); // offer to save only money actually not spent against a real usual, and only if the bank has it (D-161)
-    var noSave = under && !canSave, hasOn = META.bankHasOn ? +META.bankHasOn.slice(8, 10) + ' ' + (hi ? MFULL : M3)[+META.bankHasOn.slice(5, 7) - 1] : '';
     // ---- pace chart on the hero card, drawn in a 326 x 104 box that scales to the card (labels are placed in % of it): 326 x 88 plot, day 1..31 on x, ₹0..max on y; lines labelled directly, no legend box ----
     var W = 326, H = 88, maxY = Math.max(USUALCUM[30], Math.max.apply(null, cumV));
     var X = function (i) { return Math.round(i / 30 * W * 10) / 10; }, Y = function (v) { return Math.round((H - 2 - v / maxY * (H - 12)) * 10) / 10; };
@@ -698,13 +660,7 @@ class Component extends DCLogic {
       paceRows: PACE.map(function (x) { return { l: (hi ? MN[x.m] : x.m) + ' 1–' + DAY + (x.v === med ? (hi ? ' · आम तौर' : ' · usual') : ''), v: R(x.v) }; }).concat([{ l: (hi ? curFull : cur3) + ' 1–' + DAY, v: R(everyday) }]),
       notCounted: R(NOTCOUNTED), outTotal: R(outTotal), split: split, splitCols: 'repeat(' + (split.length > 3 ? 2 : 3) + ', minmax(0, 1fr))',
       splitLabel: split.map(function (b) { return b.l + ' ' + b.v; }).join(', '),
-      changeSummary: canSave ? (hi ? R(saveAmt) + ' बचत · ' + fixes.length + ' और सुधार' : 'Save ' + R(saveAmt) + ' · ' + fixes.length + (fixes.length === 1 ? ' more fix' : ' more fixes'))
-        : fixes.length ? (hi ? fixes.length + ' सुधार' : fixes.length + (fixes.length === 1 ? ' fix' : ' fixes')) : (hi ? 'अभी बदलने को कुछ नहीं' : 'Nothing to change yet'),
-      canSave: canSave, noSave: noSave,
-      noSaveTitle: bankHas === null ? (hi ? 'बचा सकते हैं या नहीं: अभी जाँचा नहीं' : 'Can you save it? Not checked yet') : (hi ? 'अभी अलग से बचाने को कुछ नहीं' : 'Nothing extra to save yet'),
-      noSaveWhy: bankHas === null ? (hi ? 'आपने कम खर्च किया, पर मुनीम को बैंक बैलेंस नहीं दिखता। देखने के लिए बैंक स्टेटमेंट जोड़ें।' : 'You spent less than usual, but Munim can’t see your bank balance. Add your bank statement to check.')
-        : (hi ? 'आपने कम खर्च किया, पर ' + (hasOn ? hasOn + ' को ' : '') + (META.bankDeposit ? 'जुड़े डिपॉज़िट के अलावा ' : '') + 'बैंक में ' + R(bankHas) + ' ही थे।' : 'You spent less than usual, but your bank had ' + R(bankHas) + (META.bankDeposit ? ' besides the linked deposit' : '') + (hasOn ? ' on ' + hasOn : '') + '.'),
-      saveTitle: hi ? 'जो ' + R(saveAmt) + ' कम खर्च हुए, उन्हें बचत में डालें' : 'Save the ' + R(saveAmt) + ' you didn’t spend', saveCta: hi ? R(saveAmt) + ' बचाएँ' : 'Save ' + R(saveAmt),
+      changeSummary: fixes.length ? (hi ? fixes.length + ' सुधार' : fixes.length + (fixes.length === 1 ? ' fix' : ' fixes')) : (hi ? 'अभी बदलने को कुछ नहीं' : 'Nothing to change yet'),
       fixes: fixes, cats: cats,
       allCats: catsSorted.length <= 6 ? '' : s.allCats ? (hi ? 'सिर्फ़ ऊपर की 6 दिखाएँ' : 'Show the top 6') : (hi ? 'सभी ' + catsSorted.length + ' कैटेगरी देखें' : 'See all ' + catsSorted.length + ' categories'),
       vsHead: past ? (prevEv ? (hi ? MN[PSHORT[PKEYS[PKEYS.indexOf(past) - 1]]] + ' से तुलना' : 'vs ' + MN[PSHORT[PKEYS[PKEYS.indexOf(past) - 1]]]) : '') : noHist ? '' : C.vsUsual,
@@ -725,10 +681,8 @@ class Component extends DCLogic {
       changeOpen: s.changeOpen, chev: s.changeOpen ? '180deg' : '0deg', toggleChange: function () { self.setState({ changeOpen: !s.changeOpen }); },
       allCatsOpen: !!s.allCats, toggleCats: function () { self.setState({ allCats: !s.allCats }); },
       toCurrent: function () { self.setState({ month: null, hov: null, allCats: false }); if (self.props.onMonth) self.props.onMonth(null); },
-      paceOpen: s.sheet === 'pace', soonOpen: s.sheet === 'soon', soonDone: !!s.soonDone, soonTodo: !s.soonDone,
-      // 'Save' on Spends is a coming-soon door (D-063): it says so, records the tap and never claims money moved (design review, 10 Dec)
-      openSoon: function () { self.setState({ sheet: 'soon', soonDone: !!(self.props.intents || {}).spends_save }); if (self.props.onIntent) self.props.onIntent('spends_save', 'opened'); },
-      soonNotify: function () { self.setState({ soonDone: true }); if (self.props.onIntent) self.props.onIntent('spends_save', 'notify'); }, monthsOpen: s.sheet === 'months', dataOpen: s.sheet === 'data', moneyOpen: s.sheet === 'money', sortOpen: s.sheet === 'sort',
+      paceOpen: s.sheet === 'pace',
+      monthsOpen: s.sheet === 'months', dataOpen: s.sheet === 'data', moneyOpen: s.sheet === 'money', sortOpen: s.sheet === 'sort',
       moneyClick: function () { if (!past) self.setState({ sheet: 'money' }); }, paceClick: function () { if (!past) self.setState({ sheet: 'pace' }); },
       openMoney: function () { self.setState({ sheet: 'money' }); }, openSort: function () { self.setState({ sheet: 'sort', sortPick: null, remember: false }); },
       openPace: function () { self.setState({ sheet: 'pace' }); }, openMonths: function () { self.setState({ sheet: 'months' }); }, openData: function () { self.setState({ sheet: 'data' }); }, closeSheets: function () { self.setState({ sheet: null, hov: null }); },
