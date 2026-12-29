@@ -55,6 +55,13 @@ describe('foundation-first guidance (D-021)', () => {
     // the emergency fund is short, so investing more waits for it, although another own account may hold some of it
     expect(step('invest_surplus').status).toBe('review'); expect(step('invest_surplus').recommendation).toMatch(/^Fix the earlier steps first/);
   });
+  it('with everything known in place, investing still waits for unread loans and insurance (D-186)', async () => {
+    const rich = (ds: Awaited<ReturnType<typeof loadDemo>>) => { const d = structuredClone(ds); for (const t of d.txns) if (t.balance !== undefined) t.balance *= 10; return d; };
+    const p = foundationPlan(rich(await loadDemo())), step = (id: string) => p.steps.find((s) => s.id === id)!;
+    expect(step('emergency_fund').status).toBe('done');
+    expect(step('invest_surplus').status).toBe('review'); expect(step('invest_surplus').recommendation).toMatch(/^(Munim hasn’t checked your loans or insurance|Fix the earlier steps first)/);
+    for (const s of p.steps.filter((x) => x.status === 'todo')) expect(s.id).not.toBe('invest_surplus');
+  });
   it('detects revolving card debt when a bill is not paid in full', async () => {
     const ds = structuredClone(await demo());
     ds.cardStatements[2] = { ...ds.cardStatements[2], payments: ds.cardStatements[2].prevBalance - 500000, charges: 61200 };

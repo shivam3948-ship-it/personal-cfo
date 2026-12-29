@@ -28,6 +28,11 @@ export const DISCLAIMER = {
   hi: 'यह आपके दस्तावेज़ों और आम नियमों पर आधारित है। सिर्फ़ जानकारी के लिए, निवेश सलाह नहीं; मुनीम के पास अभी निवेश सलाहकार का लाइसेंस नहीं है। बीमा के बारे में बातें सामान्य हैं, किसी पॉलिसी की सिफ़ारिश नहीं।',
 };
 
+/** Said before any "where to invest" when loan papers and policies couldn't be read: neither is known to be fine (D-186). */
+export const UNCHECKED_FIRST = {
+  en: `Munim hasn’t checked your loans or insurance, because it can’t read those papers yet. If a loan charges you 12% a year or more, or your family has no health cover, do that first.`,
+  hi: 'मुनीम ने आपके लोन और बीमा नहीं जाँचे, क्योंकि वह अभी ये कागज़ नहीं पढ़ सकता। अगर किसी लोन पर साल का 12% या ज़्यादा ब्याज है, या परिवार का हेल्थ कवर नहीं है, तो पहले वह कीजिए।',
+};
 export type StepId = 'cash_flow' | 'card_debt' | 'high_interest_loans' | 'emergency_fund' | 'health_cover' | 'life_cover' | 'savings_policies' | 'invest_surplus';
 export interface Step {
   id: StepId; order: number; status: 'done' | 'todo' | 'review' | 'unknown';
@@ -165,12 +170,13 @@ export function foundationPlan(ds: Dataset) {
   // 7. Invest the surplus, by goal horizon (category level only).
   const sip = sum(ds.txns.filter((t) => t.category === 'Investments' && !GOLD_MERCHANTS.has(t.merchant ?? '') && t.dir === 'debit' && pics.length && t.date >= pics[pics.length - 1].from && t.date <= pics[pics.length - 1].to).map((t) => t.amount));
   const gapsBefore = steps.filter((s) => s.status === 'todo' || (s.id === 'emergency_fund' && s.status === 'review')).map((s) => s.id); // a short emergency fund comes before investing, also when another account may hold more
+  const unchecked = steps.filter((s) => (s.id === 'high_interest_loans' || s.id === 'health_cover') && s.status === 'unknown'); // not known to be fine, so investing never comes out as a plain "do this"
   steps.push({
-    id: 'invest_surplus', order: 7, status: avgSurplus === null ? 'unknown' : gapsBefore.length ? 'review' : 'todo',
+    id: 'invest_surplus', order: 7, status: avgSurplus === null ? 'unknown' : gapsBefore.length || unchecked.length ? 'review' : 'todo',
     finding: avgSurplus === null ? 'No complete month of bank data with a known income.' : `SIP of ${inr(sip)} a month already running; after it, spending and EMIs, ${avgSurplus < 0 ? `${inr(-avgSurplus)} a month more than your income goes out` : `${inr(avgSurplus)} a month is left`} on average.`,
-    recommendation: `${gapsBefore.length ? 'Fix the earlier steps first, then ' : ''}match money to when you need it: within 3 years, an FD or a liquid fund; 3 to 7 years, a low-cost multi-asset or hybrid fund; 7 years or more, a low-cost index fund through a SIP, if you can sit through market falls. Keep the existing SIP running through market falls.`,
+    recommendation: `${gapsBefore.length ? 'Fix the earlier steps first, then match' : unchecked.length ? `${UNCHECKED_FIRST.en} After that, match` : 'Match'} money to when you need it: within 3 years, an FD or a liquid fund; 3 to 7 years, a low-cost multi-asset or hybrid fund; 7 years or more, a low-cost index fund through a SIP, if you can sit through market falls. Keep the existing SIP running through market falls.`,
     basis: 'horizon buckets (0–3 / 3–7 / 7+ years) are a general allocation rule, category level only, no specific funds',
-    numbers: { current_sip: sip, steps_to_fix_first: gapsBefore.length },
+    numbers: { current_sip: sip, steps_to_fix_first: gapsBefore.length, steps_not_checked: unchecked.length },
   });
 
   const firstGap = steps.find((s) => s.status === 'todo') ?? steps.find((s) => s.status === 'review') ?? null;

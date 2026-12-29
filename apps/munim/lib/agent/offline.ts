@@ -12,7 +12,7 @@ import { inr } from '@core/money';
 import { addDays, addMonths, spokenDate } from '@core/dates';
 import { DISCLAIMER, NO_LICENCE, asksForPick, namesFunds } from '@/lib/advice';
 import { creditPicture } from '@core/finance/credit';
-import { BY_HORIZON } from '@core/finance/advice';
+import { BY_HORIZON, UNCHECKED_FIRST } from '@core/finance/advice';
 import { leaks, subscriptionsToConfirm } from '@core/finance/picture';
 
 type Pending = { tool: string; input: Record<string, unknown> } | null;
@@ -520,9 +520,10 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
         answer = say(`आपका इमरजेंसी फ़ंड कितना चाहिए, यह एक पूरे महीने का बैंक स्टेटमेंट मिलने पर बता पाऊँगा। तब तक: ${BY_HORIZON.hi}`, `I can tell how big your emergency fund should be once I have a bank statement covering a full month. Until then: ${BY_HORIZON.en}`) + disc();
         break;
       }
-      const full = Number(r.months_covered) >= Number(r.target_months);
+      const full = Number(r.months_covered) >= Number(r.target_months), unread = !ctx.ds.loans.length || !ctx.ds.policies.length;
+      if (full && unread) await call('advice_plan'); // the 12% rule it quotes comes from there
       answer = full
-        ? say(`इमरजेंसी फ़ंड पूरा है। ${BY_HORIZON.hi}`, `Your emergency fund is full. ${BY_HORIZON.en}`) + disc()
+        ? say(`इमरजेंसी फ़ंड पूरा है। ${unread ? `${UNCHECKED_FIRST.hi} उसके बाद: ` : ''}${BY_HORIZON.hi}`, `Your emergency fund is full. ${unread ? `${UNCHECKED_FIRST.en} After that: ` : ''}${BY_HORIZON.en}`) + disc()
         : say(`पहले इमरजेंसी फ़ंड पूरा कीजिए: अभी ${r.months_covered} महीने का है, लक्ष्य ${r.target_months} महीने, ${r.gap} बाकी। तब तक हर महीने की रक़म RD या लिक्विड फ़ंड में रखें। उसके बाद: ${BY_HORIZON.hi}`,
             `Fill your emergency fund first: it covers ${r.months_covered} months against a ${r.target_months}-month target, ${r.gap} to go. Until then, put the monthly amount in a recurring deposit or a liquid fund. After that: ${BY_HORIZON.en}`) + disc();
       break;
@@ -654,7 +655,7 @@ function adviceHi(s: AdviceStep): string {
       return 'माता-पिता 60 के करीब हैं; को-पे शुरू होने से पहले सुपर टॉप-अप या अलग सीनियर कवर देख लीजिए।';
     case 'life_cover': return `टर्म कवर आमदनी का ${n.times_income} गुना है; इसे ${n.rule_times} गुना की ओर बढ़ाने पर विचार करें।`;
     case 'savings_policies': return 'एंडोमेंट पॉलिसी पर फ़ैसले से पहले बीमा कंपनी से सरेंडर और पेड-अप वैल्यू पूछिए।';
-    case 'invest_surplus': return 'बची रकम लक्ष्य के हिसाब से लगाइए: 3 साल से कम के लिए FD या लिक्विड फ़ंड, 3 से 7 साल के लिए हाइब्रिड या डेट फ़ंड, 7 साल से ज़्यादा के लिए SIP से इक्विटी फ़ंड।';
+    case 'invest_surplus': return `${n.steps_not_checked && !n.steps_to_fix_first ? `${UNCHECKED_FIRST.hi} उसके बाद ` : ''}बची रकम लक्ष्य के हिसाब से लगाइए: 3 साल से कम के लिए FD या लिक्विड फ़ंड, 3 से 7 साल के लिए हाइब्रिड या डेट फ़ंड, 7 साल से ज़्यादा के लिए SIP से इक्विटी फ़ंड।`;
     default: return s.recommendation;
   }
 }
