@@ -2,17 +2,14 @@
 
   python build.py DIR --out book.json          DIR/<house>/*.xls, *.xlsx or *.zip, as downloaded from the fund houses
   python build.py DIR --previous old.json ...  a fund that can't be read this month keeps its last list, with its own date
-  python build.py DIR --push                   also stores it in Supabase (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-The fund houses' files and the finished list never go in this repo (it is public; see D-184 on reuse terms).
+refresh.py runs this every month. The fund houses' files and the finished list never go in this repo (it is public; see D-184 on reuse terms).
 """
 import argparse
 import io
 import json
-import os
 import re
 import sys
-import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -118,21 +115,11 @@ def fresh(as_of, today=None):
     return 0 <= (now - dt.date.fromisoformat(as_of)).days <= MAX_AGE_DAYS
 
 
-def push(book):
-    url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    head = {"apikey": key, "content-type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal"}
-    if key.startswith("eyJ"):
-        head["Authorization"] = f"Bearer {key}"
-    body = json.dumps([{"id": "current", "body": book}]).encode()
-    urllib.request.urlopen(urllib.request.Request(f"{url}/rest/v1/fund_holdings?on_conflict=id", body, head, method="POST"), timeout=60)
-
-
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("folder")
     a.add_argument("--out")
     a.add_argument("--previous")
-    a.add_argument("--push", action="store_true")
     a = a.parse_args()
     prev = json.loads(Path(a.previous).read_text()) if a.previous else None
     book, report = build(a.folder, prev)
@@ -146,9 +133,6 @@ def main():
     text = json.dumps(book, ensure_ascii=False, separators=(",", ":"))
     if a.out:
         Path(a.out).write_text(text)
-    if a.push:
-        push(book)
-        print("stored")
 
 
 if __name__ == "__main__":

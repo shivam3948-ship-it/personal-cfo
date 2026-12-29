@@ -5,11 +5,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build
+import fetch
+import refresh
 from reader import fund_key, fund_name, portfolio_date, read_sheet
 
 HEAD = ["Name of Instrument", "ISIN", "Quantity", "Market Value (Rs. in Lakhs)", "% to NAV"]
@@ -132,6 +135,84 @@ class Build(unittest.TestCase):
         Path(self.dir.name, "house", "b.xlsx").write_text("not a workbook")
         book, r = build.build(self.dir.name, today="2026-12-12")
         self.assertEqual((len(book["funds"]), len(r["dropped"])), (1, 1))
+
+
+class Finder(unittest.TestCase):
+    """Made-up file names in the ways the fund houses write them."""
+    END = dt.date(2026, 11, 30)
+
+    def found(self, house, page, end=END, first=None):
+        with patch.object(fetch, "text", lambda *a: page), patch.object(fetch, "get", first or (lambda *a: page.encode())):
+            return [u.rsplit("/", 1)[-1] for u in fetch.HOUSES[house](end)]
+
+    def test_picks_the_month_end_and_not_the_fortnight(self):
+        page = '"/F/NIMF-FORTNIGHTLY-PORTFOLIO-30-Nov-26.xls" "/F/NIMF-MONTHLY-PORTFOLIO-31-Oct-26.xls" "/F/NIMF-MONTHLY-PORTFOLIO-30-Nov-26.xls"'
+        self.assertEqual(self.found("nippon", page), ["NIMF-MONTHLY-PORTFOLIO-30-Nov-26.xls"])
+
+    def test_each_way_of_writing_the_date(self):
+        for name in ("a-30-november-2026.zip", "a_November_30_2026.xlsx", "a 30th Nov 2026.xlsx", "a%20-%2030%20November%202026_0.xlsx"):
+            self.assertRegex(fetch.urllib.parse.unquote(name), "(?i)" + fetch.dated(self.END))
+        for name in ("a-15-november-2026.zip", "a-30-november-2025.zip", "a-130-nov-2026.zip", "a-31-october-2026.zip"):
+            self.assertNotRegex(name, "(?i)" + fetch.dated(self.END))
+
+    def test_trading_day_dates_and_file_lists(self):
+        self.assertEqual(self.found("quant", "'/Admin/disclouser/q_One_30_Oct_2026.xlsx' '/Admin/disclouser/q_Two_30_Sep_2026.xlsx'", dt.date(2026, 10, 31)), ["q_One_30_Oct_2026.xlsx"])
+        rows = {"results": [{"path": "/x/Fortnightly Portfolio Report 30th Nov 2026.xlsx"}, {"path": "/x/Scheme Portfolio Details November 2026.xlsx"}]}
+        self.assertEqual(self.found("motilal", json.dumps(rows)), ["Scheme Portfolio Details November 2026.xlsx"])
+
+    def test_nothing_published_yet(self):
+        self.assertEqual(self.found("nippon", "<html>new design</html>"), [])
+
+        def missing(u, *a):
+            raise fetch.urllib.error.HTTPError(u, 404, "no", {}, None)
+        self.assertEqual(self.found("icici", "", first=missing), [])
+
+    def test_one_house_failing_does_not_stop_the_rest(self):
+        def boom(end):
+            raise ValueError("page changed")
+        with tempfile.TemporaryDirectory() as d, patch.dict(fetch.HOUSES, {"a": boom, "b": lambda end: ["https://x.test/f.xlsx"], "c": lambda end: ["https://x.test/robot.xlsx"]}, clear=True), \
+                patch.object(fetch, "get", lambda u, *a: b"<html>are you a robot" if "robot" in u else b"PK.."):
+            got = fetch.fetch(d, self.END)
+        self.assertEqual({h: r["files"] for h, r in got.items()}, {"a": 0, "b": 1, "c": 0})
+        self.assertIn("page changed", got["a"]["problem"])
+        self.assertIn("weren't spreadsheets", got["c"]["problem"])
+
+    def test_the_last_month_that_has_ended(self):
+        self.assertEqual([fetch.last_month_end(dt.date(*d)) for d in ((2027, 1, 11), (2027, 3, 16))], [dt.date(2026, 12, 31), dt.date(2027, 2, 28)])
+
+
+class Refresh(unittest.TestCase):
+    def go(self, got, funds, prev, *flags):
+        """Runs a refresh over made-up results; returns (exit code, what was saved)."""
+        saved = []
+        book = {"v": 1, "funds": funds, "companies": {}, "others": []}
+        with patch.object(refresh.fetch, "fetch", lambda d, end: got), patch.object(refresh.build, "build", lambda d, p: (book, {"kept": 0, "tally": {}, "dropped": []})), \
+                patch.object(refresh, "live", lambda s: {"funds": prev}), patch.object(refresh, "save", lambda s, b: saved.append(b) or {"funds": len(b["funds"])}), \
+                patch.object(sys, "argv", ["refresh.py", "--site", "https://x.test", "--month", "2026-12", *flags]), patch("builtins.print"), patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}):
+            try:
+                refresh.main()
+                return 0, saved
+            except SystemExit as e:
+                return e.code, saved
+
+    OK, LATE = {"files": 1, "problem": None}, {"files": 0, "problem": "no file"}
+    NEW = [{"name": f"Banyan Fund {i}", "asOf": "2026-12-31", "w": {}} for i in range(10)]
+    OLD = [{"name": f"Teak Fund {i}", "asOf": "2026-11-30", "w": {}} for i in range(2)]
+
+    def test_a_good_month_is_saved(self):
+        code, saved = self.go({"banyan": self.OK}, self.NEW, self.NEW, "--save", "--final")
+        self.assertEqual((code, len(saved)), (0, 1))
+
+    def test_a_late_house_keeps_its_old_list_and_fails_only_the_last_try(self):
+        got = {"banyan": self.OK, "teak": self.LATE}
+        self.assertEqual([(c, len(s)) for c, s in (self.go(got, self.NEW + self.OLD, self.NEW, "--save"), self.go(got, self.NEW + self.OLD, self.NEW, "--save", "--final"))], [(0, 1), (1, 1)])
+
+    def test_nothing_is_saved_when_funds_go_missing_or_there_are_no_files(self):
+        self.assertEqual(self.go({"banyan": self.OK}, self.NEW[:5], self.NEW, "--save"), (1, []))
+        self.assertEqual(self.go({"banyan": self.LATE}, self.NEW, self.NEW, "--save"), (1, []))
+
+    def test_a_trial_saves_nothing(self):
+        self.assertEqual(self.go({"banyan": self.OK}, self.NEW, self.NEW), (0, []))
 
 
 if __name__ == "__main__":
