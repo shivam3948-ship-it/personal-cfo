@@ -4,6 +4,7 @@
 // Only the last 4 digits of an account or card number are kept.
 import { BANKS, type Bank, type DateStyle, type LayoutTest } from './layoutWords';
 import type { Account, CardStatement, Check, Paise, Txn } from '../types';
+import { upiParts, upiPayee } from '../finance/categorize';
 
 export type BankFormat = 'hdfc_savings' | 'sbi_savings' | 'canara_savings' | 'federal_savings' | 'hdfc_card' | 'axis_card' | 'icici_card';
 /** A savings statement from a bank or layout with no reader of its own, read by its columns (anyBank.ts). */
@@ -65,8 +66,24 @@ export function readBank(lines: string[], file: string): BankRead | null {
     : f === 'hdfc_card' ? hdfcCard(lines, file) : f === 'axis_card' ? axisCard(lines, file) : f === 'icici_card' ? iciciCard(lines, file) : null;
   // Axis prints no statement period (its "period" is the rows' own first and last dates), so only the date itself is checked
   if (r?.account.kind === 'bank') r.account.closingDate = r.txns.map((t) => t.date).sort().at(-1); // the last row printed can be a day or two older than the one above it
+  if (r?.account.kind === 'bank') markOwn(lines, r.txns);
   if (r) r.checks.push(...dateChecks(r.txns, r.format === 'axis_card' ? undefined : r.period, r.account.kind === 'bank' ? 'bank' : 'card'));
   return r;
+}
+
+/** Marks the rows where the other side is the account holder, by full name (D-188). The name is read from the top of the statement, used
+ *  here and thrown away: only the mark is saved. A single name, or one cut short, marks nothing, and neither does a shop's QR. */
+export function markOwn(lines: string[], txns: Txn[]) {
+  const clean = (s: string) => s.toUpperCase().replace(/^(MR|MRS|MS|MISS|DR|SHRI|SMT|KUM)\b\.?\s*/, '').replace(/[^A-Z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const top = lines.slice(0, 40).map((l) => /^(?:(?:account holder|customer|account)(?:'?s)? name\s*:\s*|(?:mrs?|ms|miss|dr|shri|smt|kum)\b\.?\s+)([A-Za-z.]+(?: [A-Za-z.]+){1,3})$/i.exec(l.trim())?.[1]).find(Boolean);
+  const me = clean(top ?? '');
+  if (me.split(' ').filter((w) => w.length > 1).length < 2) return;
+  for (const t of txns) {
+    const u = upiParts(t.desc);
+    const who = u ? (u.bank === 'hdfc' && upiPayee(t.desc) !== 'shop' ? u.name : '')
+      : /^(?:IMPS-\d+|NEFT (?:DR|CR)-\w+)-([^-]+)-/i.exec(t.desc)?.[1] ?? /^\d{8,} OF ((?:MRS?|MS|DR|SHRI|SMT)\b\.? .+?) AT \d/i.exec(t.desc)?.[1] ?? '';
+    if (who && clean(who) === me) t.own = true;
+  }
 }
 
 const realDate = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = new Date(d + 'T00:00:00Z'); return !isNaN(+t) && t.toISOString().slice(0, 10) === d; };

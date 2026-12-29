@@ -1,5 +1,6 @@
 // Essentials and the emergency fund (D-040). Essentials are the costs a hard month can't pause:
-// fixed costs (rent, EMIs, insurance), family support, groceries, utilities, mobile & internet, fuel.
+// fixed costs (rent, EMIs, insurance), family support, groceries, utilities, mobile & internet, fuel,
+// and health: medicines and doctors can't wait for a better month (D-188).
 // Food delivery, dining, shopping, subscriptions and travel are left out because they can be paused.
 import type { Dataset, Paise } from '../types';
 import { monthPictures, latestBankBalance } from './picture';
@@ -17,6 +18,9 @@ export const ESSENTIALS: Record<string, string[]> = {
   Fuel: ['Fuel'],
 };
 
+/** Medicines, doctors and tests. The row appears only when the statements show some. */
+export const HEALTH = 'Health';
+
 /** Bills of a card whose statement isn't added. What they bought is unknown, so the whole bill counts: leaving it out would make
  *  the emergency fund look bigger than it is (D-160). The row appears only when there is such a bill. */
 export const CARD_BILLS = 'Card bills';
@@ -33,10 +37,11 @@ const spread = (ds: Dataset) => (ds.policies.length ? '; yearly premiums spread 
 export function essentialsByMonth(ds: Dataset): Record<string, Record<string, Paise>> {
   const prem = ds.policies.length ? monthlyPremiums(ds) : null;
   const out: Record<string, Record<string, Paise>> = {};
-  const full = monthPictures(ds).filter((m) => m.complete), bills = full.some((m) => m.cardBills > 0);
+  const full = monthPictures(ds).filter((m) => m.complete), bills = full.some((m) => m.cardBills > 0), health = full.some((m) => (m.byCategory[HEALTH] ?? 0) > 0);
   for (const p of full) {
     const row: Record<string, Paise> = {};
     for (const [g, cats] of Object.entries(ESSENTIALS)) row[g] = sum(cats.map((c) => (c === 'Insurance' && prem !== null ? prem : p.byCategory[c] ?? 0)));
+    if (health) row[HEALTH] = p.byCategory[HEALTH] ?? 0;
     if (bills) row[CARD_BILLS] = p.cardBills;
     out[monthName(p.key, 'en').slice(0, 3)] = row;
   }

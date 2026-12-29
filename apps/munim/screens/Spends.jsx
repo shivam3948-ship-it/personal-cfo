@@ -153,7 +153,7 @@ class Component extends DCLogic {
       { name: SD('Bank statement ••4521 · 1 Jul–30 Sep'), what: '133 transactions', check: '✓ Balance matches on every line · opening + credits − debits = closing' },
       { name: 'Credit card ••9012 · 4 statements', what: SD('Jul–Oct bills'), check: '✓ Each bill’s total due matches' },
       { name: SD('Bank SMS alerts · 1–15 Oct'), what: '30 transactions (3 OTP/promo skipped)', check: '✓ Continues from the statement’s closing balance' } ];
-    Object.assign(HI_CAT, { 'Groceries': 'किराना', 'Electronics': 'इलेक्ट्रॉनिक्स', 'Travel': 'ट्रैवल', 'Fees & charges': 'बैंक चार्ज', 'Education': 'पढ़ाई' });
+    Object.assign(HI_CAT, { 'Health': 'दवा-इलाज', 'Groceries': 'किराना', 'Electronics': 'इलेक्ट्रॉनिक्स', 'Travel': 'ट्रैवल', 'Fees & charges': 'बैंक चार्ज', 'Education': 'पढ़ाई' });
     var CATPAGE = { 'Food delivery': 'CategoryFood.dc.html', 'Dining': 'CategoryDining.dc.html', 'Quick commerce': 'CategoryQuick.dc.html', 'Shopping': 'CategoryShopping.dc.html', 'Cabs': 'CategoryCabs.dc.html', 'Fuel': 'CategoryFuel.dc.html', 'Utilities': 'CategoryUtilities.dc.html', 'Mobile & internet': 'CategoryMobile.dc.html', 'Cash withdrawal': 'CategoryCash.dc.html', 'Fitness': 'CategoryFitness.dc.html' };
     var catsSorted = Object.keys(catMap).filter(function (k) { return catMap[k] > 0; }).sort(function (a, b) { return catMap[b] - catMap[a]; });
     var maxC = catMap[catsSorted[0]];

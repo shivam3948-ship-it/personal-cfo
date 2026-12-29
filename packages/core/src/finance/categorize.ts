@@ -22,6 +22,7 @@ export const CATEGORIES: Record<string, Category> = {
   'Mobile & internet': { name: 'Mobile & internet', group: 'spend', hi: 'मोबाइल-इंटरनेट' },
   Subscriptions: { name: 'Subscriptions', group: 'spend', hi: 'सब्सक्रिप्शन' },
   Fitness: { name: 'Fitness', group: 'spend', hi: 'जिम' },
+  Health: { name: 'Health', group: 'spend', hi: 'दवा-इलाज' }, // medicines, doctors, tests (D-188); a health policy's premium is Insurance
   Education: { name: 'Education', group: 'spend', hi: 'पढ़ाई' },
   'Cash withdrawal': { name: 'Cash withdrawal', group: 'spend', hi: 'कैश निकासी' },
   'Fees & charges': { name: 'Fees & charges', group: 'spend', hi: 'बैंक चार्ज' },
@@ -46,6 +47,12 @@ export const CATEGORIES: Record<string, Category> = {
 };
 
 export const groupOf = (cat: string): Group => CATEGORIES[cat]?.group ?? 'spend';
+
+// A pharmacy, clinic, hospital or test lab, by its own name (D-188). "Hospitality" is a hotel, a medical college is fees, and "health" alone may be a gym.
+const HEALTH = /\b(pharmac(?:y|ies|euticals?)|pharma|medicals?(?! (?:college|university|institute))|medicos|medicines?|chemists?|druggists?|clinics?|poly ?clinic|hospitals?|nursing home|diagnostics?|patholog(?:y|ist)|path ?labs?|dental|dentists?|physiotherapy|pharmea ?sy|netmeds|tata ?1mg|1mg|medplus|truemeds|practo)\b/i;
+/** Food words people type in a UPI note, in full. */
+export const FOOD = /\b(?:chai|tea|coffee|poha|samosas?|pa+ni ?puri|gol ?gappa|chaat|momos?|idli|dosa|vada ?pav|juice|lunch|dinner|breakfast|snacks?|burger|pizza|biryani|shawar(?:ma)?|ice ?cream|cake|rasgulla|jigarthanda|sprite|coke|thali|parathas?|chapati|bhature|nariyal|cold ?drinks?)\b/i;
+const HOTEL_FOOD = /\b(?:food|meals?|khana|tiffin|paneer|roti|naan|rice|dal|curry|chicken|egg)\b|^(?:snac|biry|juic|dinn|lunc|brea|chai|samo|pizz|burg|icec|coff|meal|tiff|para)$/i; // beside "hotel"; the second half is SBI's cut notes
 
 interface Rule { cat: string; re: RegExp; dir?: 'debit' | 'credit' }
 
@@ -72,6 +79,7 @@ const RULES: Rule[] = [
   { cat: 'Insurance', re: /\binsurance\b|\bpremium\b|\blic\b|\bpol xx\d+/i, dir: 'debit' },
   { cat: 'Rent', re: /\brent\b/i, dir: 'debit' },
   { cat: 'Family support', re: /\b(papa|mummy|maa|mom|dad|father|mother)\b/i, dir: 'debit' },
+  { cat: 'Health', re: HEALTH, dir: 'debit' }, // before the fees: "hospital charges"
   { cat: 'Fees & charges', re: /\b(annual fee|charges?|chg|chgs|gst on|late fee|penal)\b/i, dir: 'debit' },
   { cat: 'Cash withdrawal', re: /\batm\b.*\bwdl\b|\batm wdl\b|\bcash withdrawal\b/i, dir: 'debit' },
   // quick commerce first: "Swiggy Instamart" is groceries, not food delivery; Blink Commerce is Blinkit's company
@@ -93,6 +101,7 @@ const RULES: Rule[] = [
 
 const MERCHANTS: [RegExp, string][] = [
   [/\blicious\b/i, 'Licious'], [/\bfirst ?club1?\b/i, 'FirstClub'], [/\bpopeyes\b/i, 'Popeyes'], [/\bbmtc\b/i, 'BMTC bus'], [/\bdrink ?prime\b/i, 'DrinkPrime'],
+  [/\bpharmea ?sy\b/i, 'PharmEasy'], [/\bapollo pharmac(y|ies)\b/i, 'Apollo Pharmacy'], [/\bnetmeds\b/i, 'Netmeds'], [/\b(tata ?)?1mg\b/i, 'Tata 1mg'], [/\bmedplus\b/i, 'MedPlus'],
   [/\bsafegold\b/i, 'SafeGold'], [/\bgullakmone|\bgullak money\b/i, 'Gullak'],
   [/\blinkedin ?premium\b/i, 'LinkedIn Premium'], [/\bswiggy ?one\b/i, 'Swiggy One'], [/\bzomato ?gold\b/i, 'Zomato Gold'], [/\buber ?one\b/i, 'Uber One'], [/\bzepto ?pass\b/i, 'Zepto Pass'], [/\bflipkart ?(vip|plus)\b/i, 'Flipkart VIP'],
   [/\bswiggy\b/i, 'Swiggy'], [/\bzomato\b/i, 'Zomato'], [/\bblinkit\b/i, 'Blinkit'], [/\bzepto(now|marketplace)?\b/i, 'Zepto'],
@@ -138,6 +147,7 @@ const PAYEES: { cat: string; name?: RegExp; id?: RegExp }[] = [
   { cat: 'Travel', name: /^(bmtc|ksrtc|msrtc|tsrtc|upsrtc|dtc) bus\b|^irctc\b|^booking\b.*\bcom\b/i },
   { cat: 'Travel', name: /^booking$/i, id: /^booking\.co/ },
   { cat: 'Dining', name: /^(popeyes|kfc|mcdonalds?|burger king|subway|pizza hut)\b/i },
+  { cat: 'Health', name: HEALTH }, // "SHARMA MEDICAL/…/maa" is a pharmacy, whoever the medicine was for
   { cat: 'Investments', name: /^safegold\b/i },
   { cat: 'Investments', name: /^gullak m/i, id: /^gullakmone/ },
 ];
@@ -181,11 +191,15 @@ export function upiPayee(desc: string): 'shop' | 'person' | null {
   return null;
 }
 
-/** Two words in a note mislead: "Jio" on a large amount sent to a person is no phone bill, and "mom" cut short on a shop's QR may be momos (D-170). */
+/** "HOTEL <name>" with a food note is a restaurant, not a trip (D-188). With no such note it stays Travel: the line can't say which. */
+const hotelMeal = (t: Pick<Txn, 'desc'>) => { const u = upiParts(t.desc); return !!u && /\bhotel\b/i.test(u.name) && (FOOD.test(u.note) || HOTEL_FOOD.test(u.note)); };
+/** Three words in a note mislead: "water" for a small sum is a bottle, not a water bill (D-188), "Jio" on a large amount sent to a person is no phone bill, and "mom" cut short on a shop's QR may be momos (D-170). */
 const RECHARGE_MAX = 500000; // ₹5,000
+const BOTTLE_MAX = 10000; // ₹100
 function noteMisleads(cat: string, t: Pick<Txn, 'desc'> & { amount?: number }): boolean {
-  if (cat !== 'Mobile & internet' && cat !== 'Family support') return false;
+  if (cat !== 'Mobile & internet' && cat !== 'Family support' && cat !== 'Utilities') return false;
   const u = upiParts(t.desc);
+  if (cat === 'Utilities') return !!u && /^(?:water|water bottles?)$/i.test(u.note) && (t.amount ?? Infinity) <= BOTTLE_MAX && !/\bwater\b|\bjal\b/i.test(u.name);
   if (!u || RULES.some((r) => r.cat === cat && (r.re.test(u.name) || r.re.test(u.handle)))) return false; // the payee says so, not just the note
   return cat === 'Mobile & internet' ? (t.amount ?? 0) > RECHARGE_MAX : u.bank === 'sbi' && upiPayee(t.desc) === 'shop';
 }
@@ -194,7 +208,7 @@ export function categorize(t: Pick<Txn, 'desc' | 'dir'> & { amount?: number }): 
   if (t.dir === 'debit') { const p = payeeCategory(t.desc); if (p) return p; }
   for (const r of RULES) {
     if (r.dir && r.dir !== t.dir) continue;
-    if (r.re.test(t.desc) && !noteMisleads(r.cat, t)) return r.cat;
+    if (r.re.test(t.desc) && !noteMisleads(r.cat, t)) return r.cat === 'Travel' && hotelMeal(t) ? 'Dining' : r.cat;
   }
   if (t.dir === 'debit') { const p = upiPayee(t.desc); if (p === 'shop') return 'Shops & businesses'; if (p === 'person') return 'Paid to people'; }
   return t.dir === 'credit' ? 'Other income' : 'Other';

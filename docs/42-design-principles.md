@@ -310,3 +310,6 @@ The overlap tile leads with rupees in a named company, not with "56% same stocks
 
 ## The sample and your own data are the same screen (D-186, 29 Dec; replaces the insurance sheet of D-150)
 The sample family has no credit score, loan balance or cover gap, because no one can add those papers yet. Where they stood, the sample says "Not checked yet", in the same words and place as on your own data, and a total names what it leaves out ("Loans aren't counted in this yet"). Principles: *visibility of system status* (Nielsen's usability heuristic 1, named) and "no inference without evidence" (the owner's rule, our label). The cost: the demo shows less. Not tested with savers.
+
+## Health is a need, not a leak (D-188, 29 Dec)
+Medicines and doctors get their own row, so the biggest unavoidable surprise in a month isn't hidden inside "Shops & businesses". Munim shows it and never suggests cutting it. Principle: *match between the system and the real world* (Nielsen's usability heuristic 2, named): people say "medicines", not "shops". "A need, not a leak" is our label. The cost: one more category in a list that is already long, so it appears only when there is some.

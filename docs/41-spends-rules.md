@@ -9,12 +9,12 @@
 ## What counts (user, 21 Oct; updated in v2)
 | Bucket | Categories | Shown as |
 |---|---|---|
-| **Everyday spending** | Food, shopping, dining, travel, fuel, bills, subscriptions, cash, fees | Hero number + pace chart |
+| **Everyday spending** | Food, shopping, dining, travel, fuel, bills, health (D-188), subscriptions, cash, fees | Hero number + pace chart |
 | **Fixed costs** | Rent, loan EMIs, insurance | In the split bar |
 | **Others** | Family transfers + uncategorised spends | In the split bar |
 | **Invested** (owner, 23 Dec, D-142) | Investments: SIPs, funds, deposits | In the split bar, tagged "Invested", in the month's total; the part is left out when nothing was invested |
 | **Taxes** (owner, 23 Dec, D-142) | Income tax paid from the bank (tax cut from salary never reaches the bank, so it isn't here) | In the split bar, tagged "Taxes", in the month's total; left out when there is none |
-| **Not counted** | Transfers between your own accounts, card bill payments | Only in "Show the math" |
+| **Not counted** | Transfers between your own accounts, including one at a bank you haven't added (D-188), card bill payments | Only in "Show the math" |
 
 - "Others" mixes something intentional (family) with something unknown (uncategorised).
   - The uncategorised count also appears as a filter in All transactions, so it gets sorted rather than ignored.

@@ -27,7 +27,7 @@ class Component extends DCLogic {
     var discHi = function (en) { var EDU = 'सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।';
       // order matters: the advice-mode line mentions SEBI too, and must never become "from a SEBI-registered adviser" (D-066)
       return /^Private test/.test(en) ? 'निजी टेस्ट। मुनीम न SEBI-रजिस्टर्ड निवेश सलाहकार है, न AMFI-रजिस्टर्ड म्यूचुअल फ़ंड डिस्ट्रीब्यूटर; कोई कदम उठाने से पहले किसी रजिस्टर्ड सलाहकार से पूछें।' : /^Investment advice from a SEBI-registered adviser/.test(en) ? 'SEBI-रजिस्टर्ड सलाहकार की निवेश सलाह।' : /^Test build on sample data/.test(en) ? 'टेस्ट वर्ज़न, सैंपल डेटा पर। ' + EDU : /^Test build/.test(en) ? 'टेस्ट वर्ज़न। ' + EDU : EDU; };
-    var HI_ESS = { 'Fixed costs': 'तय खर्च (किराया, EMI, बीमा)', 'Family support': 'परिवार की मदद', 'Groceries': 'किराना', 'Utilities': 'बिजली-पानी', 'Mobile & internet': 'मोबाइल-इंटरनेट', 'Fuel': 'पेट्रोल', 'Card bills': 'कार्ड बिल (पूरे, स्टेटमेंट जुड़ने तक)' };
+    var HI_ESS = { 'Fixed costs': 'तय खर्च (किराया, EMI, बीमा)', 'Family support': 'परिवार की मदद', 'Groceries': 'किराना', 'Utilities': 'बिजली-पानी', 'Mobile & internet': 'मोबाइल-इंटरनेट', 'Fuel': 'पेट्रोल', 'Health': 'दवा-इलाज', 'Card bills': 'कार्ड बिल (पूरे, स्टेटमेंट जुड़ने तक)' };
     var C = hi ? {
       title: 'निवेश', asOf: asDHi ? asDHi + ' तक' : '', errLine: 'ताज़ा नहीं हो पाया। ' + (asDHi ? asDHi + ' तक के' : 'पिछले') + ' आँकड़े दिख रहे हैं।', retry: 'फिर कोशिश करें', loading: 'आपका पैसा जोड़ा जा रहा है…',
       emptyTitle: 'एक स्टेटमेंट से शुरू करें', emptyBody: 'बैंक स्टेटमेंट से मुनीम आपका इमरजेंसी फ़ंड और अगला कदम निकालता है। CAS से पता चलता है कि आपका निवेश असल में कैसा चल रहा है।',

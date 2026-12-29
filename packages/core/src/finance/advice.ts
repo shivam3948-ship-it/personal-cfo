@@ -107,7 +107,7 @@ export function foundationPlan(ds: Dataset) {
   //    The same two functions every screen reads; the starter buffer (bank only, 1 month) rides along in the numbers.
   const ef = safetyNet(ds, RULES.emergencyTargetMonths), buf = starterBuffer(ds);
   const hasBank = latestBankBalance(ds) !== null;
-  const otherAccountsSeen = ds.txns.some((t) => t.category === 'Self transfer' && t.matched !== 'own_transfer');
+  const otherAccountsSeen = ds.txns.some((t) => t.category === 'Self transfer' && t.dir === 'debit' && t.matched !== 'own_transfer'); // money out only: your own deposit paying back is not another account
   const efKnown = hasBank && ef.months !== null;
   steps.push({
     id: 'emergency_fund', order: 3,
@@ -115,7 +115,7 @@ export function foundationPlan(ds: Dataset) {
     finding: !hasBank ? 'No bank balance found.' : ef.months === null ? 'No full month of essential spending yet, so there is no target to measure against.'
       : `Emergency fund covers ${ef.months} of ${RULES.emergencyTargetMonths} months of essentials: ${inr(ef.have)} of ${inr(ef.target)} (bank balance ${inr(ef.bank)}${ef.debtFunds ? ` + debt and liquid funds ${inr(ef.debtFunds)}` : ''}${ef.leftOut ? `; ${inr(ef.leftOut)} in credit risk funds not counted` : ''})${otherAccountsSeen ? '; another own account receives regular transfers but is not uploaded' : ''}.`,
     recommendation: efKnown && ef.months! < RULES.emergencyTargetMonths ? `Grow the emergency fund to ${RULES.emergencyTargetMonths} months of essentials, ${inr(ef.gap)} to go, in a savings account, sweep-in FD or liquid fund before investing more.${otherAccountsSeen ? ' Count the other account first; it may already cover part of this.' : ''}` : efKnown ? 'Emergency fund is in place; keep it separate from investments.' : 'Add a bank statement covering a full month so the target can be worked out.',
-    basis: `emergency fund = bank balance + liquid, debt and arbitrage funds against ${RULES.emergencyTargetMonths} months of essentials (rent, EMIs, insurance, family support, groceries, utilities, mobile, fuel, and card bills with no card statement added); starter buffer = bank balance alone against 1 month of essentials`,
+    basis: `emergency fund = bank balance + liquid, debt and arbitrage funds against ${RULES.emergencyTargetMonths} months of essentials (rent, EMIs, insurance, family support, groceries, utilities, health, mobile, fuel, and card bills with no card statement added); starter buffer = bank balance alone against 1 month of essentials`,
     numbers: {
       months_now: efKnown ? ef.months : null, target_months: RULES.emergencyTargetMonths, essentials_per_month_amount: ef.essentialsPerMonth,
       have_amount: hasBank ? ef.have : null, bank_amount: hasBank ? ef.bank : null, debt_and_liquid_funds_amount: ef.debtFunds, target_amount: ef.target, gap_amount: hasBank ? ef.gap : null,
