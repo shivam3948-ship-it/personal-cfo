@@ -1,0 +1,36 @@
+name: Fund list
+# Refreshes the list of what each mutual fund holds, for the X-ray's overlap card (D-185). Fund houses have until the 10th to
+# publish. The 16th is the month's last try: it fails, and GitHub emails the owner, if a house is still behind.
+# It holds no key: the site checks GitHub's signed token and accepts only this workflow on main.
+on:
+  schedule:
+    - cron: "23 4 11 * *"
+    - cron: "23 4 16 * *"
+  workflow_dispatch:
+  push: # a change to the job is tried for real, without saving
+    branches: ["claude/**"]
+    paths: ["jobs/fund_holdings/**", ".github/workflows/fund-list.yml"]
+concurrency: { group: fund-list, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  try:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r jobs/fund_holdings/requirements.txt
+      - run: python jobs/fund_holdings/refresh.py --site https://personal-cfo-ruddy.vercel.app
+  refresh:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r jobs/fund_holdings/requirements.txt
+      - run: python jobs/fund_holdings/refresh.py --site https://personal-cfo-ruddy.vercel.app --save ${{ github.event.schedule == '23 4 16 * *' && '--final' || '' }}
