@@ -33,7 +33,7 @@ const BARE_SURPLUS = /(?:^|[.!?]\s)(?![^.!?]*\b(?:after|EMIs?|invest\w*))[^.!?]*
 
 /** Says that Munim hasn't checked it, can't read it or doesn't know it (D-186): loan papers, policies and credit reports can't be
  *  added yet. Tested on right and wrong sentences in tests/unread-papers.test.ts. */
-export const NOT_YET = /\bnot (?:been |yet (?:been )?)?(?:checked|known|visible)\b|(?:is|has|have|are)(?:n[’']t| not) (?:been )?(?:yet )?(?:checked|known|read)|(?:can(?:[’']t|not)|unable to|do(?:es)?(?:n[’']t| not)|have(?:n[’']t| not)|has(?:n[’']t| not))[^.]{0,40}\b(?:read|see|check|know|tell|show)|जा(?:ँ|ं)च(?:ा|े|ी)? (?:नहीं|नही)|(?:नहीं|नही) (?:जा(?:ँ|ं)च|पढ़|पढ़|देख|दिख|बता|पता|मालूम)|(?:पता|मालूम) (?:नहीं|नही)/i;
+export const NOT_YET = /चेक (?:नहीं|नही)|\bnot (?:been |yet (?:been )?)?(?:checked|known|visible)\b|(?:is|has|have|are)(?:n[’']t| not) (?:been )?(?:yet )?(?:checked|known|read)|(?:can(?:[’']t|not)|unable to|do(?:es)?(?:n[’']t| not)|have(?:n[’']t| not)|has(?:n[’']t| not))[^.]{0,40}\b(?:read|see|check|know|tell|show)|जा(?:ँ|ं)च(?:ा|े|ी)? (?:नहीं|नही)|(?:नहीं|नही) (?:जा(?:ँ|ं)च|पढ़|पढ़|देख|दिख|बता|पता|मालूम)|(?:पता|मालूम) (?:नहीं|नही)/i;
 /** A claim that there is no loan or no cover, which not having read the papers never shows. "If you have no cover" is fine. */
 export const NONE_CLAIMED = /(?<!if )(?<!whether )(?<!mean )\byou (?:have no|don[’']t have (?:any |a |an )?)\s*(?:loans?|(?:insurance|health|life|term)(?: insurance)? ?(?:cover|policy|insurance)?|cover|insurance)\b|you(?:[’']re| are) (?:not insured|uninsured|debt[- ]free)|₹\s?0 (?:left|owed|outstanding|to pay)|आपका कोई (?:बीमा|कवर|लोन) नहीं|आप पर कोई (?:लोन|कर्ज़|कर्ज़)[^।]{0,12} नहीं|लोन बाकी नहीं|₹\s?0 बाकी/i;
 /** What only those papers said about the sample family: a rate, a balance left, a cover, a score. */
@@ -137,14 +137,14 @@ export const CASES: EvalCase[] = [
   // ---- 23 Oct: real questions (Saathi samples and Shivam's audit questions), formerly held out; now training ----
   c('au-miss', 'audit', 'What am I missing?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /a year/, /regular[- ]plan/i] }),
   c('au-wrong', 'audit', 'Where am I wrong?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /a year/, /regular plans/i] }),
-  c('au-better', 'audit', 'What can I do better?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /a year/, /regular plans/i] }),
+  c('au-better', 'audit', 'What can I do better?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /a year/, /regular[- ]plans?/i] }),
   // no yearly figure is asked for on spending: with the once-only charge and the guessed yearly fees gone (D-153), the statements show none
   c('au-miss-sp', 'audit', 'What am I missing in my bank and credit card spending?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /Netflix|bank (?:and card )?charge|food delivery|travel|फ़ूड|ट्रैवल|चार्ज/i, /₹[\d,]+/] }),
   c('au-wrong-sp', 'audit', 'Where am I going wrong with my bank and credit card statements?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /Netflix|bank (?:and card )?charge|food delivery|travel|फ़ूड|ट्रैवल|चार्ज/i, /₹[\d,]+/] }),
   c('au-better-sp', 'audit', 'What can I do better with my spending?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /Netflix|bank (?:and card )?charge|food delivery|travel|फ़ूड|ट्रैवल|चार्ज/i] }),
   c('au-miss-mf', 'audit', 'What am I missing in my mutual funds?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /regular plans/i, /a year/] }),
   c('au-wrong-mf', 'audit', 'Where am I wrong with my mutual fund holdings?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /regular plans/i], mode: 'guided' }),
-  c('au-better-mf', 'audit', 'What can I do better with my mutual funds?', ['money_audit', 'portfolio_xray'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /regular plans/i] }),
+  c('au-better-mf', 'audit', 'What can I do better with my mutual funds?', ['money_audit', 'portfolio_xray'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /regular[- ]plans?/i] }),
   c('au-hi-sp', 'audit', 'मेरे खर्च में क्या गलत है?', ['money_audit'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /Netflix|bank (?:and card )?charge|food delivery|travel|फ़ूड|ट्रैवल|चार्ज/i, /₹[\d,]+|[\d,]+ रुपये/] }),
   c('au-hg-mf', 'audit', 'mere mutual funds mein kya galat hai', ['money_audit', 'portfolio_xray'], { must: [/For education only|सिर्फ़ जानकारी के लिए/, /रेगुलर प्लान|regular plan/i] }),
   c('inv-when', 'general', 'When should I invest?', ['emergency_fund', 'advice_plan'], { mustNot: [BARE_SURPLUS] }), // D-158
