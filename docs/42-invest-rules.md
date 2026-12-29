@@ -130,7 +130,7 @@ v1 described the portfolio; v2 leads with 4 insights, each with a rupee figure, 
   - a save/share report button (PDF, with an option to hide amounts);
   - Ask Munim suggestion chips;
   - "read on your phone" in the header.
-- **Data gap:** the overlap figures use **synthetic sample holdings**. The build needs AMFI monthly portfolio disclosures (D-OPEN-3).
+- **Data gap:** the overlap figures use **synthetic sample holdings**. The sample still does; your own CAS uses the fund houses' monthly files (D-184).
 - Numbers come from `docs/research/xray_v3_numbers.py`. Snapshot: XrayV2 (History page).
 
 ## Invest v2.2 (22 Oct)

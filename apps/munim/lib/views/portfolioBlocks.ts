@@ -26,15 +26,16 @@ export function pfFrom(p: Portfolio) {
   };
 }
 
-/** X-ray blocks. `weights` are fund holdings for the overlap card (sample only today; real disclosures later: D-OPEN-3). */
-export function xrayFrom(p: Portfolio, weights: Weights, weightsLabel: string) {
+/** X-ray blocks. `weights` are fund holdings for the overlap card: made up for the sample, the fund houses' own files for yours
+ *  (D-184). `names` turns share codes into company names; `dates` are the portfolios' dates. */
+export function xrayFrom(p: Portfolio, weights: Weights, weightsLabel: string, names: Record<string, string> = {}, dates: string[] = []) {
   const x = xrayInsights(p.holdings, p.asOf, p.lastSale);
-  const o = overlap(p.holdings, weights);
+  const o = overlap(p.holdings, weights, names);
   const fd = fdComparison(p.holdings, p.asOf);
   const c = x.harvest.combo, months = 3;
   return {
     XR: { harvest: x.harvest, regular: x.regular, elss: x.elss, elssAll: x.elssAll, vsIndex: x.vsIndex },
-    X3: { overlap: { ...o, asOf: weightsLabel }, fd, sameCat: sameCategory(p.holdings), // a stand-in for overlap when fund holdings aren't known (3 Nov)
+    X3: { overlap: { ...o, asOf: weightsLabel, dates }, fd, sameCat: sameCategory(p.holdings), // a stand-in for overlap when fund holdings aren't known (3 Nov)
       // "Did it work?" preview: what the tax and costs cards would show 3 months after acting (labelled Preview; no actions tracked yet)
       did: { months, movedPaise: c.value, feeSavedSoFar: Math.round((c.feeSavedYr * months) / 12), futureTax: c.futureTax, sipDirect: x.regular.sipReg * months } },
     // same conditions as the X-ray screen uses to show each card

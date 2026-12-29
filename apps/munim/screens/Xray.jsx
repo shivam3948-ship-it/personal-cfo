@@ -9,7 +9,7 @@ const CSS = "a{color:inherit}\nbutton{font:inherit;color:inherit}\n.serif{font-f
 const DEFAULTS = {"theme": "light", "history": "none", "open": "none", "variant": "standard"};
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { plan: undefined, opened: undefined, folded: false, allFunds: false, toast: false }; }
+  constructor(props) { super(props); this.state = { plan: undefined, opened: undefined, folded: false, allPairs: false, allFunds: false, toast: false }; }
   renderVals() {
     var s = this.state, self = this;
     var R = function (p) { return '₹' + Math.round(p / 100).toLocaleString('en-IN'); };
@@ -64,11 +64,10 @@ class Component extends DCLogic {
     var MISS = MISSING || [];
     var opened = s.opened !== undefined ? s.opened : ((this.props.open ?? 'none') === 'details' ? { harvest: 1, direct: 1, overlap: 1, samecat: 1, elss: 1, index: 1, bench: 1 } : (this.props.open ?? 'none') === 'plan' ? { harvest: 1, direct: 1 } : {});
     var opt = function (t, d, badge, best) { return { t: t, d: d, badge: badge, bg: best ? 'var(--tint)' : 'var(--card)', ring: best ? 'inset 0 0 0 1.5px var(--btn)' : 'inset 0 0 0 1px var(--hair)' }; };
-    var bar = function (l, v, max, fill, label) { return { l: l, v: label || R(v), w: Math.round(v / max * 100) + '%', fill: fill }; };
-    var pairMax = 100, top = (O.pairs || []).filter(function (p) { return p[2] > 0; })[0] || null;
+    var top = (O.pairs || []).filter(function (p) { return p[2] > 0; })[0] || null;
     // one tile per finding, only when its data is there (same conditions as the Invest summary count): a picture, a number, a few
     // words. Tapping opens one panel under it (D-167).
-    var specs = [], li = function (l, v, ink) { return { l: l, v: v, ink: ink || 'var(--ink)' }; };
+    var specs = [], li = function (l, v, ink) { return { l: l, v: v, ink: ink || 'var(--ink)', hasPct: false, pct: '' }; };
     var usedUnknown = H.usedKnown === false; // units sold this financial year (or a CAS saved before sales were read): how much of the limit is used isn't known
     var unread = H.usedWhy === 'unread', NOTYET = T('Not checked yet', 'अभी जाँचा नहीं');
     if (G.feeTotal > 0) { var regs = PF.funds.filter(function (f) { return f[1] === 'Regular'; });
@@ -87,9 +86,21 @@ class Component extends DCLogic {
         note: T('For equity funds and shares together, held over a year. Munim can’t see your shares. Above the limit: 12.5% tax, plus cess.', 'एक साल से ज़्यादा रखे इक्विटी फ़ंड और शेयर, दोनों मिलाकर। मुनीम आपके शेयर नहीं देख सकता। लिमिट से ऊपर: 12.5% टैक्स और सेस।'),
         hasPlan: named && C.lots > 0 && !usedUnknown });
     var isSample = /sample/i.test(O.asOf || '');
-    if (top) specs.push({ id: 'overlap', kind: 'same', v: top[2] + '%', t: T('Same stocks', 'एक जैसे शेयर'), s: top[0] + ' + ' + top[1], head: T('Stocks in common', 'एक जैसे शेयर'),
-        bars: O.pairs.filter(function (p) { return p[2] > 0; }).map(function (p) { return bar(p[0] + ' + ' + p[1], p[2], pairMax, p[2] >= 40 ? 'var(--warn)' : 'var(--btn)', p[2] + '%'); }),
-        note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : T('From each fund’s monthly portfolio disclosure.', 'हर फ़ंड की हर महीने जारी होने वाली होल्डिंग लिस्ट से।') });
+    // fund overlap (D-184): your money in one company across the funds Munim could read, then the two funds most alike; the other
+    // close pairs are behind a tap, five at most. Funds it couldn't read are named, never guessed.
+    if (top) { var big1 = O.top5[0], nOk = O.checked, close = O.pairs.filter(function (p) { return p[2] > 0; }), five = close.slice(0, 5), un = O.unread || [], allP = !!s.allPairs && five.length > 1;
+      var day = function (iso) { return Number(iso.slice(8, 10)) + ' ' + (hi ? MONHI : MON)[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4); }, ds = O.dates || [];
+      var per = top[2] < 1 ? T('Less than ₹1', '₹1 से कम') : '₹' + Math.round(top[2]);
+      specs.push({ id: 'overlap', kind: 'same', v: R(big1[1]), t: T('In ' + big1[0], big1[0] + ' में'), s: T(big1[3] + '% of your ' + nOk + ' checked funds', 'आपके जाँचे गए ' + nOk + ' फ़ंड का ' + big1[3] + '%'),
+        head: T('Your money in one company', 'एक ही कंपनी में आपका पैसा'), sub: T('Share of your ' + R(O.equityPaise) + ' in the ' + nOk + ' funds checked', 'जाँचे गए ' + nOk + ' फ़ंड में आपके ' + R(O.equityPaise) + ' का हिस्सा'),
+        list: O.top5.slice(0, 3).map(function (c) { return Object.assign(li(c[0], R(c[1])), { hasPct: true, pct: c[3] + '%' }); }),
+        hasPairs: true, pairHead: T('Most alike', 'सबसे ज़्यादा मिलते-जुलते'),
+        pairs: (allP ? five : [top]).map(function (p) { return { l: p[0] + ' + ' + p[1], v: allP ? (p[2] < 1 ? '<1' : Math.round(p[2])) + '%' : '', w: p[2] + '%' }; }),
+        pairLine: allP ? T('Share of the two funds that is in the same stocks.', 'दोनों फ़ंड का कितना हिस्सा एक जैसे शेयरों में है।') : T(per + ' of every ₹100 is in the same stocks.', 'दोनों फ़ंड के हर ₹100 में से ' + per + ' एक जैसे शेयरों में ' + (top[2] < 1 ? 'है।' : 'हैं।')),
+        hasMore: five.length > 1, pairsOpen: allP, more: allP ? T('Show less', 'कम दिखाएँ') : close.length > 5 ? T('See the top 5 pairs', 'सबसे मिलती 5 जोड़ियाँ देखें') : T('See all ' + five.length + ' pairs', 'सभी ' + five.length + ' जोड़ियाँ देखें'),
+        togglePairs: function () { self.setState({ allPairs: !allP }); },
+        hasUnread: un.length > 0, unread: NOTYET + ': ' + un.join(', '),
+        note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : ds.length > 1 ? T('From each fund’s portfolio, ' + day(ds[0]) + ' to ' + day(ds[ds.length - 1]) + '.', 'हर फ़ंड की होल्डिंग लिस्ट से, ' + day(ds[0]) + ' से ' + day(ds[ds.length - 1]) + ' तक।') : T('From each fund’s portfolio of ' + day(ds[0]) + '.', 'हर फ़ंड की ' + day(ds[0]) + ' की होल्डिंग लिस्ट से।') }); }
     // same kind of fund (3 Nov): a stand-in for overlap when the funds' own holdings aren't known; every kind is on the tile, not only the first
     var SC = (X3 && X3.sameCat) || [], HI_KIND = { 'Flexi cap': 'फ़्लेक्सी कैप', 'Large cap': 'लार्ज कैप', 'Mid cap': 'मिड कैप', 'Small cap': 'स्मॉल कैप', 'ELSS': 'ELSS', 'Multi cap': 'मल्टी कैप' };
     var kindN = function (c) { return c.funds.length + ' ' + (hi ? (HI_KIND[c.category] || HI_FCAT[c.category] || c.category) : c.category === 'ELSS' ? 'ELSS' : c.category.toLowerCase()); };
@@ -102,7 +113,7 @@ class Component extends DCLogic {
         note: T('Open units can be sold any time; there is no deadline. Gains can be taxed when sold.', 'खुली यूनिट कभी भी बेची जा सकती हैं; कोई आख़िरी तारीख़ नहीं। बेचने पर फ़ायदे पर टैक्स लग सकता है।') });
     var someLeft = MISS.length > 0 || PF.left > 0; // funds not in the numbers: the CAS starts part-way through, or they didn't add up
     var tiles = specs.map(function (c, i) { var op = !!opened[c.id];
-      return Object.assign({ list: [], bars: [], opts: [], note: '', hasPlan: false, isFee: c.kind === 'fee', isTax: c.kind === 'tax', isSame: c.kind === 'same', isLock: c.kind === 'lock',
+      return Object.assign({ list: [], opts: [], note: '', sub: '', hasSub: !!c.sub, hasPairs: false, pairs: [], hasMore: false, hasUnread: false, hasPlan: false, isFee: c.kind === 'fee', isTax: c.kind === 'tax', isSame: c.kind === 'same', isLock: c.kind === 'lock',
         open: op, rot: op ? 'rotate(180deg)' : 'none', ring: op ? '0 0 0 2px var(--btn)' : '0 0 0 1px var(--hair)', span: i === specs.length - 1 && i % 2 === 0 ? '1 / -1' : 'auto', size: c.v === NOTYET ? '16px' : '20px',
         dash: usedUnknown ? '6 5' : Math.round(H.left / H.exempt * 1005) / 10 + ' 101', ringInk: usedUnknown ? 'var(--muted)' : 'var(--btn)',
         toggle: function () { var o = {}; if (!op) o[c.id] = 1; self.setState({ opened: o }); } }, c); }); // one open at a time
@@ -227,13 +238,24 @@ export default function Xray(props) {
                     </>)}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{"flex": "none", "transform": t?.rot}}><path d="m6 9 6 6 6-6" /></svg></span><b style={{"marginTop": "6px", "fontSize": t?.size, "fontWeight": "700", "lineHeight": "1.35"}}>{t?.v}</b><span style={{"fontSize": "14px", "fontWeight": "500", "lineHeight": "1.3"}}>{t?.t}</span><span style={{"fontSize": "13px", "color": "var(--muted)"}}>{t?.s}</span></button>
               </Fragment>))}
               {(r?.panels || []).map((q, i7) => (<Fragment key={i7}>
-                <div style={{"gridColumn": "1 / -1", "display": "grid", "gridTemplateColumns": "minmax(0, 1fr)", "gap": "8px", "padding": "14px 16px", "borderRadius": "18px", "background": "var(--card)", "boxShadow": "0 0 0 1px var(--hair)"}}><b style={{"fontSize": "14px", "fontWeight": "600"}}>{q?.head}</b>{(q?.list || []).map((i, i8) => (<Fragment key={i8}>
-                    <div style={{"display": "flex", "justifyContent": "space-between", "gap": "12px", "fontSize": "14px"}}><span style={{"minWidth": "0"}}>{i?.l}</span><b style={{"flex": "none", "fontWeight": "600", "color": i?.ink}}>{i?.v}</b></div>
-                  </Fragment>))}{(q?.bars || []).map((b, i9) => (<Fragment key={i9}>
-                    <div style={{"fontSize": "13px"}}><div style={{"display": "flex", "justifyContent": "space-between", "gap": "8px"}}><span style={{"minWidth": "0"}}>{b?.l}</span><b style={{"flex": "none", "fontWeight": "600"}}>{b?.v}</b></div><div aria-hidden="true" style={{"marginTop": "3px", "height": "8px", "background": "var(--tint)", "borderRadius": "4px"}}><span style={{"display": "block", "height": "8px", "width": b?.w, "borderRadius": "4px", "background": b?.fill}}></span></div></div>
-                  </Fragment>))}{(q?.opts || []).map((o, i10) => (<Fragment key={i10}>
+                <div style={{"gridColumn": "1 / -1", "display": "grid", "gridTemplateColumns": "minmax(0, 1fr)", "gap": "8px", "padding": "14px 16px", "borderRadius": "18px", "background": "var(--card)", "boxShadow": "0 0 0 1px var(--hair)"}}><b style={{"fontSize": "14px", "fontWeight": "600"}}>{q?.head}</b>{!!(q?.hasSub) && (<>
+                    <span style={{"marginTop": "-6px", "fontSize": "13px", "color": "var(--muted)"}}>{q?.sub}</span>
+                  </>)}{(q?.list || []).map((i, i8) => (<Fragment key={i8}>
+                    <div style={{"display": "flex", "justifyContent": "space-between", "gap": "12px", "fontSize": "14px"}}><span style={{"minWidth": "0"}}>{i?.l}</span><b style={{"flex": "none", "fontWeight": "600", "color": i?.ink}}>{i?.v}{!!(i?.hasPct) && (<>
+                          <span style={{"display": "inline-block", "minWidth": "52px", "textAlign": "right", "color": "var(--ink2)"}}>{i?.pct}</span>
+                        </>)}</b></div>
+                  </Fragment>))}{(q?.opts || []).map((o, i9) => (<Fragment key={i9}>
                     <div style={{"display": "grid", "gap": "1px", "padding": "9px 12px", "borderRadius": "14px", "background": o?.bg, "boxShadow": o?.ring}}><div style={{"display": "flex", "justifyContent": "space-between", "gap": "8px", "alignItems": "baseline"}}><b style={{"fontSize": "14px", "fontWeight": "600"}}>{o?.t}</b><span style={{"flex": "none", "fontSize": "13px", "fontWeight": "700", "color": "var(--ink2)"}}>{o?.badge}</span></div><span style={{"fontSize": "13px", "color": "var(--ink2)"}}>{o?.d}</span></div>
-                  </Fragment>))}<span style={{"fontSize": "13px", "color": "var(--muted)"}}>{q?.note}</span><a href={route("Voice.dc.html")} style={{"justifySelf": "start", "minHeight": "44px", "marginBottom": "-10px", "display": "inline-flex", "alignItems": "center", "textDecoration": "none", "fontSize": "14px", "fontWeight": "600", "color": "var(--link)"}}>{V.c?.askThis}</a>{!!(q?.hasPlan) && (<>
+                  </Fragment>))}{!!(q?.hasPairs) && (<>
+                    <div style={{"display": "grid", "gridTemplateColumns": "minmax(0, 1fr)", "gap": "8px", "padding": "10px 0", "borderTop": "1px solid var(--hair)", "borderBottom": "1px solid var(--hair)"}}><b style={{"fontSize": "14px", "fontWeight": "600"}}>{q?.pairHead}</b>{(q?.pairs || []).map((p, i10) => (<Fragment key={i10}>
+                        <div style={{"fontSize": "14px"}}><div style={{"display": "flex", "justifyContent": "space-between", "gap": "12px"}}><span style={{"minWidth": "0"}}>{p?.l}</span><b style={{"flex": "none", "fontWeight": "600"}}>{p?.v}</b></div><div aria-hidden="true" style={{"marginTop": "4px", "height": "8px", "background": "var(--tint)", "borderRadius": "4px"}}><span style={{"display": "block", "height": "8px", "width": p?.w, "borderRadius": "4px", "background": "var(--btn)"}}></span></div></div>
+                      </Fragment>))}<span style={{"fontSize": "14px"}}>{q?.pairLine}</span>{!!(q?.hasMore) && (<>
+                        <button type="button" onClick={q?.togglePairs} aria-expanded={q?.pairsOpen} style={{"justifySelf": "start", "minHeight": "44px", "margin": "-8px 0 -10px", "padding": "0", "border": "0", "background": "none", "color": "var(--link)", "fontSize": "14px", "fontWeight": "600", "cursor": "pointer"}}>{q?.more}</button>
+                      </>)}</div>
+                    {!!(q?.hasUnread) && (<>
+                      <span style={{"fontSize": "13px", "color": "var(--muted)"}}>{q?.unread}</span>
+                    </>)}
+                  </>)}<span style={{"fontSize": "13px", "color": "var(--muted)"}}>{q?.note}</span><a href={route("Voice.dc.html")} style={{"justifySelf": "start", "minHeight": "44px", "marginBottom": "-10px", "display": "inline-flex", "alignItems": "center", "textDecoration": "none", "fontSize": "14px", "fontWeight": "600", "color": "var(--link)"}}>{V.c?.askThis}</a>{!!(q?.hasPlan) && (<>
                     <button type="button" onClick={V.openPlan} aria-haspopup="dialog" style={{"justifySelf": "start", "minHeight": "44px", "padding": "0 14px", "borderRadius": "999px", "border": "0", "background": "var(--btn)", "color": "var(--on-btn)", "fontSize": "14px", "fontWeight": "600", "cursor": "pointer"}}>{V.seePlan}</button>
                   </>)}</div>
               </Fragment>))}

@@ -186,7 +186,7 @@ describe('X-ray in pictures (D-167)', () => {
   };
   it('money, index comparison, tiles, then what you own, with every tile closed', () => {
     const x = text(render(Xray, { data: withBench([row('Alpha', 500000), row('Beta', -100000)]) }));
-    const at = ['You put in', '1 of 2 ahead', 'Worth a look', 'Extra cost of Regular plans', 'Tax-free limit left', 'Same stocks', 'Tax saver unlocked', 'What you own'].map((t) => x.indexOf(t));
+    const at = ['You put in', '1 of 2 ahead', 'Worth a look', 'Extra cost of Regular plans', 'Tax-free limit left', 'In HDFC Bank', 'Tax saver unlocked', 'What you own'].map((t) => x.indexOf(t));
     expect(at.every((n) => n >= 0)).toBe(true); expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(x).toContain('+₹5,000'); expect(x).toContain('−₹1,000');
     expect(x).not.toContain('Switching counts as a sale'); // details wait for a tap
@@ -227,7 +227,7 @@ describe('X-ray in pictures (D-167)', () => {
   it('without index prices for any fund, the tiles still show', () => {
     const data = buildXray(ds, { adviceMode: 'guided' }) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
     const x = text(render(Xray, { data: { ...data, XR: { ...data.XR, vsIndex: {} } } }));
-    expect(x).toContain('Extra cost of Regular plans'); expect(x).toContain('Same stocks'); expect(x).not.toContain('vs their index'); expect(x).not.toContain('index fund');
+    expect(x).toContain('Extra cost of Regular plans'); expect(x).toContain('In HDFC Bank'); expect(x).not.toContain('vs their index'); expect(x).not.toContain('index fund');
   });
   it('with only the plain-index comparison, it names the index fund you hold, says it is the past and that the funds are made up', () => {
     const data = buildXray(ds, { adviceMode: 'guided' });

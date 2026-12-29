@@ -1480,33 +1480,33 @@
    "overlap": {
     "pairs": [
      [
-      "Banyan",
-      "Teak",
+      "Banyan Nifty 50 Index",
+      "Teak ELSS Tax Saver",
       45
      ],
      [
-      "Banyan",
-      "Kestrel",
+      "Kestrel Flexi Cap",
+      "Banyan Nifty 50 Index",
       40
      ],
      [
-      "Kestrel",
-      "Teak",
+      "Kestrel Flexi Cap",
+      "Teak ELSS Tax Saver",
       33
      ],
      [
-      "Banyan",
-      "Monsoon",
+      "Kestrel Flexi Cap",
+      "Monsoon Small Cap",
       0
      ],
      [
-      "Kestrel",
-      "Monsoon",
+      "Banyan Nifty 50 Index",
+      "Monsoon Small Cap",
       0
      ],
      [
-      "Teak",
-      "Monsoon",
+      "Monsoon Small Cap",
+      "Teak ELSS Tax Saver",
       0
      ]
     ],
@@ -1514,27 +1514,32 @@
      [
       "HDFC Bank",
       10119578,
-      3
+      3,
+      8.8
      ],
      [
       "ICICI Bank",
       8397733,
-      3
+      3,
+      7.3
      ],
      [
       "Reliance Industries",
       6339179,
-      3
+      3,
+      5.5
      ],
      [
       "Infosys",
       4728161,
-      3
+      3,
+      4.1
      ],
      [
       "Bharti Airtel",
       4059377,
-      3
+      3,
+      3.5
      ]
     ],
     "top5Paise": 33644028,
@@ -1548,9 +1553,11 @@
      "Larsen & Toubro",
      "Reliance Industries"
     ],
-    "dupPaise": 9974432,
     "equityPaise": 114932250,
-    "asOf": "Sep 2026 factsheets (synthetic sample)"
+    "checked": 4,
+    "unread": [],
+    "asOf": "Sep 2026 factsheets (synthetic sample)",
+    "dates": []
    },
    "fd": {
     "rate": 7,

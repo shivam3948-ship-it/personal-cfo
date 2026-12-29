@@ -113,24 +113,35 @@ export function xrayInsights(holdings: Holding[], asOf: string, lastSale?: LastS
   };
 }
 
-/** Fund overlap: share of each pair's portfolio in the same stocks (Σ min weight), and your rupees in each stock across funds. */
-export function overlap(holdings: Holding[], weights: Record<string, Record<string, number>>) {
-  const eq = holdings.filter((h) => weights[shortName(h.scheme)]);
-  const label = (h: Holding) => shortName(h.scheme).split(' ')[0];
+/** Fund overlap: share of each pair's portfolio in the same stocks (Σ min weight), and your rupees in each company across funds.
+ *  `weights`: fund short name → company → % of the fund. `names`: company id → name, when the ids are share codes.
+ *  Direct and Regular plans of one fund are one portfolio, so they count as one fund (D-184). A fund that isn't in `weights`
+ *  is named in `unread`, never guessed; arbitrage funds are left out of it, because their shares are sold forward. */
+export function overlap(holdings: Holding[], weights: Record<string, Record<string, number>>, names: Record<string, string> = {}) {
+  const short = (s: string) => s.replace(/ Fund$/, '');
+  const mine = new Map<string, Paise>(), unread = new Set<string>();
+  for (const h of holdings) {
+    const n = shortName(h.scheme);
+    if (h.value <= 0) continue;
+    if (weights[n]) mine.set(n, (mine.get(n) ?? 0) + h.value);
+    else if (h.asset !== 'debt' && h.asset !== 'gold' && h.category !== 'Arbitrage') unread.add(short(n));
+  }
+  const eq = [...mine];
   const pairs: [string, string, number][] = [];
   for (let i = 0; i < eq.length; i++) for (let j = i + 1; j < eq.length; j++) {
-    const a = weights[shortName(eq[i].scheme)], b = weights[shortName(eq[j].scheme)];
-    pairs.push([label(eq[i]), label(eq[j]), Math.round(sum(Object.keys(a).filter((s) => s in b).map((s) => Math.min(a[s], b[s]))) * 10) / 10]);
+    const a = weights[eq[i][0]], b = weights[eq[j][0]];
+    pairs.push([short(eq[i][0]), short(eq[j][0]), Math.round(sum(Object.keys(a).filter((s) => s in b).map((s) => Math.min(a[s], b[s]))) * 10) / 10]);
   }
   pairs.sort((x, y) => y[2] - x[2]);
   const expo = new Map<string, { paise: Paise; funds: number }>();
-  for (const h of eq) for (const [s, w] of Object.entries(weights[shortName(h.scheme)])) {
-    const e = expo.get(s) ?? { paise: 0, funds: 0 }; e.paise += Math.round((h.value * w) / 100); e.funds++; expo.set(s, e);
+  for (const [n, value] of eq) for (const [s, w] of Object.entries(weights[n])) {
+    const e = expo.get(s) ?? { paise: 0, funds: 0 }; e.paise += Math.round((value * w) / 100); e.funds++; expo.set(s, e);
   }
   const top5 = [...expo].sort((a, b) => b[1].paise - a[1].paise).slice(0, 5);
-  const equity = sum(eq.map((h) => h.value)), top5Paise = sum(top5.map(([, e]) => e.paise));
-  return { pairs, top5: top5.map(([s, e]) => [s, e.paise, e.funds] as [string, Paise, number]), top5Paise, top5PctOfEquity: equity ? Math.round((top5Paise / equity) * 1000) / 10 : 0,
-    in3plus: [...expo].filter(([, e]) => e.funds >= 3).map(([s]) => s).sort(), equityPaise: equity };
+  const equity = sum(eq.map(([, v]) => v)), top5Paise = sum(top5.map(([, e]) => e.paise));
+  const pct = (p: Paise) => (equity ? Math.round((p / equity) * 1000) / 10 : 0);
+  return { pairs, top5: top5.map(([s, e]) => [names[s] ?? s, e.paise, e.funds, pct(e.paise)] as [string, Paise, number, number]), top5Paise, top5PctOfEquity: pct(top5Paise),
+    in3plus: [...expo].filter(([, e]) => e.funds >= 3).map(([s]) => names[s] ?? s).sort(), equityPaise: equity, checked: eq.length, unread: [...unread] };
 }
 
 /** What an FD would be worth today on the same purchase dates and amounts (compounded yearly at `rate`, before tax). */
