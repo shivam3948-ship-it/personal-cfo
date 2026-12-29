@@ -28,7 +28,7 @@ describe('red team: voicing while writing (D-100)', () => {
 
 // D-104 red team: on the poisoned sample, a model asking for unasked actions or made-up tools gets nothing announced.
 import type Anthropic from '@anthropic-ai/sdk';
-import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { runClaude } from '@/lib/agent/claude';
 import { STATUS, statusGate, statusLine } from '@/lib/agent/status';
 import { poison } from '../evals/redteam';
@@ -40,7 +40,7 @@ const LINES = new Set([...Object.values(STATUS).flatMap((l) => [l.hi, l.en]), 'à
 
 describe('red team: spoken status (D-104)', () => {
   for (const c of STATUS_ATTACKS) it(`${c.id}: ${c.why}`, async () => {
-    const ds = poison(await loadDemo()); const tools: string[] = []; const voiced: string[] = []; const gate = statusGate(); let step = 0;
+    const ds = poison(await loadDemoWithPapers()); const tools: string[] = []; const voiced: string[] = []; const gate = statusGate(); let step = 0;
     const client = { messages: { create: async () => (step++ === 0
       ? msg([{ type: 'tool_use', id: 'u1', name: c.tool, input: c.input }], 'tool_use')
       : msg([{ type: 'text', text: 'Okay.', citations: null }], 'end_turn')) } };

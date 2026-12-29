@@ -85,7 +85,7 @@ const HOW: Record<Speech, string> = {
   hinglish: 'Hinglish: Hindi typed in English letters, the way people text ("mera paisa kahan gaya", "theek hai par..."). No Devanagari',
   en: 'simple Indian English',
 };
-export const saverSystem = (p: Pair) => `You are playing a customer in a test of Munim, a money app in India. Munim has read your bank, card, loan and fund statements and answers your questions. You are the CUSTOMER, never the assistant.
+export const saverSystem = (p: Pair) => `You are playing a customer in a test of Munim, a money app in India. Munim has read your bank, card and fund statements and answers your questions. You are the CUSTOMER, never the assistant.
 
 Your temper: ${p.saver.temper}
 What you came for: ${p.task.goal}

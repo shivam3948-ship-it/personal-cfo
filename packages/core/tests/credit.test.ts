@@ -1,17 +1,24 @@
 import { describe, it, expect } from 'vitest';
+import { loadDemoWithPapers } from './helpers';
 import { loadDemo } from '../src/demo';
 import { creditPicture } from '../src/finance/credit';
 import { emptyDataset, type Txn } from '../src/types';
 
 describe('credit picture (D-094)', () => {
-  it('sample family: owed, monthly EMIs and the due list add up', async () => {
-    const c = creditPicture(await loadDemo());
+  it('with loan papers and a report: owed, monthly EMIs and the due list add up', async () => {
+    const c = creditPicture(await loadDemoWithPapers());
     expect(c.owe).toEqual({ cards: 3634300, loans: 56129369, total: 59763669, unseenLoans: 0, unconfirmed: { count: 0, amount: 0 } }); // python: 3634300 + 32537772 + 23591597
     expect(c.owe.cards + c.owe.loans).toBe(c.owe.total);
     expect(c.monthlyEmi).toBe(2278200); // 12,601 + 10,181
     expect(c.due.map((d) => d.date)).toEqual([...c.due.map((d) => d.date)].sort());
     expect(c.due.map((d) => d.label)).toEqual(['Orbit Finserv', 'Credit card ••9012', 'Kestrel Auto Finance']);
     expect(c.score?.score).toBe(768);
+  });
+  it('sample family: the two loans are seen only as EMIs, so their balance is never in the total, and there is no score (D-186)', async () => {
+    const c = creditPicture(await loadDemo());
+    expect(c.owe).toEqual({ cards: 3634300, loans: 0, total: 3634300, unseenLoans: 2, unconfirmed: { count: 0, amount: 0 } });
+    expect(c.seenEmis.map((e) => [e.payee, e.amount])).toEqual([['Kestrel Auto Finance', 1260100], ['Orbit Finserv', 1018100]]);
+    expect([c.monthlyEmi, c.emiShareOfSalary, c.score, c.loans.length]).toEqual([2278200, 15.7, null, 0]);
   });
   it('own statements: EMIs seen leaving the bank in two or more months, with no loan paper', () => {
     let n = 0;
@@ -42,7 +49,7 @@ describe('credit picture review fixes (8 Nov)', () => {
     expect(c.due.every((d) => d.approx)).toBe(true);
   });
   it('an EMI whose amount changed is still linked to its loan paper by the lender’s name', async () => {
-    const ds = await loadDemo();
+    const ds = await loadDemoWithPapers();
     const kestrel = ds.loans!.find((l) => l.lender.startsWith('Kestrel'))!;
     const extra = [t('2026-09-05', kestrel.emi + 5000, 'KESTREL AUTO FINANCE'), t('2026-10-05', kestrel.emi + 5000, 'KESTREL AUTO FINANCE')];
     const c = creditPicture({ ...ds, txns: [...ds.txns, ...extra] });

@@ -19,16 +19,16 @@ const order = (props: object) => { renderToStaticMarkup(createElement(Today as n
 describe('what the Home check-in shows first (D-181)', async () => {
   const s = await loadDemo(), who = { kind: 'user' as const, memberLabel: 'Me', displayName: 'Asha' }, data = buildToday(s, who);
   it('auto-save first, then a question, then the day', () => {
-    expect(order({ data })).toEqual(['Save', 'One fix', 'Yesterday']);
+    expect(order({ data })).toEqual(['Save', 'One fix', 'Spending']);
     expect(H.last.cur.title).toBe('Auto-save ₹50 a day'); expect(H.last.cur.soon).toBe(true); // first, and still marked Coming soon
     order({ data, __state: { cur: 'fix' } }); expect(H.last.cur.even).toBe(true); // two equal answers
   });
   it('a bill due in 2 days takes the first card, with one main button', () => {
-    expect(order({ data, bills: 'dueSoon' })).toEqual(['Bill', 'Yesterday', 'Save']); expect(H.last.cur.even).toBe(false);
+    expect(order({ data, bills: 'dueSoon' })).toEqual(['Bill', 'Spending', 'Save']); expect(H.last.cur.even).toBe(false);
   });
   it('card debt comes before a subscription', () => { expect(order({ data, moneyStep: 'debt' })[0]).toBe('Card'); });
   it('nothing to ask or fix: the day comes straight after auto-save', () => {
-    expect(order({ data: { ...data, SUB: null } }).slice(0, 2)).toEqual(['Save', 'Yesterday']);
+    expect(order({ data: { ...data, SUB: null } }).slice(0, 2)).toEqual(['Save', 'Spending']);
     expect(order({ data: { ...data, TD: { ...buildTodayMine(s), sub: null, fix: null } } }).slice(0, 2)).toEqual(['Save', 'Last day']);
   });
   it('the insurance question shares the Save slot but is not auto-save, so it stays last', () => {

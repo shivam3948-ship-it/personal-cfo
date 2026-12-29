@@ -23,11 +23,49 @@ Evidence column key:
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
 | PhonePe and Google Pay statement PDFs | UPI is where a tier-2/3 saver's money moves; without it, Spends misses most of their life | Indirect (UPI share of payments; Play Store reviews, 16 Oct) | No reader exists; about a day per app; needs a real statement of each | Interviews show savers can and will export these statements (many may not know how) |
-| Loan and insurance documents on the phone | "Am I covered / what does my loan cost" from the user's own papers | None yet from users. The sample family uses them | Readers exist in the engine; about half a day to wire. The primary user is a first-time saver who usually holds neither | A test user uploads one and gets "can't read this one yet", or interviews show loans and EMIs drive the saving problem |
-| More file formats on the phone: bank CSV, statement text, JSON, bank emails, credit reports (loan and insurance papers are the row above) | Users whose bank gives a CSV or email, not a PDF in our five formats, can still add their data | Indirect (owner, 29 Oct: "allow CSVs and other formats if feasible") | The readers exist in the engine but run only on the server for the sample family; the phone path was wired for the CAS and five PDF formats only (D-036/D-046/D-047). Not flagged when it narrowed (owner's catch) | Each format, on the phone: (1) passes the same checks as PDFs (totals or balance walk reconcile, or it is shown and not saved); (2) no slower: reading a typical month stays under about 2 s on a mid-range Android phone (a bar to confirm when measured); (3) no AI fallback for unknown formats on the phone path: that would send document text to a server. Excel (.xls/.xlsx), which some banks export, has no reader yet |
+| Credit reports, insurance policies and loan papers on the phone | See "Reading credit reports, insurance policies and loan papers" below | | | |
+| More file formats on the phone: bank CSV, JSON, bank emails, Excel | Users whose bank gives a CSV or email, not a PDF, can still add their data | Indirect (owner, 29 Oct: "allow CSVs and other formats if feasible") | The upload box takes PDFs and text files. Readers for CSV, JSON and email exist in the engine but run only on the server for the sample family. Excel (.xls/.xlsx) has no reader yet | Each format, on the phone: (1) passes the same checks as PDFs (totals or balance walk reconcile, or it is shown and not saved); (2) no slower: reading a typical month stays under about 2 s on a mid-range Android phone (a bar to confirm when measured); (3) no AI fallback for unknown formats on the phone path: that would send document text to a server |
 | Automatic SMS reading (Android app, Expo, docs/18) | No manual paste: transactions arrive by themselves | Indirect (Jar, Bachatt and others read SMS) | A web app can't read SMS. Needs a native app, Play Store SMS-permission review and a privacy review | The habit loop needs daily data and a native app is planned (pasting SMS was removed, D-079) |
 | Account Aggregator | One consented link instead of uploads | Indirect (the "coming soon" CTA records intent, D-005) | Needs an AA partner (FIU onboarding) and puts data on a server | Intent counts from the event store justify a partner conversation |
-| More bank and card formats (ICICI and others) | Users of other banks can upload | Direct (a user hits "can't read this one yet", once data flows) | Each format is about half a day; we read five today | The event store shows which unsupported banks people actually try |
+| Card statements from more banks | Users of other cards can upload | Direct (a user hits "can't read this one yet", once data flows) | Savings statements from any bank are read when they prove themselves (D-151). Cards print no running balance to check against, so each needs its own reader, about half a day; HDFC, ICICI and Axis cards are read today | The event store shows which unsupported cards people actually try |
+
+## Reading credit reports, insurance policies and loan papers
+Added 29 Dec 2026 at the owner's request, when the sample family was changed to show only what a real user can get. The order is a suggestion, not a decision.
+
+**The problem.** On a user's own data, Munim can't say what a loan still costs, what the credit score is, or whether the family is covered. Credit says these are coming soon, and two of the five money-path steps say "Not checked yet".
+
+**Evidence:** none yet from users. The first-time saver may hold none of these papers. `credit_notify_tapped` counts people who ask for the credit report.
+
+**Suggested order**
+
+| | Paper | What it would add | Why this place |
+|---|---|---|---|
+| 1 | Credit report | Every loan and card in one list, balances, score, late payments, recent applications | One file covers all loans. Each credit bureau must give a free full report once a calendar year ([RBI](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=10590)) |
+| 2 | Insurance policies: term, health, endowment | Cover, premium, renewal date, waiting periods; the insurance step | Nothing else shows cover. Bank statements show only the premium |
+| 3 | Loan papers | Interest rate, months left, cost of closing early | One file per loan, and only for people who have one |
+
+**All three must**
+1. Be read on the phone. The file is never uploaded and never kept, and a password is used once.
+2. Keep only the fields the screens use. Never keep PAN, date of birth, address, phone or full account numbers.
+3. Prove themselves. These papers have no running balance, so each needs its own check (below). One that fails is shown and not saved.
+4. Never guess. A missing field says "Not checked yet". No AI fallback on the phone path.
+5. Show the paper's date, because scores and balances go stale.
+6. Be deletable one by one, and leave nothing behind when the last one goes.
+7. Update the upload screen's list of what is read and sent (D-171) first, because asking about a score or a loan sends those figures to the AI.
+8. Have failure reasons that name the paper type and never its contents.
+9. Work in English and Hindi, and change the sample family back only for what has shipped.
+
+**Each paper**
+
+| Paper | Must read | Check before saving | Must not do |
+|---|---|---|---|
+| Credit report | Score and its date, bureau; for each account the type, lender, limit or amount, balance, open or closed, late payments; applications in the last 12 months | The accounts read match the counts and totals the report prints, where it prints them. Accounts already known from statements are matched, never counted twice | Promise a score rise, suggest a lender or card, or call a loan costly without its rate |
+| Insurance policy | Kind, insurer, cover, premium and how often, start and renewal dates; for health the members, room limit, co-pay and waiting periods | The user confirms cover, premium and renewal date on one screen. The premium is matched to the bank statement when it is there | Keep or send declared illnesses, name a product, or say "no cover" when no policy was added: ask, because cover from work often has no policy PDF |
+| Loan papers | Lender, amount, rate, months, EMI, first EMI date, part-payment and closing charges | The EMI worked out from amount, rate and months agrees with the printed EMI, and with the EMI in the bank statement when it is there | Assume a floating rate is still the one printed |
+
+**What exists, and what it is worth.** `creditFromText`, `loanFromText` and `policyFromText` (`packages/core/src/ingest/parsers.ts`) match the wording of the sample family's made-up papers. They have not been tried on a real one, so the earlier "half a day to wire" covered only the connecting. The size is unknown until one real paper of each kind has been read. Two standard forms may help: the Key Facts Statement for retail loans sanctioned from 1 Oct 2024 ([RBI](https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12663)), and the insurance Customer Information Sheet, in use from 1 Jan 2024 ([Business Standard](https://www.business-standard.com/finance/insurance/insurers-to-provide-details-of-basic-features-to-customers-from-jan-1-2024-123103000712_1.html)).
+
+**Comes back when**, for each paper: savers ask for it (taps on the Credit tab, a failed upload, or a session), and one real example is in hand to test on the owner's own machine, never in this repo.
 
 ## Sorting spending (D-078 follow-ups)
 | Item | User need it serves | Evidence | Why parked | Comes back when |
@@ -45,7 +83,7 @@ Evidence column key:
 | Nominee missing, one scheme spread over several folios, small dormant holdings | Paperwork that bites later (claims, consolidation) | Owner's ask; the CAS prints these | About 1–2 h each | Next X-ray change |
 | ~~Nifty 50 comparison chart on your own data~~ (built 24 Dec from the CAS's own prices, D-156; each fund's daily prices stay parked) | See if your investments beat the market | Direct (owner asked) | Needs each held fund's NAV history on the phone; only the benchmark series exists server-side | Per-fund NAV history is fetched and tested end to end |
 | ~~Where the 5-step journey lives (D-110)~~ | Decided 23 Dec: on Invest (D-130) | | | |
-| The 5 steps on your own data | Know your own step, not the sample family's | None yet | Needs a way to confirm costly debt and insurance; statements alone don't show either reliably | Munim can confirm both steps |
+| ~~The 5 steps on your own data~~ | Built 24 Dec (D-156). Costly debt and insurance say "Not checked yet" until the papers above can be read | | | |
 
 ## Channels
 | Item | User need it serves | Evidence | Why parked | Comes back when |
@@ -63,10 +101,10 @@ Measured 29 Oct: Munim takes 12.6–15.3 s from end of speech to first sound; Sa
 
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
-| Prompt caching (branch `perf/voice-latency`, built) | Faster, cheaper answers | Direct: answers about 0.6 s faster (within noise); cached tokens bill at a fraction of the normal price | Small gain; freeze | Merge with the next eval run (it changes no answer) |
+| ~~Prompt caching~~ | Built: the instructions and the conversation so far are cached (`cachedSystem` in `apps/munim/lib/agent/claude.ts`) | | | |
 | ~~One-call answers~~ | Built 8 Nov as prefetch (D-095), switched off until the site eval passes with it on (MUNIM_PREFETCH=test, then on) | | | |
 | Faster model for voice turns | Cut 1–3 s | None yet (not measured) | Quality risk; needs the full live eval | After one-call answers, if still over 8 s |
-| **Building (D-100, 15 Nov, the owner reopened voice):** Streaming speech-to-text and text-to-speech (hands-free conversation and talk-over are built without it, D-082) | Cut 3–4 s off each turn | Direct: the Saathi teardown, 29 Oct | Needs a small server outside Vercel to hold the connections | Voice becomes the main way users ask (event store: voice vs typed share) |
+| ~~Streaming speech-to-text and text-to-speech~~ | Built (D-100, D-131), on a small server outside Vercel (`services/voice`) | | | |
 | Shorter spoken answers (disclaimer on screen only) | Less to listen to | Direct: the Saathi comparison (tone) | Compliance review needed | With the latency work above |
 
 ## Answer quality and safety follow-ups
@@ -84,5 +122,5 @@ Measured 29 Oct: Munim takes 12.6–15.3 s from end of speech to first sound; Sa
 | Heads-up spending alerts (D-039) | Warn before overspending | None yet | Replaced by "save what you skip" | Usage shows Spends is opened weekly |
 | Goals, FIRE calculator, family (coming-soon buttons, D-063) | Plan beyond the next step | Intent taps recorded | Coming soon by design | Intent counts justify one of them |
 | Variable check-in card pool; streak rules | Keep the daily check-in fresh | None yet | Deferred 19 Oct | Retention data from the habit loop |
-| ~~Credit tab~~ | Built 8 Nov (D-094): what you owe, due next, cards, loans, EMIs seen, score when a report exists; reading credit reports and loan papers stays parked | | | |
+| ~~Credit tab~~ | Built 8 Nov (D-094): what you owe, due next, cards, loans, EMIs seen, score when a report exists. Reading the papers is the section below | | | |
 | Real autopay rail (docs/37) | Daily saving actually happens | Indirect | Needs a partner, an RBI e-mandate and a destination product | A partner (Bachatt-like) exists |

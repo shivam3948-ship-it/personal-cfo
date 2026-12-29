@@ -7,6 +7,7 @@ import type { Dataset, Loan } from '@core/types';
 import { inr, pct, sum } from '@core/money';
 import { addDays, monthName, daysBetween, findDate } from '@core/dates';
 import { asOfDate, bankHeld, cashflowCheck, categoryHi, creditView, leaks, monthPictures, recurring, unusual, upcoming, latestBankBalance } from '@core/finance/picture';
+import { creditPicture } from '@core/finance/credit';
 import { compareRefinance, loanStatus, simulatePrepayment } from '@core/finance/loans';
 import { annualPremium, claimPlan, policyView } from '@core/finance/insurance';
 import { groupOf } from '@core/finance/categorize';
@@ -60,7 +61,7 @@ export const TOOLS: Anthropic.Tool[] = [
   { name: 'subscriptions_and_leaks', description: 'Recurring subscriptions, subscriptions charged only once so far, memberships with no matching orders in the statements, duplicate charges and bank fees. A yearly cost only for a charge that repeats.', input_schema: obj({}) },
   { name: 'unusual_spending', description: 'Category spikes vs. earlier months, large one-off purchases, and new subscription merchants.', input_schema: obj({}) },
   { name: 'upcoming_dues', description: 'EMIs, card bill, premiums and subscriptions due soon, and whether the bank balance covers them before the next salary.', input_schema: obj({ days: N('Look-ahead window in days, default 21') }) },
-  { name: 'loans_overview', description: 'Each loan: rate, EMI, EMIs paid/left, outstanding, interest still to pay, prepayment and foreclosure terms, and any competing loan offer on file.', input_schema: obj({}) },
+  { name: 'loans_overview', description: 'Each loan: rate, EMI, EMIs paid/left, outstanding, interest still to pay, prepayment and foreclosure terms, and any competing loan offer on file. Without a loan paper: only the EMIs seen in the bank statement.', input_schema: obj({}) },
   { name: 'simulate_prepayment', description: 'Part-prepay a loan now: interest saved, charges, months saved, and what it does to the bank balance, the emergency fund and the starter buffer.', input_schema: obj({ loan: S('Loan type or lender, e.g. "car", "personal", "Orbit"'), amount_rupees: N('Prepayment amount in rupees'), mode: S('reduce_tenure (default) or reduce_emi', { enum: ['reduce_tenure', 'reduce_emi'] }) }, ['loan', 'amount_rupees']) },
   { name: 'loan_negotiation', description: 'Compare switching a loan to a competing offer (with processing fee, foreclosure charge and lock-in) vs. asking the current lender to match the rate.', input_schema: obj({ loan: S('Loan type or lender; omit for the highest-rate loan') }) },
   { name: 'insurance_overview', description: 'Policies, cover, yearly premiums, share of income, term cover as a multiple of income, and the projected return of savings-type policies from their own illustration.', input_schema: obj({}) },
@@ -133,6 +134,25 @@ export function findLoan(ds: Dataset, q?: string): Loan | undefined {
     ?? ds.loans.find((l) => l.lender.toLowerCase().includes(s) || s.includes(l.lender.toLowerCase().split(' ')[0]));
 }
 
+/** Papers Munim can't read yet, for real users and the sample alike: what isn't known, and how to say so (D-186). */
+const NOT_READ = {
+  loans: { not_checked: 'Munim can’t read loan papers yet, so the rate, what is left to pay, the end date and any prepayment charge are not known.',
+    how_to_say_it: 'Say what the bank statement shows (the EMIs) and that the rest is not checked yet. Never say there is no loan, that ₹0 is owed, or ask them to upload the loan paper. Their lender’s app or loan statement shows it.' },
+  policies: { not_checked: 'Munim can’t read insurance policies yet, so the cover, waiting periods, room-rent cap and claim rules are not known.',
+    how_to_say_it: 'Say cover is not checked yet, and give the payments to insurers if the statements show any. Never say they have no cover, or ask them to upload the policy. The policy document or the insurer’s helpline answers this.' },
+  score: { not_checked: 'Munim can’t read credit reports yet, so the credit score and why it changed are not known.',
+    how_to_say_it: 'Say the score is not checked yet; never guess one or a reason. card_use is from the card statement and may be given as a fact. They can see their report free once a year from each credit bureau.' },
+};
+/** An answer for a tool that needs a loan paper: why it can't, with the EMIs the bank statement does show. */
+const noLoanPaper = (ds: Dataset) => ({ error: NOT_READ.loans.not_checked, how_to_say_it: NOT_READ.loans.how_to_say_it, emis_seen_in_bank: creditPicture(ds).seenEmis.map((e) => ({ paid_to: e.payee, emi: R(e.amount) })), total_emi_per_month: creditPicture(ds).seenEmis.length ? R(creditPicture(ds).monthlyEmi) : null });
+/** What the statements show was paid to each insurer, largest first: the only thing known about cover without a policy. */
+export function insurerPayments(ds: Dataset): { paid_to: string; total: number; payments: number }[] {
+  const by = new Map<string, { total: number; payments: number }>();
+  for (const t of ds.txns) if (t.category === 'Insurance' && t.dir === 'debit') { const k = t.merchant ?? t.desc, v = by.get(k) ?? { total: 0, payments: 0 }; by.set(k, { total: v.total + t.amount, payments: v.payments + 1 }); }
+  return [...by].map(([paid_to, v]) => ({ paid_to, ...v })).sort((a, b) => b.total - a.total);
+}
+const paidInsurers = (ds: Dataset) => insurerPayments(ds).map((x) => ({ paid_to: x.paid_to, total_in_these_statements: R(x.total), payments: x.payments }));
+
 export async function runTool(name: string, input: Record<string, unknown>, ctx: ToolCtx): Promise<ToolOutput> {
   const { ds } = ctx; const asOf = asOfDate(ds);
   switch (name) {
@@ -194,6 +214,13 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
       return { result: { as_of: asOf, window_days: days, dues: d.map((x) => ({ date: x.date, ...(x.date >= now ? { in_days: daysBetween(now, x.date) } : { date_has_passed: true }), what: ctx.lang === 'hi' ? x.titleHi : x.title, amount: R(x.amount), note: x.note, source: x.source })), total: R(sum(d.map((x) => x.amount))), cashflow_until_salary: { balance_now: R(cf.balance), dues_before_salary: R(cf.duesTotal), balance_after_dues: R(cf.balanceAfterDues), next_salary: cf.nextSalary, note: cf.note, ...bankParts(ds) } } };
     }
     case 'loans_overview': {
+      if (!ds.loans.length) { // no loan paper: the EMIs leaving the bank are known, what is owed isn't, and it is never ₹0 (D-186)
+        const cp = creditPicture(ds);
+        return { result: {
+          ...NOT_READ.loans, emis_seen_in_bank: cp.seenEmis.map((e) => ({ paid_to: e.payee, emi: R(e.amount), usual_day_of_month: e.day, last_paid: e.last })),
+          total_emi_per_month: cp.seenEmis.length ? R(cp.monthlyEmi) : null, emi_share_of_salary: cp.seenEmis.length && cp.emiShareOfSalary !== null ? `${cp.emiShareOfSalary}%` : null,
+        } };
+      }
       return { result: {
         loans: ds.loans.map((l) => { const s = loanStatus(l, asOf); return { loan: `${l.type} loan`, lender: l.lender, rate: `${l.ratePct}%`, emi: R(l.emi), emi_matches_terms: s.emiMatchesTerms, emis_paid: s.emisPaid, emis_left: s.emisLeft, outstanding: R(s.outstanding), interest_still_to_pay: R(s.interestLeft), next_emi: s.nextEmiDate, ends: s.endDate, part_prepayment: `allowed after ${l.prepay.allowedAfterEmis} EMIs, charge ${l.prepay.chargePct}%${l.prepay.gst ? ' + GST' : ''}`, foreclosure: `allowed after ${l.foreclose.allowedAfterEmis} EMIs, charge ${l.foreclose.chargePct}%${l.foreclose.gst ? ' + GST' : ''}` }; }),
         total_emi_per_month: R(sum(ds.loans.map((l) => l.emi))),
@@ -203,6 +230,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
     }
     case 'simulate_prepayment': {
       const l = findLoan(ds, String(input.loan ?? ''));
+      if (!ds.loans.length) return { result: noLoanPaper(ds) };
       if (!l) return { result: { error: `No loan matching "${input.loan}"`, loans: ds.loans.map((x) => `${x.type} (${x.lender})`) } };
       const amt = Math.round(Number(input.amount_rupees) * 100);
       const r = simulatePrepayment(l, amt, asOf, (input.mode as 'reduce_tenure' | 'reduce_emi') ?? 'reduce_tenure');
@@ -221,7 +249,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
     }
     case 'loan_negotiation': {
       const l = findLoan(ds, input.loan ? String(input.loan) : undefined);
-      if (!l) return { result: { error: 'No loans uploaded' } };
+      if (!l) return { result: noLoanPaper(ds) };
       const offer = [...ds.offers].sort((a, b) => a.ratePct - b.ratePct)[0];
       const cr = creditView(ds);
       if (!offer) return { result: { loan: l.lender, rate: `${l.ratePct}%`, note: 'No competing offer on file, so the saving can’t be worked out; a rate-reduction request can still cite the payment record and credit score.', credit_score: cr?.score ?? null } };
@@ -236,6 +264,9 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
       } };
     }
     case 'insurance_overview': {
+      if (!ds.policies.length) {
+        return { result: { ...NOT_READ.policies, payments_to_insurers: paidInsurers(ds) } };
+      }
       const inc = avgIncome(ds);
       const views = ds.policies.map((p) => policyView(p, asOf));
       const totalPrem = sum(ds.policies.map(annualPremium));
@@ -259,14 +290,17 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
     }
     case 'claim_helper': {
       const p = ds.policies.find((x) => x.kind === 'health');
-      if (!p) return { result: { error: 'No health policy uploaded' } };
+      if (!p) return { result: { error: NOT_READ.policies.not_checked, how_to_say_it: NOT_READ.policies.how_to_say_it, payments_to_insurers: paidInsurers(ds) } };
       const date = String(input.admit_date ?? '') || asOf;
       const c = claimPlan(p, String(input.member ?? 'self'), String(input.condition ?? ''), (input.admission as 'planned' | 'emergency') ?? 'planned', date);
       return { result: { insurer: c.insurer, member: c.member, member_insured: c.memberCovered, condition: c.condition, covered_now: c.coveredNow, reasons: c.reasons, waiting_ends: c.waitingEnds, sum_insured: R(c.sumInsured), room_rent_cap_per_day: R(c.roomRentCapPerDay), icu_cap_per_day: R(c.icuCapPerDay), copay: `${c.copayPct}%`, intimate_within_hours: c.intimateWithinHours, tpa: c.tpa, helpline: c.helpline, documents: c.documents, steps: c.steps, boundary: 'Based on the policy schedule text; the TPA/insurer decides admissibility.' } };
     }
     case 'credit_health': {
       const c = creditView(ds);
-      if (!c) return { result: { error: 'No credit report uploaded' } };
+      if (!c) {
+        const used = creditPicture(ds).cards.filter((x) => x.usedPct !== null).map((x) => ({ card: x.label, last_bill_as_share_of_limit: `${x.usedPct}%` }));
+        return { result: { ...NOT_READ.score, ...(used.length ? { card_use: used } : {}) } };
+      }
       return { result: { score: c.score, as_of: c.asOf, previous_score: c.previousScore, change: c.change, utilisation_on_report: c.utilisationReported !== null ? `${c.utilisationReported}%` : null, utilisation_previous: c.utilisationPrevious !== null ? `${c.utilisationPrevious}%` : null, utilisation_latest_statement: c.utilisationLatestStatement !== null ? `${c.utilisationLatestStatement}%` : null, latest_statement_date: c.latestStatementDate, enquiries_last_90_days: c.enquiriesLast90Days, late_payments: c.latePayments, bureau_factors: c.factors, steps: c.steps } };
     }
     case 'emergency_fund': {
@@ -387,6 +421,7 @@ export async function runTool(name: string, input: Record<string, unknown>, ctx:
     }
     case 'save_prepayment_plan': {
       const l = findLoan(ds, String(input.loan ?? ''));
+      if (!ds.loans.length) return { result: noLoanPaper(ds) };
       if (!l) return { result: { error: `No loan matching "${input.loan}"` } };
       const amt = Math.round(Number(input.amount_rupees) * 100); const now = actionToday(ds), next = addDays(asOf, 1) >= now ? addDays(asOf, 1) : now;
       const date = String(input.date ?? next);
@@ -427,14 +462,14 @@ function draft(input: Record<string, unknown>, ctx: ToolCtx): ToolOutput {
     mail = draftEmail({ kind, merchant: r?.merchant ?? merchant, amount: r?.amount });
   } else if (kind === 'rate_reduction') {
     const l = findLoan(ds, input.loan ? String(input.loan) : undefined);
-    if (!l) return { result: { error: 'No loan found' } };
+    if (!l) return { result: noLoanPaper(ds) };
     const s = loanStatus(l, asOf); const offer = [...ds.offers].sort((a, b) => a.ratePct - b.ratePct)[0];
     const c = offer ? compareRefinance(l, offer, asOf) : null;
     const to = ds.docs.find((d) => d.file === l.file)?.text.match(/care@[\w.-]+/)?.[0];
     mail = draftEmail({ kind, to, loan: { lender: l.lender, last4: l.last4, ratePct: l.ratePct, outstanding: s.outstanding, monthsLeft: s.emisLeft }, offer: offer ? { lender: offer.lender, ratePct: offer.ratePct, validTill: offer.validTill } : undefined, saving: c?.matchSaving, score: ds.credit?.score });
   } else if (kind === 'claim_intimation') {
     const p = ds.policies.find((x) => x.kind === 'health');
-    if (!p) return { result: { error: 'No health policy uploaded' } };
+    if (!p) return { result: { error: NOT_READ.policies.not_checked, how_to_say_it: NOT_READ.policies.how_to_say_it } };
     const said = String(input.admit_date ?? '');
     const date = (isDay(said) ? said : '') || findDate(String(input.condition ?? '')) || actionToday(ds);
     const c = claimPlan(p, String(input.member ?? 'self'), String(input.condition ?? ''), (input.admission as 'planned' | 'emergency') ?? 'planned', date);

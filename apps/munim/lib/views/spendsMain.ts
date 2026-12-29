@@ -98,9 +98,9 @@ export function buildSpendsMain(ds: Dataset, opts: SpendsOpts = { reportFrom: sh
   // "first" means something only when that same account's statements go back 60 days before it (a card added last week proves nothing)
   const isFirst = !!firstSeen && ds.txns.some((t) => t.account === firstSeen.account && daysBetween(t.date, firstSeen.date) >= 60);
   const oneOff = yearlyRec ?? (firstSeen && firstSeen.amount * 2 >= (now.ev.Subscriptions ?? 0) ? firstSeen : undefined);
-  // ---- "What you can change": biggest pace overshoot, then what the statements show (double charges, first charges, bank charges), then a cheaper-rate ask when there is an offer ----
+  // ---- "What you can change": biggest pace overshoot, then what the statements show (double charges, first charges, bank charges), then a cheaper-rate ask when there is an offer. Never "spend less" on medicines (D-188) ----
   const FIXES: Record<string, unknown>[] = [];
-  const over = cats.filter((k) => !(oneOff && k === 'Subscriptions') && usual15[k] > 0 && now.ev[k] >= usual15[k] * 1.2).sort((a, b) => now.ev[b] / usual15[b] - now.ev[a] / usual15[a])[0];
+  const over = cats.filter((k) => k !== 'Health' && !(oneOff && k === 'Subscriptions') && usual15[k] > 0 && now.ev[k] >= usual15[k] * 1.2).sort((a, b) => now.ev[b] / usual15[b] - now.ev[a] / usual15[a])[0];
   if (over) {
     const n = ds.txns.filter((t) => t.dir === 'debit' && t.category === over && t.date >= cur.from && t.date <= asOf).length || 1;
     const skip2 = 2 * Math.round(now.ev[over] / n);

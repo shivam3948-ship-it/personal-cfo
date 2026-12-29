@@ -53,7 +53,7 @@ describe('Ask says "emergency fund", never "safety net" (fix 3)', async () => {
   });
   it('"my starter buffer?" gets the buffer (bank balance vs 1 month), not the 6-month figure', async () => {
     const full = await ask('How big is my starter buffer?', ds);
-    expect(full.answer).toBe('Your starter buffer is full: ₹1,41,764 in the bank against 1 month of essentials (₹79,897).');
+    expect(full.answer).toBe('Your starter buffer is full: ₹1,41,764 in the bank against 1 month of essentials (₹83,414).');
     const short = primaryUser({ bigGift: true }), b = starterBuffer(short);
     const r = await ask('मेरा शुरुआती बफ़र कितना है?', short, 'hi');
     expect(r.answer).toBe(`शुरुआती बफ़र: 1 महीने के ज़रूरी खर्च (${inr(b.target)}) में से बैंक में ${inr(b.saved)} हैं, ${inr(b.gap)} बाकी।`);
@@ -116,7 +116,7 @@ describe('the no-AI answer covers investments (fix 4)', async () => {
   });
   it('the general help line names the fund statement and offers an investment question, in both languages', async () => {
     const en = await ask('hello there', ds), hi = await ask('नमस्ते', ds, 'hi');
-    expect(en.answer).toBe('I answer from your bank, card, loan, insurance and credit documents and your mutual fund statement (CAS). Try: "Where is my money going?", "How are my funds doing?", or "Can I prepay my loan?"');
+    expect(en.answer).toBe('I answer from your bank and card statements and your mutual fund statement (CAS). Try: "Where is my money going?", "How are my funds doing?", or "What bills are due before salary?"');
     expect(hi.answer).toContain('म्यूचुअल फ़ंड स्टेटमेंट (CAS)'); expect(hi.answer).toContain('मेरे फ़ंड कैसे चल रहे हैं?');
   });
 });

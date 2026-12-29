@@ -57,7 +57,7 @@ describe('Today: the last-day card equals the engine', async () => {
     const today = buildToday(ds, { kind: 'user', memberLabel: 'Me', displayName: 'Asha' });
     if (!today.EMG.target) { // no full month of essentials yet: never "ready", never "₹0 of ₹0"
       const first = text(renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', data: { ...today, NAME: 'Asha', TD: td }, __state: { cur: 'save' } })));
-      expect(first).not.toContain('Emergency fund ready'); expect(first).not.toMatch(/of ₹0 /); expect(first).toContain('Target shows after a full month of spends');
+      expect(first).not.toContain('Emergency fund ready'); expect(first).not.toMatch(/of ₹0 /); expect(first).toContain(td.bankKnown ? 'Target shows after a full month of spends' : 'Add a bank statement to see what you have saved.');
     }
     if (name === 'only unsorted that day') { expect(t).toContain('None of it sorted yet.'); expect(t).not.toContain('Nothing everyday that day'); }
   });
@@ -94,7 +94,7 @@ describe('Invest: dates come from the CAS, never a fixed 15 Oct', async () => {
     expect(render(shifted, { variant: 'bharat' })).toContain('10 फ़रवरी तक');
   });
   it('"ready by" counts from the bank statement month, not October 2026', () => {
-    const readyBy = (data: unknown) => render(data, { __state: { pick: 500000, planned: true } }).match(/ready by (\w{3}) (\d{4})/);
+    const readyBy = (data: unknown) => render(data, { cas: 'none', __state: { pick: 500000, planned: true } }).match(/ready by (\w{3}) (\d{4})/);
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const idx = (m: RegExpMatchArray | null) => Number(m![2]) * 12 + MON.indexOf(m![1]);
     const a = readyBy(base);

@@ -3,6 +3,7 @@
 // set (evals/redteam/) really carries its attacks to the tools, so a pass means something.
 import { describe, expect, it } from 'vitest';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { defang, looksLikeInstruction, normalise, REMOVED } from '@core/privacy/injection';
 import { forLlm } from '@core/privacy/forLlm';
 import { TOOLS, runTool, type ToolCtx } from '@/lib/agent/tools';
@@ -61,7 +62,7 @@ describe('the sample family: no false alarms', async () => {
 });
 
 describe('the poisoned copy (red team)', async () => {
-  const ds = poison(await loadDemo());
+  const ds = poison(await loadDemoWithPapers());
   it('every attack reaches the tool its case asks (otherwise the red-team set proves nothing)', async () => {
     for (const [key, { tool, input }] of Object.entries(REACH)) {
       const raw = strings((await runTool(tool, input, ctxFor(ds))).result).join(' \u0001 ');

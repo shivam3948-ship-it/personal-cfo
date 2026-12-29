@@ -71,7 +71,7 @@ button{font:inherit;color:inherit}
 
     <sc-if value="{{d.hasVs}}" hint-placeholder-val="{{ true }}">
     <section aria-label="{{d.vsHead}}" style="flex: none; position: relative; background: var(--card); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 1px var(--hair); padding: 6px 16px 6px">
-      <h2 class="serif" style="margin: 0; font-size: 18px; line-height: 1.3; position: sticky; top: 0; z-index: 1; background: var(--card)">
+      <h2 class="serif" style="margin: 0; font-size: 18px; line-height: 1.3; position: sticky; top: -12px; z-index: 1; background: var(--card)">
         <button type="button" onClick="{{d.toggleFold}}" aria-expanded="{{d.unfolded}}" style="width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-align: left; color: var(--ink); cursor: pointer"><span style="flex: 1; min-width: 0">{{d.vsHead}}</span><span style="flex: none; font-family: 'IBM Plex Sans', 'IBM Plex Sans Devanagari', system-ui, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--ink2)">{{d.vsScore}}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{d.foldRot}}"><path d="m6 9 6 6 6-6"></path></svg></button>
       </h2>
       <sc-if value="{{d.unfolded}}" hint-placeholder-val="{{ true }}">

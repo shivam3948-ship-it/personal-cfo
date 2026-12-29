@@ -17,6 +17,7 @@ export interface Txn {
   category?: string;
   merchant?: string;
   ref?: string; // the bank's reference for the payment, when it prints one in its own column: both banks print the same number for one UPI payment
+  own?: true; // paid to or received from the account holder's own full name, as this statement prints it. Only this mark is kept, never the name (D-188)
   matched?: 'card_payment' | 'own_transfer'; // re-labelled by a cross-check: this bank debit paid a card bill, or moved money between two added accounts (ingest/finalise.ts)
   /** a card purchase charged in another currency: the amount abroad in that currency's minor units (cents), as printed (D-096) */
   fx?: { currency: string; minor: number };

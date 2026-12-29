@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadDemo } from '../src/demo';
+import { loadDemoWithPapers } from './helpers';
 import { essentialsByMonth, monthlyPremiums, safetyNet, starterBuffer, monthlyIncome } from '../src/finance/essentials';
 import { bankHeld } from '../src/finance/picture';
 import { emptyDataset } from '../src/types';
@@ -8,7 +9,7 @@ import { fundGrowth, investingHabits } from '../src/portfolio/engine';
 
 describe('essentials and the safety net (D-040)', () => {
   it('spreads yearly premiums: term ₹14,500/yr + health ₹18,900/yr + endowment ₹5,000/mo', async () => {
-    const ds = await loadDemo();
+    const ds = await loadDemoWithPapers();
     // hand-computed: round(1450000/12) + round(1890000/12) + 500000 = 120833 + 157500 + 500000
     expect(monthlyPremiums(ds)).toBe(778333);
     const ess = essentialsByMonth(ds);
@@ -37,15 +38,17 @@ describe('starter buffer and emergency fund: one definition each (D-112)', () =>
   it('sample family: buffer is the bank balance alone against one month; it is full', async () => {
     const ds = await loadDemo();
     const b = starterBuffer(ds), n = safetyNet(ds);
-    // hand-computed: essentials Jul 77,858.33 + Aug 82,867.33 + Sep 78,966.33 = 2,39,691.99 → ÷ 3 = ₹79,897.33
-    expect(b.target).toBe(7989733);
+    // hand-computed: essentials Jul 93,975 + Aug 80,084 + Sep 76,183 = 2,50,242 → ÷ 3 = ₹83,414 (July holds the ₹18,900 yearly health
+    // premium the bank statement shows: with no policy to say it is yearly, it counts in its own month, as for any user, D-186)
+    expect(b.target).toBe(8341400);
     expect(b.saved).toBe(14176365);            // the bank balance; the ₹1,28,962 debt fund is not counted here
     expect([b.full, b.gap, b.targetMonths]).toEqual([true, 0, 1]);
     // the emergency fund counts the same bank balance plus the debt fund, against six of the same months
     expect(n.have).toBe(14176365 + 12896200);
-    expect(n.target).toBe(6 * 7989733);
-    expect(n.months).toBe(3.4);                // 2,70,725.65 ÷ 79,897.33 = 3.39
+    expect(n.target).toBe(6 * 8341400);
+    expect(n.months).toBe(3.2);                // 2,70,725.65 ÷ 83,414 = 3.25, one decimal
     expect(n.essentialsPerMonth).toBe(b.essentialsPerMonth);
+    expect(n.basis + b.basis).not.toMatch(/spread over 12 months/); expect(safetyNet(await loadDemoWithPapers()).basis).toMatch(/yearly premiums spread over 12 months/);
   });
   it('primary user (UPI to people, small shops, unknown payees): hand-computed essentials, buffer short after a big gift', () => {
     const ds = primaryUser({ bigGift: true });

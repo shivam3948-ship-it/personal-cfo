@@ -1,5 +1,6 @@
 // Essentials and the emergency fund (D-040). Essentials are the costs a hard month can't pause:
-// fixed costs (rent, EMIs, insurance), family support, groceries, utilities, mobile & internet, fuel.
+// fixed costs (rent, EMIs, insurance), family support, groceries, utilities, mobile & internet, fuel,
+// and health: medicines and doctors can't wait for a better month (D-188).
 // Food delivery, dining, shopping, subscriptions and travel are left out because they can be paused.
 import type { Dataset, Paise } from '../types';
 import { monthPictures, latestBankBalance } from './picture';
@@ -17,6 +18,9 @@ export const ESSENTIALS: Record<string, string[]> = {
   Fuel: ['Fuel'],
 };
 
+/** Medicines, doctors and tests. The row appears only when the statements show some. */
+export const HEALTH = 'Health';
+
 /** Bills of a card whose statement isn't added. What they bought is unknown, so the whole bill counts: leaving it out would make
  *  the emergency fund look bigger than it is (D-160). The row appears only when there is such a bill. */
 export const CARD_BILLS = 'Card bills';
@@ -25,15 +29,19 @@ export const CARD_BILLS = 'Card bills';
  *  yearly premium happens to land in doesn't inflate the average. */
 export const monthlyPremiums = (ds: Dataset): Paise => sum(ds.policies.map((p) => Math.round(annualPremium(p) / 12)));
 
+/** Said only when a policy gives its premium; without one, a premium counts in the month it left the bank (D-186). */
+const spread = (ds: Dataset) => (ds.policies.length ? '; yearly premiums spread over 12 months' : '');
+
 /** Essentials by complete month ("Jul" → group → paise). Insurance uses the spread premiums when policy documents exist,
  *  otherwise what the statement shows. */
 export function essentialsByMonth(ds: Dataset): Record<string, Record<string, Paise>> {
   const prem = ds.policies.length ? monthlyPremiums(ds) : null;
   const out: Record<string, Record<string, Paise>> = {};
-  const full = monthPictures(ds).filter((m) => m.complete), bills = full.some((m) => m.cardBills > 0);
+  const full = monthPictures(ds).filter((m) => m.complete), bills = full.some((m) => m.cardBills > 0), health = full.some((m) => (m.byCategory[HEALTH] ?? 0) > 0);
   for (const p of full) {
     const row: Record<string, Paise> = {};
     for (const [g, cats] of Object.entries(ESSENTIALS)) row[g] = sum(cats.map((c) => (c === 'Insurance' && prem !== null ? prem : p.byCategory[c] ?? 0)));
+    if (health) row[HEALTH] = p.byCategory[HEALTH] ?? 0;
     if (bills) row[CARD_BILLS] = p.cardBills;
     out[monthName(p.key, 'en').slice(0, 3)] = row;
   }
@@ -68,7 +76,7 @@ export function starterBuffer(ds: Dataset, targetMonths = 1): StarterBuffer {
   const saved = latestBankBalance(ds)?.balance ?? 0, target = perMonth * targetMonths;
   return {
     saved, target, gap: Math.max(0, target - saved), full: target ? saved >= target : null, essentialsPerMonth: perMonth, targetMonths,
-    basis: `bank balance against ${targetMonths} month(s) of essentials, averaged over ${months} complete month(s); yearly premiums spread over 12 months`,
+    basis: `bank balance against ${targetMonths} month(s) of essentials, averaged over ${months} complete month(s)${spread(ds)}`,
   };
 }
 
@@ -84,7 +92,7 @@ export function safetyNet(ds: Dataset, targetMonths = 6): EmergencyFund {
   return {
     bank, debtFunds, leftOut, have, essentialsPerMonth: perMonth, target, gap: Math.max(0, target - have), targetMonths,
     months: perMonth ? Math.round((have / perMonth) * 10) / 10 : null,
-    basis: `bank balance + debt/liquid funds ÷ average essentials over ${months} complete month(s); yearly premiums spread over 12 months`,
+    basis: `bank balance + debt/liquid funds ÷ average essentials over ${months} complete month(s)${spread(ds)}`,
   };
 }
 

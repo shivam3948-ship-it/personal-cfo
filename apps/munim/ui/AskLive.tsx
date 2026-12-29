@@ -42,25 +42,25 @@ type Ctx = 'xray' | 'invest' | 'spends' | 'credit' | 'today';
 
 export const CHIPS: Record<Ctx, { label: string; q: string[] }> = {
   xray: { label: 'your funds', q: ['What do regular plans cost me?', 'How much can I book tax-free this year?', 'Are my funds beating an FD?'] },
-  invest: { label: 'your savings', q: ['How big is my emergency fund?', 'How are my funds doing?', 'Is my term cover enough?'] },
+  invest: { label: 'your savings', q: ['How big is my emergency fund?', 'How are my funds doing?', 'How are my SIPs doing?'] },
   spends: { label: 'your spending', q: ['Where is my money going?', 'Which subscriptions should I cut?', 'Anything unusual this month?'] },
-  credit: { label: 'your credit', q: ['What changed in my credit score?', 'Can I get a better rate on my loan?', 'Should I prepay my car loan?'] },
+  credit: { label: 'your credit', q: ['How much do my EMIs take each month?', 'What bills are due before salary?', 'When is my card bill due?'] },
   today: { label: 'your money', q: ['What should I fix first?', 'मेरा पैसा कहाँ जा रहा है?', 'What bills are due before salary?'] },
 };
 // Hindi chips keep each English chip's intent (lib/agent/offline.ts INTENTS), so the offline answers route the same way.
 // Labels are oblique ("आपके पैसे") because they sit before "के बारे में".
 export const CHIPS_HI: Record<Ctx, { label: string; q: string[] }> = {
   xray: { label: 'आपके फ़ंड', q: ['रेगुलर प्लान में मेरा कितना खर्च होता है?', 'इस साल कितना मुनाफ़ा टैक्स-फ़्री मिल सकता है?', 'क्या मेरे फ़ंड FD से अच्छा कर रहे हैं?'] },
-  invest: { label: 'आपकी बचत', q: ['मेरा इमरजेंसी फ़ंड कितना बड़ा है?', 'मेरे फ़ंड कैसे चल रहे हैं?', 'क्या मेरा टर्म बीमा काफ़ी है?'] },
+  invest: { label: 'आपकी बचत', q: ['मेरा इमरजेंसी फ़ंड कितना बड़ा है?', 'मेरे फ़ंड कैसे चल रहे हैं?', 'मेरी SIP कैसी चल रही हैं?'] },
   spends: { label: 'आपके खर्च', q: ['मेरा पैसा कहाँ जा रहा है?', 'कौन से सब्सक्रिप्शन बंद करूँ?', 'इस महीने कुछ अजीब खर्च तो नहीं?'] },
-  credit: { label: 'आपके क्रेडिट', q: ['मेरा क्रेडिट स्कोर क्यों बदला?', 'क्या मेरे लोन पर ब्याज कम हो सकता है?', 'क्या कार लोन पहले चुका दूँ?'] },
+  credit: { label: 'आपके क्रेडिट', q: ['हर महीने मेरी कितनी EMI जाती है?', 'सैलरी से पहले कौन से बिल आने वाले हैं?', 'मेरा कार्ड बिल कब भरना है?'] },
   today: { label: 'आपके पैसे', q: ['सबसे पहले क्या ठीक करूँ?', 'मेरा पैसा कहाँ जा रहा है?', 'सैलरी से पहले कौन से बिल आने वाले हैं?'] },
 };
 const TOOL_LABEL_HI: Record<string, string> = {
   portfolio_xray: 'आपका फ़ंड स्टेटमेंट', emergency_fund: 'बैंक बैलेंस और ज़रूरी खर्च', money_overview: 'बैंक और कार्ड स्टेटमेंट', spending_breakdown: 'बैंक और कार्ड स्टेटमेंट',
   sunday_briefing: 'इस हफ़्ते का हिसाब', subscriptions_and_leaks: 'कार्ड और बैंक स्टेटमेंट', unusual_spending: 'बैंक और कार्ड स्टेटमेंट', upcoming_dues: 'बिल और भुगतान',
-  loans_overview: 'लोन के कागज़', simulate_prepayment: 'लोन के कागज़', loan_negotiation: 'लोन के कागज़ और ऑफ़र', insurance_overview: 'बीमा पॉलिसी', claim_helper: 'बीमा पॉलिसी',
-  credit_health: 'क्रेडिट रिपोर्ट', search_documents: 'आपके दस्तावेज़', advice_plan: 'आपके सारे दस्तावेज़',
+  loans_overview: 'बैंक स्टेटमेंट', simulate_prepayment: 'बैंक स्टेटमेंट', loan_negotiation: 'बैंक स्टेटमेंट', insurance_overview: 'बैंक और कार्ड स्टेटमेंट', claim_helper: 'बैंक और कार्ड स्टेटमेंट', // no loan paper or policy can be added yet (D-186)
+  credit_health: 'कार्ड स्टेटमेंट', search_documents: 'आपके दस्तावेज़', advice_plan: 'आपके सारे दस्तावेज़',
   create_reminder: 'एक रिमाइंडर', draft_email: 'एक ईमेल ड्राफ़्ट', create_savings_goal: 'एक लक्ष्य', save_prepayment_plan: 'लोन जल्दी चुकाने का प्लान',
 };
 /** The sheet's own words (not the answers, which follow the question's language). Picked by the profile language. */
@@ -108,8 +108,8 @@ export const UI = {
 const TOOL_LABEL: Record<string, string> = {
   portfolio_xray: 'your fund statement', emergency_fund: 'bank balance and essentials', money_overview: 'bank and card statements', spending_breakdown: 'bank and card statements',
   sunday_briefing: 'this week’s money', subscriptions_and_leaks: 'card and bank statements', unusual_spending: 'bank and card statements', upcoming_dues: 'bills and dues',
-  loans_overview: 'loan papers', simulate_prepayment: 'loan papers', loan_negotiation: 'loan papers and offers', insurance_overview: 'insurance policies', claim_helper: 'insurance policies',
-  credit_health: 'credit report', search_documents: 'your documents', advice_plan: 'all your documents',
+  loans_overview: 'bank statement', simulate_prepayment: 'bank statement', loan_negotiation: 'bank statement', insurance_overview: 'bank and card statements', claim_helper: 'bank and card statements', // as in Hindi above
+  credit_health: 'card statement', search_documents: 'your documents', advice_plan: 'all your documents',
   create_reminder: 'a reminder', draft_email: 'a draft email', create_savings_goal: 'a goal', save_prepayment_plan: 'a prepayment plan',
 };
 
@@ -194,9 +194,10 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
     fetch('/api/ask', { cache: 'no-store' }).then((r) => r.json()).then((j) => j.disclaimer && setDisc({ ...j.disclaimer, test: !!j.testMode })).catch(() => {}); }, [local]);
   const hiLast = [...msgs].reverse().find((m) => m.role === 'assistant' && /[\u0900-\u097F]/.test(m.content));
   useEffect(() => { fetch('/api/stt', { cache: 'no-store', signal: AbortSignal.timeout(3000) }).then((r) => r.json()).then((j) => { if (!j.configured && browserSttAvailable()) setSttMode('browser'); }).catch(() => {}).finally(() => setVoiceKnown((n) => n + 1)); }, []);
-  // the newest words stay in view; an answer with a card opens at its question, so the total isn't scrolled past (D-137)
+  // the newest words stay in view until the question reaches the top; then it stays there, so an answer is read from its start
+  // (D-137 for cards, D-189 for every answer). In a spoken conversation the newest words are followed instead.
   useEffect(() => {
-    const q = !busy && msgs.at(-1)?.card ? [...document.querySelectorAll('[data-q]')].at(-1) : null;
+    const q = (!busy && msgs.at(-1)?.card) || !talkRef.current ? [...document.querySelectorAll('[data-q]')].at(-1) : null;
     if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); else end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [msgs, busy]);
 

@@ -22,11 +22,16 @@ describe('the sample family without emails (D-153)', async () => {
     expect(demoFiles().filter((f) => /\.eml$/i.test(f.name))).toEqual([]); expect(s.offers).toEqual([]);
     expect(leaks(s).map((l) => l.kind)).not.toEqual(expect.arrayContaining(['trial_charge'])); expect(leaks(s).map((l) => l.kind)).not.toEqual(expect.arrayContaining(['price_rise']));
   });
+  it('has no loan paper, policy or credit report, because no real user can add one yet (D-186)', () => {
+    expect([s.loans, s.policies, s.credit ?? null]).toEqual([[], [], null]);
+    expect(demoFiles().filter((f) => /^(loan|policy|credit)_/.test(f.name))).toEqual([]);
+    for (const f of ['Today', 'Spends', 'MonthClose', 'SundayCall', 'Invest', 'Ask', 'Credit']) expect(readFileSync(join(__dirname, '..', 'screens', `${f}.jsx`), 'utf8').replace(/\/\/ .*/g, ''), f).not.toMatch(/\b768\b|13\.5%|Suraksha|Tarang|₹1\.74 crore/);
+  });
   it('no screen says what only those emails said', () => {
     for (const f of ['Today', 'Spends', 'MonthClose', 'SundayCall', 'Invest', 'Ask', 'Credit', 'Transactions']) expect(readFileSync(join(__dirname, '..', 'screens', `${f}.jsx`), 'utf8').replace(/\/\/ .*/g, ''), f).not.toMatch(/trial became paid|ट्रायल|11\.25|₹799|Neem/);
   });
-  it('Ask gives the charge and the rate, and invents no trial, refund date, price rise or offer', async () => {
-    for (const [q, has] of [['What about LingoPro?', /charged ₹4,999 once in your statements\. They can’t show whether it will repeat\. Did you start this\?$/], ['Is Netflix getting more expensive?', /charged 2 times on 18 September: ₹649\. Shall/], ['Can I get a lower rate on my personal loan?', /Orbit Finserv loan is at 13\.5%.*no other offer/], ['क्या पर्सनल लोन का ब्याज कम हो सकता है?', /13\.5%.*कोई दूसरा ऑफ़र नहीं/], ['What should I fix first?', /./], ['How did my week go?', /./]] as [string, RegExp][]) {
+  it('Ask gives the charge and the rate, and invents no trial, refund date, price rise, rate or offer', async () => {
+    for (const [q, has] of [['What about LingoPro?', /charged ₹4,999 once in your statements\. They can’t show whether it will repeat\. Did you start this\?$/], ['Is Netflix getting more expensive?', /charged 2 times on 18 September: ₹649\. Shall/], ['Can I get a lower rate on my personal loan?', /₹10,181 to Orbit Finserv.*not checked yet.*can’t read loan papers/], ['क्या पर्सनल लोन का ब्याज कम हो सकता है?', /₹10,181.*अभी जाँचा नहीं/], ['What should I fix first?', /./], ['How did my week go?', /./]] as [string, RegExp][]) {
       const r = await respond([{ role: 'user', content: q }], `s-${q}`, s, 'auto', true, 'guided');
       expect(r.answer, q).toMatch(has); expect(r.answer, q).not.toMatch(/trial|ट्रायल|11\.25|799|Neem/i); expect(r.check.unverified, q).toEqual([]);
     }

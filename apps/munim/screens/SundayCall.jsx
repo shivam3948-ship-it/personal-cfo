@@ -17,7 +17,7 @@ class Component extends DCLogic {
     var st = s.retried ? 'ready' : (this.props.state ?? 'ready');
     var hi = (this.props.variant ?? 'standard') === 'bharat';
     var beats = hi ? [
-      { kicker: '5 में से 1 · आपकी जीत', title: 'शुरुआती बफ़र पूरा है', size: '32px', sub: 'आपके बैंक में ₹1,41,764 हैं। यह एक महीने के ज़रूरी खर्च (₹79,897) से ज़्यादा है।',
+      { kicker: '5 में से 1 · आपकी जीत', title: 'शुरुआती बफ़र पूरा है', size: '32px', sub: 'आपके बैंक में ₹1,41,764 हैं। यह एक महीने के ज़रूरी खर्च (₹83,414) से ज़्यादा है।',
         caption: 'नमस्ते रोहन! पहले एक अच्छी ख़बर: आपका शुरुआती बफ़र पूरा है। बैंक में एक महीने के ज़रूरी खर्च से ज़्यादा पैसा है।' },
       { kicker: '5 में से 2 · पैसा कहाँ गया', title: 'इस हफ़्ते ₹17,163 खर्च', size: '30px', sub: 'आम हफ़्ते (₹9,290) से ₹7,873 ज़्यादा। ज़्यादातर पैसा इन तीन जगह गया:',
         rows: [{ l: 'सब्सक्रिप्शन', v: '₹5,267' }, { l: 'कैश निकासी', v: '₹5,000' }, { l: 'पेट्रोल', v: '₹2,200' }],
@@ -31,7 +31,7 @@ class Component extends DCLogic {
       { kicker: '5 में से 5 · अगले हफ़्ते का एक काम', title: 'सब्सक्रिप्शन एक बार देख लें?', size: '28px', sub: '6 सब्सक्रिप्शन पर साल में ₹40,079 जाते हैं। दो मिनट देखने से यह कम हो सकता है।',
         decision: true, caption: 'अगले हफ़्ते का एक काम: आपके छह सब्सक्रिप्शन पर साल में ₹40,079 जाते हैं। साथ में एक बार देख लें?' }
     ] : [
-      { kicker: '1 of 5 · Your win', title: 'Your starter buffer is full', size: '32px', sub: 'Your bank has ₹1,41,764. That is more than one month of essentials (₹79,897).',
+      { kicker: '1 of 5 · Your win', title: 'Your starter buffer is full', size: '32px', sub: 'Your bank has ₹1,41,764. That is more than one month of essentials (₹83,414).',
         caption: 'Good morning, Rohan! A quick win first: your starter buffer is full. You have more than a month of essentials in the bank.' },
       { kicker: '2 of 5 · Where money went', title: '₹17,163 spent this week', size: '30px', sub: '₹7,873 more than a usual week (₹9,290). Most of it in three places:',
         rows: [{ l: 'Subscriptions', v: '₹5,267' }, { l: 'Cash withdrawal', v: '₹5,000' }, { l: 'Fuel', v: '₹2,200' }],

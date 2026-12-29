@@ -143,9 +143,9 @@ describe('goals on Invest (D-121)', async () => {
   const inr = (p: number) => '₹' + Math.round(p / 100).toLocaleString('en-IN');
   const own = { ...data, CAS_SRC: 'yours', NIFTY: null, _mine: true };
   it('no goals: nothing new on the screen', () => { for (const g of [undefined, null, { list: [], monthly: 0 }]) expect(text({ data, goals: g, open: 'plan' })).not.toMatch(/savings goals|0 goals/); });
-  it('sample family: between the emergency fund and insurance, with the exact total', () => {
-    expect(text({ data, goals })).toContain(`3.4 of 6 months 2 goals ${inr(goals.monthly)} a month Next Insurance`);
-    expect(text({ data, goals, variant: 'bharat' })).toContain(`2 लक्ष्य ${inr(goals.monthly)} महीना अगला बीमा`);
+  it('sample family: after the emergency fund and before what is not checked, with the exact total', () => {
+    expect(text({ data, goals })).toContain(`3.2 of 6 months 2 goals ${inr(goals.monthly)} a month Costly debt and insurance`);
+    expect(text({ data, goals, variant: 'bharat' })).toContain(`2 लक्ष्य ${inr(goals.monthly)} महीना महँगा कर्ज़ और बीमा`);
   });
   it('your own data and the first-time saver get the row too', () => {
     for (const p of [{ data: own }, { data: { ...own, PF: null } }, { data, cas: 'none' }]) expect(text({ ...p, goals })).toContain(`2 goals ${inr(goals.monthly)} a month`);
@@ -199,7 +199,7 @@ describe('"Why this?" on Today ticks only what Munim has checked', async () => {
   const why = (p: object) => renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', __state: { why: true }, ...p } as never)).replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const mine = (saved: number, target: number) => ({ ...data, ESS: target, BUF: { saved, target }, _mine: true });
   const ticks = (t: string) => [...t.matchAll(/✓ (Starter buffer|Clear costly debt|शुरुआती बफ़र|महँगा लोन चुकाएँ)/g)].map((m) => m[1]);
-  it('sample family: buffer ticked, the Orbit loan not', () => { const t = why({ data }); expect(ticks(t)).toEqual(['Starter buffer']); expect(t).toContain('Orbit loan can’t be prepaid until'); expect(ticks(why({ data, variant: 'bharat' }))).toEqual(['शुरुआती बफ़र']); });
+  it('sample family: buffer ticked, costly debt not, and no loan rule only a loan paper shows (D-186)', () => { const t = why({ data }); expect(ticks(t)).toEqual(['Starter buffer']); expect(t).toContain('hasn’t checked yours here'); expect(t).not.toContain('Orbit'); expect(ticks(why({ data, variant: 'bharat' }))).toEqual(['शुरुआती बफ़र']); });
   it('your data: the buffer only when it is full, debt never', () => {
     expect(ticks(why({ data: mine(50000, 40000) }))).toEqual(['Starter buffer']); expect(ticks(why({ data: mine(10000, 40000) }))).toEqual([]); expect(ticks(why({ data: mine(10000, 0) }))).toEqual([]);
     expect(why({ data: mine(50000, 40000) })).toContain('hasn’t checked yours here'); expect(why({ data: mine(50000, 40000) })).not.toContain('Orbit');
@@ -299,10 +299,6 @@ describe('what an action says and when (D-122 review)', async () => {
     for (const [variant, on, off] of [['', 'Add to Google Calendar for tomorrow', 'Add to calendar for tomorrow'], ['bharat', 'कल के लिए Google कैलेंडर में जोड़ें', 'कल के लिए कैलेंडर में जोड़ें']]) {
       expect(show(Today, { variant, __state: { cur: 'fix' }, bills: 'dueSoon', calendar: 'google' })).toContain(on); expect(show(Today, { variant, __state: { cur: 'fix' }, bills: 'dueSoon' })).toContain(off);
     }
-    // the cover sheet's button says it in two short lines since D-150
-    const cover = (props: object) => show(Invest, { open: 'cover', ...props }).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-    expect(cover({ calendar: 'google' })).toContain('Add to calendar Google, for Sunday'); expect(cover({})).toContain('Add to calendar for Sunday');
-    expect(cover({ variant: 'bharat', calendar: 'google' })).toContain('कैलेंडर में जोड़ें Google में, रविवार के लिए');
   });
   it('deleting your data also forgets goals from the sample chat', async () => {
     await idbPut('sample_goals', [(await make('Goa trip', 50000, '2027-03-31')).action!]); await forgetEverything(); expect((await loadGoals(false)).list).toEqual([]);

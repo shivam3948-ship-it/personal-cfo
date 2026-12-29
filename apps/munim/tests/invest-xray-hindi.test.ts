@@ -71,7 +71,7 @@ describe('Invest and X-ray in Hindi', () => {
 
   it('standard (English) output is unchanged in its key lines and has no Hindi', () => {
     const i = text(render(Invest, { variant: 'standard', state: 'ready', data: inv }));
-    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Tax you may save', 'Emergency fund', 'Insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
+    for (const s of ['Invest', 'As of 15 Oct', 'Your investments', 'XIRR', 'See your portfolio X-ray', 'Tax you may save', 'Emergency fund', 'Costly debt and insurance', 'Test build on sample data. For education only, not investment advice.']) expect(i).toContain(s);
     // first-time saver (no CAS yet) still gets the full safety-net card, not the one-line row
     const f = text(render(Invest, { variant: 'standard', state: 'ready', cas: 'none', data: inv }));
     expect(f).toContain('Grow your emergency fund to 6 months');
@@ -298,42 +298,12 @@ describe('X-ray in pictures (D-167)', () => {
   });
 });
 
-describe('Insurance sheet: the term cover gap first, the rest one tap away (D-150)', () => {
-  const inv = () => buildInvest(ds);
-  const sheet = (variant: string, extra: Props = {}, data: unknown = inv()) => {
-    const h = render(Invest, { variant, state: 'ready', open: 'cover', data, ...extra });
-    const i = h.lastIndexOf('role="dialog"');
-    return text('<section ' + h.slice(i, h.indexOf('</section>', i)));
-  };
-  it('leads with the cover against 10× income, and the figures agree with each other', () => {
-    const t = sheet('');
-    expect(t).toContain('Term cover is 5.7× your yearly income');
-    for (const x of ['₹1 crore', '₹1.74 crore', 'About ₹74,00,000 short of a common rule of thumb']) expect(t).toContain(x);
-    expect(1_00_00_000 + 74_00_000).toBe(10 * 17_40_000);
-  });
-  it('keeps the health co-pay and the not-guaranteed return visible without a tap', () => {
-    const t = sheet('');
-    for (const x of ['Father pays 20% of his claims at 60+', 'Yearly return, not guaranteed', '0.5–4.6%']) expect(t).toContain(x);
-    const h = sheet('bharat');
-    for (const x of ['टर्म कवर सालाना आमदनी का 5.7 गुना है', '60 के बाद पिताजी के हर क्लेम का 20% खुद देना होगा', 'सालाना रिटर्न, गारंटी नहीं']) expect(h).toContain(x);
-  });
-  it('shows both buttons, the no-picks line and the disclaimer in both languages', () => {
-    const t = sheet('');
-    for (const x of ['Add to calendar', 'for Sunday', 'Ask Munim', 'Munim doesn’t pick policies or advise on surrendering one', DISCLAIMER.demo.en]) expect(t).toContain(x);
-    const h = sheet('bharat');
-    for (const x of ['कैलेंडर में जोड़ें', 'मुनीम से पूछें', 'मुनीम पॉलिसी नहीं चुनता और सरेंडर करने पर सलाह नहीं देता', DISCLAIMER.demo.hi]) expect(h).toContain(x);
-    expect(sheet('', { calendar: 'google' })).toContain('Google, for Sunday'); // D-133: Android opens Google Calendar and says so
-  });
-  it('never says to surrender, stop or switch a policy, or names an insurer to buy from', () => {
-    const src = readFileSync('designs/Invest.dc.html', 'utf8');
-    const block = src.slice(src.indexOf('the cover sheet (D-150)'), src.indexOf('var WRONG = '));
-    expect(block).toContain('20% of each of his claims'); // the full co-pay sentence, one tap away
-    expect(block).not.toMatch(/सरेंडर (करें|कर दें)|बंद (करें|कर दें)|खरीदें|बेच दें/);
-    expect(block).not.toMatch(/\b(surrender (it|this)|stop paying|switch to|cancel (it|this)|buy )/i);
-  });
-  it('never opens on your own data, where the policies would be the sample family’s', () => {
-    const h = render(Invest, { variant: '', state: 'ready', open: 'cover', data: { ...inv(), _mine: true } });
-    expect(h).not.toContain('role="dialog"');
-    expect(h).not.toContain('Suraksha');
+describe('Insurance on the sample family (D-186): no policy can be read yet, so no cover sheet', () => {
+  it('nothing opens, and no policy, cover or premium is named, in either language', () => {
+    for (const variant of ['', 'bharat']) for (const open of ['none', 'cover', 'path', 'plan']) {
+      const h = render(Invest, { variant, state: 'ready', open, data: buildInvest(ds) });
+      if (open === 'cover') expect(h).not.toContain('role="dialog"');
+      expect(text(h)).not.toMatch(/Suraksha|Bharosa|Tarang|Term cover|टर्म कवर|₹1 crore|co-pay|surrender/i);
+    }
   });
 });

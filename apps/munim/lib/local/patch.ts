@@ -17,7 +17,7 @@ import { emptyDataset } from '@core/types';
 import { ownGrowth, vsBenchmarks } from '@core/portfolio/engine';
 import { fromBook, type FundBook } from '@core/portfolio/fundBook';
 import { latestBankBalance, leaks } from '@core/finance/picture';
-import { essentialsByMonth, monthlyIncome } from '@core/finance/essentials';
+import { essentialsByMonth } from '@core/finance/essentials';
 import { moneyPathPaise } from '@/lib/views/moneyPath';
 // Fold your on-phone CAS into the Invest and X-ray view models, in the browser, with the same code the server uses for the
 // sample family. Overlap uses the public list of what each fund holds (D-184); without it, the same-kind card stands in.
@@ -32,7 +32,7 @@ export async function withMyCasInvest(v: View): Promise<View> {
   // and Ask do (D-112): one dataset holding both, through the same engine functions
   const both = { ...(ds ?? emptyDataset('Your statements')), ...(c ? { portfolio: { asOf: c.asOf, holdings: c.holdings, checks: [], source: 'Your CAS' } } : {}) };
   const [series, x] = c ? await Promise.all([benchSeries(), myXray(c)]) : [{} as Series, null] as const;
-  return { ...v, ...ownMode(v), ...(ds ? { ESSM: essentialsByMonth(ds), BANK: bank?.balance ?? 0, BANK_ASOF: bank?.date || null, INCOME_M: monthlyIncome(ds) } : {}), ...moneyPathPaise(both),
+  return { ...v, ...ownMode(v), ...(ds ? { ESSM: essentialsByMonth(ds), BANK: bank?.balance ?? 0, BANK_ASOF: bank?.date || null } : {}), ...moneyPathPaise(both),
     ...(c && x ? { PF: pfFrom(c), XRS: xrsFrom(x, vsBenchmarks(c.holdings, series, c.asOf).rows.length), MISSING: c.midway ?? [] } : {}), CAS_SRC: 'yours', ...growthMine(c, series), _mine: true };
 }
 type Series = Parameters<typeof vsBenchmarks>[1];

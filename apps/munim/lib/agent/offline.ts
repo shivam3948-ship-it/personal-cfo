@@ -3,7 +3,7 @@ import { committedOf } from '@/lib/spendCard';
 import { refuses } from './consent';
 import { fraudAnswer } from './fraud';
 import { dropRepeatOffers, offeredKinds, withoutDeclined } from './offers';
-import { runTool, actionToday, hasBank, type ToolCtx } from './tools';
+import { runTool, actionToday, hasBank, insurerPayments, type ToolCtx } from './tools';
 import { checkNumbers } from '@core/agent/guard';
 import { parseAmountRupees } from '@core/agent/lang';
 import type { AgentReply, TraceStep, Turn } from './claude';
@@ -11,7 +11,8 @@ import type { Action } from '@/lib/actionsCore';
 import { inr } from '@core/money';
 import { addDays, addMonths, spokenDate } from '@core/dates';
 import { DISCLAIMER, NO_LICENCE, asksForPick, namesFunds } from '@/lib/advice';
-import { BY_HORIZON } from '@core/finance/advice';
+import { creditPicture } from '@core/finance/credit';
+import { BY_HORIZON, UNCHECKED_FIRST } from '@core/finance/advice';
 import { leaks, subscriptionsToConfirm } from '@core/finance/picture';
 
 type Pending = { tool: string; input: Record<string, unknown> } | null;
@@ -214,14 +215,12 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
     else answer = say('हो गया।', 'Done.');
   } else if (['spend', 'upcoming', 'briefing'].includes(intent) && !ctx.ds.txns.length) { // a fund statement alone can't answer these: never "undefined" or "null"
     answer = say('इसके लिए आपका बैंक या कार्ड स्टेटमेंट चाहिए, जो अभी नहीं जुड़ा। उसे जोड़िए, मैं बता दूँगा।', 'I need your bank or card statement for that, and you haven’t added one yet. Add it and I can tell you.');
-  } else if (intent === 'insurance' && !ctx.ds.policies.length) {
-    answer = say('मेरे पास आपकी कोई बीमा पॉलिसी नहीं है, इसलिए आपके कवर के बारे में नहीं बता सकता।', 'I don’t have any insurance policy of yours, so I can’t tell you about your cover.');
   } else switch (intent) {
     case 'confirm': // a yes with nothing waiting: acknowledge, don't recite the help text
       answer = say('ठीक है। और कुछ पूछना है?', 'Okay. Anything else?');
       break;
     case 'help':
-      answer = say('मैं आपके बैंक, कार्ड, लोन, बीमा, क्रेडिट रिपोर्ट और म्यूचुअल फ़ंड स्टेटमेंट (CAS) से जवाब देता हूँ। पूछिए: "मेरा पैसा कहाँ जा रहा है?", "मेरे फ़ंड कैसे चल रहे हैं?", या "क्या मैं लोन जल्दी चुका सकता हूँ?"', 'I answer from your bank, card, loan, insurance and credit documents and your mutual fund statement (CAS). Try: "Where is my money going?", "How are my funds doing?", or "Can I prepay my loan?"');
+      answer = say('मैं आपके बैंक और कार्ड स्टेटमेंट और म्यूचुअल फ़ंड स्टेटमेंट (CAS) से जवाब देता हूँ। पूछिए: "मेरा पैसा कहाँ जा रहा है?", "मेरे फ़ंड कैसे चल रहे हैं?", या "सैलरी से पहले कौन से बिल आने वाले हैं?"', 'I answer from your bank and card statements and your mutual fund statement (CAS). Try: "Where is my money going?", "How are my funds doing?", or "What bills are due before salary?"');
       break;
     case 'briefing': {
       const b = await call('sunday_briefing');
@@ -337,7 +336,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
       const amount = parseAmountRupees(text) ?? 50000;
       const loanQ = /personal|पर्सनल|orbit/i.test(text) ? 'personal' : 'car';
       const r = await call('simulate_prepayment', { loan: loanQ, amount_rupees: amount });
-      if (r.error) { answer = r.error; break; }
+      if (r.error) { answer = noPaper(ctx.ds, 'loan', ctx.lang) ?? r.error; break; }
       const alt = r.other_loans?.[0];
       answer = r.allowed_now
         ? say(`${loanHi(r.loan)} में ${r.prepay} अभी जमा करने से ब्याज में ${r.interest_saved} बचेंगे और ${r.months_saved} EMI कम होंगी। लेकिन सैलरी से पहले के भुगतानों के बाद खाते में ${r.balance_after_dues_and_prepayment} ही बचेंगे।${alt && !alt.allowed_now ? ` पर्सनल लोन में ${d(alt.allowed_from)} से पहले प्रीपेमेंट नहीं हो सकता।` : ''} क्या मैं सैलरी के बाद का प्लान सेव कर दूँ?`,
@@ -349,6 +348,8 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
     case 'negotiate':
     case 'loans': {
       const which = /personal|पर्सनल/i.test(text) ? 'personal' : /\bcar\b|कार(?=\s)/i.test(text) ? 'car' : /home|house|होम/i.test(text) ? 'home' : null; // the loan they named
+      const seenOnly = noPaper(ctx.ds, 'loan', ctx.lang);
+      if (seenOnly) { await call(intent === 'loans' ? 'loans_overview' : 'loan_negotiation'); answer = seenOnly; break; }
       const r = await call('loan_negotiation', which ? { loan: which } : {});
       if (!r.error && !r.offer && (intent === 'negotiate' || /\brate|interest|byaj|ब्याज|रेट/i.test(text))) { // no offer to compare with: say so, and offer the request that needs none
         answer = say(`${r.loan} वाला लोन ${r.rate} पर है। तुलना के लिए मेरे पास कोई दूसरा ऑफ़र नहीं है, इसलिए कम रेट से कितना बचेगा, यह नहीं बता सकता। आप फिर भी रेट कम करने को कह सकते हैं${r.credit_score ? `, और अपना क्रेडिट स्कोर ${r.credit_score} बता सकते हैं` : ''}। क्या मैं वह ईमेल ड्राफ़्ट करूँ?`,
@@ -416,7 +417,8 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
         'I never read out PAN, Aadhaar, account or card numbers, passwords or your email. Munim keeps only the last 4 digits of an account or card.');
       break;
     case 'loanleft': {
-      const o = await call('loans_overview');
+      const o = await call('loans_overview'), seenOnly = noPaper(ctx.ds, 'loan', ctx.lang);
+      if (seenOnly) { answer = seenOnly; break; }
       const loans = (o.loans ?? []) as { loan: string; lender: string; emi: string; emis_left: number; outstanding: string; ends: string }[];
       const pick = /car|कार/i.test(text) ? loans.filter((l) => /car/i.test(l.loan)) : /personal|पर्सनल/i.test(text) ? loans.filter((l) => /personal/i.test(l.loan)) : /home|ghar|घर|होम/i.test(text) ? loans.filter((l) => /home/i.test(l.loan)) : loans;
       const list = pick.length ? pick : loans;
@@ -442,7 +444,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
       const member = /papa|father|पापा|पिता/i.test(text) ? 'father' : /mummy|mother|maa|मम्मी|माँ/i.test(text) ? 'mother' : 'self';
       const condition = text;
       const r = await call('claim_helper', { member, condition, admission: /emergency|accident|इमरजेंसी|अचानक/i.test(text) ? 'emergency' : 'planned' });
-      if (r.error) { answer = r.error; break; }
+      if (r.error) { answer = noPaper(ctx.ds, 'policy', ctx.lang) ?? r.error; break; }
       answer = r.covered_now === 'no'
         ? say(`ध्यान दें: ${r.waiting_ends ? `इस बीमारी पर वेटिंग पीरियड ${d(r.waiting_ends)} ${r.waiting_ends.slice(0, 4)} को खत्म होगा, तब तक क्लेम पास नहीं होगा।` : r.member_insured ? r.reasons.join(' ') : 'यह सदस्य पॉलिसी में नहीं है।'} रूम रेंट की सीमा ${r.room_rent_cap_per_day} प्रति दिन है। क्या मैं TPA को सूचना वाला ईमेल ड्राफ़्ट करूँ?`, `Heads up: ${r.reasons.join(' ')} The room-rent cap is ${r.room_rent_cap_per_day} a day. Shall I draft the intimation to the TPA anyway?`)
         : say(`${r.member === 'father' ? 'पापा' : r.member === 'mother' ? 'मम्मी' : 'आप'} पॉलिसी में कवर हैं। ${r.intimate_within_hours} घंटे के अंदर ${r.tpa} को बताना होगा, हेल्पलाइन ${r.helpline}। रूम रेंट सीमा ${r.room_rent_cap_per_day} प्रति दिन, को-पे ${r.copay}। क्या मैं क्लेम सूचना ईमेल ड्राफ़्ट करूँ?`, `${r.member === 'self' ? 'You are' : `Your ${r.member} is`} covered. Inform ${r.tpa} within ${r.intimate_within_hours} hours on ${r.helpline}. Room-rent cap ${r.room_rent_cap_per_day} a day, co-pay ${r.copay}. Shall I draft the claim intimation?`);
@@ -451,6 +453,7 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
     }
     case 'insurance': {
       const r = await call('insurance_overview');
+      if (r.not_checked) { answer = noPaper(ctx.ds, 'policy', ctx.lang)!; break; }
       const endow = (r.policies ?? []).find((p: any) => p.projected_return_from_insurer_illustration); // eslint-disable-line @typescript-eslint/no-explicit-any
       answer = say(
         `बीमा पर साल में ${r.total_premium_per_year} जाते हैं, आमदनी का ${r.premium_share_of_income}। टर्म कवर ${r.term_cover} है, यानी सालाना आमदनी का ${r.term_cover_times_annual_income} गुना।${endow ? ` ${endow.insurer} की पॉलिसी पर ${endow.premium_per_year} सालाना जाता है; उसकी अपनी इलस्ट्रेशन के हिसाब से सालाना रिटर्न ${irrRange(endow.projected_return_from_insurer_illustration, true)} बनता है।` : ''}`,
@@ -459,7 +462,12 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
     }
     case 'credit': {
       const r = await call('credit_health');
-      if (r.error) { answer = r.error; break; }
+      if (r.not_checked) {
+        const use = r.card_use?.[0]?.last_bill_as_share_of_limit;
+        answer = say(`आपका क्रेडिट स्कोर अभी जाँचा नहीं; मुनीम अभी क्रेडिट रिपोर्ट नहीं पढ़ सकता।${use ? ` आपके कार्ड स्टेटमेंट में दिखता है कि पिछला बिल लिमिट का ${use} था।` : ''} हर क्रेडिट ब्यूरो साल में एक बार आपकी पूरी रिपोर्ट मुफ़्त देता है।`,
+          `Your credit score is not checked yet; Munim can’t read credit reports for now.${use ? ` Your card statement does show the last bill was ${use} of your limit.` : ''} Each credit bureau gives you one full report free every year.`);
+        break;
+      }
       answer = say(
         `क्रेडिट स्कोर ${r.score} है, पहले ${r.previous_score} था। कारण: कार्ड यूटिलाइज़ेशन ${r.utilisation_previous} से बढ़कर ${r.utilisation_on_report} हुआ और ${r.enquiries_last_90_days.length} नई इंक्वायरी हुईं। अगला कार्ड बिल स्टेटमेंट डेट से पहले भर दें। क्या मैं रिमाइंडर लगा दूँ?`,
         `Your credit score is ${r.score}, down from ${r.previous_score}. Card utilisation went from ${r.utilisation_previous} to ${r.utilisation_on_report}, plus ${r.enquiries_last_90_days.length} new enquiries. Paying the card before the statement date lowers what's reported. Shall I set a reminder?`);
@@ -512,9 +520,10 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
         answer = say(`आपका इमरजेंसी फ़ंड कितना चाहिए, यह एक पूरे महीने का बैंक स्टेटमेंट मिलने पर बता पाऊँगा। तब तक: ${BY_HORIZON.hi}`, `I can tell how big your emergency fund should be once I have a bank statement covering a full month. Until then: ${BY_HORIZON.en}`) + disc();
         break;
       }
-      const full = Number(r.months_covered) >= Number(r.target_months);
+      const full = Number(r.months_covered) >= Number(r.target_months), unread = !ctx.ds.loans.length || !ctx.ds.policies.length;
+      if (full && unread) await call('advice_plan'); // the 12% rule it quotes comes from there
       answer = full
-        ? say(`इमरजेंसी फ़ंड पूरा है। ${BY_HORIZON.hi}`, `Your emergency fund is full. ${BY_HORIZON.en}`) + disc()
+        ? say(`इमरजेंसी फ़ंड पूरा है। ${unread ? `${UNCHECKED_FIRST.hi} उसके बाद: ` : ''}${BY_HORIZON.hi}`, `Your emergency fund is full. ${unread ? `${UNCHECKED_FIRST.en} After that: ` : ''}${BY_HORIZON.en}`) + disc()
         : say(`पहले इमरजेंसी फ़ंड पूरा कीजिए: अभी ${r.months_covered} महीने का है, लक्ष्य ${r.target_months} महीने, ${r.gap} बाकी। तब तक हर महीने की रक़म RD या लिक्विड फ़ंड में रखें। उसके बाद: ${BY_HORIZON.hi}`,
             `Fill your emergency fund first: it covers ${r.months_covered} months against a ${r.target_months}-month target, ${r.gap} to go. Until then, put the monthly amount in a recurring deposit or a liquid fund. After that: ${BY_HORIZON.en}`) + disc();
       break;
@@ -611,6 +620,24 @@ export async function runOffline(history: Turn[], ctx: ToolCtx): Promise<AgentRe
   return { answer, lang: ctx.lang, trace, actions, check: checkNumbers(answer, results), engine: 'offline', ms: Date.now() - t0 };
 }
 
+/** A question only a loan paper or a policy answers, when Munim has none (it can't read them yet): what the statements show, and that
+ *  the rest is not checked. Null when there is a paper (D-186). */
+function noPaper(ds: ToolCtx['ds'], kind: 'loan' | 'policy', lang: 'hi' | 'en' = 'en'): string | null {
+  if (kind === 'loan') {
+    if (ds.loans.length) return null;
+    const { seenEmis: seen, monthlyEmi } = creditPicture(ds);
+    const list = seen.map((e) => (lang === 'hi' ? `${e.payee} को ${inr(e.amount)}` : `${inr(e.amount)} to ${e.payee}`)).join(lang === 'hi' ? ' और ' : ' and ');
+    return lang === 'hi'
+      ? `${seen.length ? `बैंक स्टेटमेंट में हर महीने ${list} की EMI दिखती है${seen.length > 1 ? `, कुल ${inr(monthlyEmi)}` : ''}। ` : ''}ब्याज दर, कितना बाकी है और पहले चुकाने का चार्ज अभी जाँचा नहीं, क्योंकि मुनीम अभी लोन के कागज़ नहीं पढ़ सकता। यह आपके लेंडर के ऐप या लोन स्टेटमेंट में मिलेगा।`
+      : `${seen.length ? `Your bank statement shows EMIs of ${list} every month${seen.length > 1 ? `, ${inr(monthlyEmi)} in all` : ''}. ` : ''}The rate, what is left to pay and any prepayment charge are not checked yet, because Munim can’t read loan papers for now. Your lender’s app or loan statement shows them.`;
+  }
+  if (ds.policies.length) return null;
+  const paid = insurerPayments(ds).slice(0, 3).map((x) => (lang === 'hi' ? `${x.paid_to} को ${inr(x.total)}` : `${inr(x.total)} to ${x.paid_to}`)).join(', ');
+  return lang === 'hi'
+    ? `आपका बीमा कवर अभी जाँचा नहीं; मुनीम अभी पॉलिसी के कागज़ नहीं पढ़ सकता।${paid ? ` आपके स्टेटमेंट में ये प्रीमियम दिखते हैं: ${paid}।` : ''} क्या कवर है, यह पॉलिसी के कागज़ या बीमा कंपनी की हेल्पलाइन से पता चलेगा।`
+    : `Your cover is not checked yet; Munim can’t read insurance policies for now.${paid ? ` Your statements do show premiums paid: ${paid}.` : ''} The policy document or the insurer’s helpline will tell you what is covered.`;
+}
+
 type AdviceStep = { step: string; status: string; finding: string; recommendation: string; numbers: Record<string, string | number | null> };
 /** Hindi wording for each advice step, filled only with numbers from the advice_plan result. */
 function adviceHi(s: AdviceStep): string {
@@ -628,7 +655,7 @@ function adviceHi(s: AdviceStep): string {
       return 'माता-पिता 60 के करीब हैं; को-पे शुरू होने से पहले सुपर टॉप-अप या अलग सीनियर कवर देख लीजिए।';
     case 'life_cover': return `टर्म कवर आमदनी का ${n.times_income} गुना है; इसे ${n.rule_times} गुना की ओर बढ़ाने पर विचार करें।`;
     case 'savings_policies': return 'एंडोमेंट पॉलिसी पर फ़ैसले से पहले बीमा कंपनी से सरेंडर और पेड-अप वैल्यू पूछिए।';
-    case 'invest_surplus': return 'बची रकम लक्ष्य के हिसाब से लगाइए: 3 साल से कम के लिए FD या लिक्विड फ़ंड, 3 से 7 साल के लिए हाइब्रिड या डेट फ़ंड, 7 साल से ज़्यादा के लिए SIP से इक्विटी फ़ंड।';
+    case 'invest_surplus': return `${n.steps_not_checked && !n.steps_to_fix_first ? `${UNCHECKED_FIRST.hi} उसके बाद ` : ''}बची रकम लक्ष्य के हिसाब से लगाइए: 3 साल से कम के लिए FD या लिक्विड फ़ंड, 3 से 7 साल के लिए हाइब्रिड या डेट फ़ंड, 7 साल से ज़्यादा के लिए SIP से इक्विटी फ़ंड।`;
     default: return s.recommendation;
   }
 }

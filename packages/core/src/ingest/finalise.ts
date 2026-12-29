@@ -1,7 +1,7 @@
 // After all files are read: categorise, borrow categories for terse SMS rows, and check documents against each other
 // (card payments vs bank debits, EMIs vs loan terms, premiums vs policies). Pure: runs on the phone and the server.
 import type { Check, Dataset, Txn } from '../types';
-import { categorizeAll } from '../finance/categorize';
+import { categorizeAll, upiParts } from '../finance/categorize';
 import { cutNotes, samePayee } from '../finance/cutNotes';
 import { loanStatus } from '../finance/loans';
 import { annualPremium } from '../finance/insurance';
@@ -23,6 +23,7 @@ export function finalise(ds: Dataset) {
   ds.txns.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id, undefined, { numeric: true }));
   samePayee(ds); // before regularPayments: a bill paid monthly is insurance, not "the same person every month"
   ownTransfers(ds); // before regularPayments: money sent to yourself every month is not a regular payment
+  ownAccounts(ds); // after ownTransfers, which proves which UPI IDs are yours
   regularPayments(ds);
   cutNotes(ds);
   regularIncome(ds);
@@ -99,6 +100,23 @@ export function ownTransfers(ds: Dataset) {
     if (!purpose || UNPLACED.has(purpose) || purpose === 'Self transfer') continue;
     const next = bank.filter((t) => t.account === back.account && t.dir === 'debit' && t.amount === back.amount && t.matched !== 'own_transfer' && daysBetween(back.date, t.date) >= 0 && daysBetween(back.date, t.date) <= 3);
     if (next.length === 1 && UNPLACED.has(next[0].category ?? '')) next[0].category = purpose; // two payments of that amount: can't tell which, so neither
+  }
+}
+
+/** Money sent to, or received from, your own account at a bank that isn't added (D-188): neither spending nor income. Two proofs count: the
+ *  statement prints the holder's own full name as the other side (Txn.own, set by the reader), or the UPI ID is one already seen on your own
+ *  money, there or in a matched transfer. A name the bank cuts short ("RAVI K") proves nothing. A payment whose note says what it was
+ *  for (rent, a card bill) keeps that: the money was spent, only from the other account. */
+export function ownAccounts(ds: Dataset) {
+  const idOf = (t: Txn) => {
+    const h = upiParts(t.desc)?.handle ?? '', local = h.split('@')[0].replace(/-\d$/, '');
+    if (/^[6-9]\d{9}$/.test(local)) return local; // a phone number is one person on every app, and SBI's 10 letters hold it whole
+    return h.includes('@') && !h.includes('*') && !/^\s*UPI\//i.test(t.desc) ? h : null; // any other ID only where the bank prints it in full
+  };
+  const mine = new Set(ds.txns.filter((t) => t.own || t.matched === 'own_transfer').map(idOf).filter((x): x is string => !!x));
+  for (const t of ds.txns) {
+    if (!t.account.startsWith('bank:') || !(t.own || mine.has(idOf(t) ?? ''))) continue;
+    if (t.dir === 'debit' ? UNPLACED.has(t.category ?? '') : ['From people', 'Unsorted money in'].includes(t.category ?? '')) t.category = 'Self transfer';
   }
 }
 

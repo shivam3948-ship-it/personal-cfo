@@ -297,16 +297,18 @@ export function upcoming(ds: Dataset, days = 21): Due[] {
     const d = nextDueDate(p, asOf);
     if (d && d > asOf && d <= until) out.push({ date: d, title: `${p.insurer} premium (${p.kind})`, titleHi: `${p.insurer} प्रीमियम`, amount: p.premium, kind: 'premium', source: p.file, fromBank: true });
   }
-  const loanMerchants = new Set(['Kestrel Auto Finance', 'Orbit Finserv']);
+  // an EMI or premium a paper already gives is not listed twice; one seen only in the statements is due as much as any bill (D-186)
+  const word = (x: string) => x.toLowerCase().split(' ')[0];
+  const onPaper = (r: { category: string; merchant: string; amount: Paise }) => ds.policies.some((p) => word(r.merchant) === word(p.insurer))
+    || ds.loans.some((l) => word(r.merchant) === word(l.lender) || (r.category === 'Loan EMI' && Math.abs(l.emi - r.amount) <= 100));
   for (const r of recurring(ds)) {
     if (!r.nextExpected || r.nextExpected <= asOf || r.nextExpected > until) continue;
-    if (r.category === 'Loan EMI' || r.category === 'Insurance' || r.category === 'Cash withdrawal' || loanMerchants.has(r.merchant)) continue; // EMIs/premiums come from documents
-    if (ds.policies.some((p) => r.merchant.toLowerCase().includes(p.insurer.toLowerCase().split(' ')[0]))) continue;
+    if (r.category === 'Cash withdrawal' || onPaper(r)) continue;
     const price = ds.notices.find((n) => n.kind === 'price_change' && String(n.data.merchant).toLowerCase() === r.merchant.toLowerCase() && String(n.data.effective) <= r.nextExpected!);
     const amount = price ? Number(price.data.newPrice) : r.amount;
-    const kind: Due['kind'] = r.category === 'Subscriptions' || r.category === 'Fitness' ? 'subscription' : 'bill';
-    const title = r.merchant === 'Person-to-person' ? r.category : kind === 'bill' && r.category !== r.merchant ? `${r.category}: ${r.merchant}` : r.merchant;
-    const titleHi = r.merchant === 'Person-to-person' ? categoryHi(r.category) : kind === 'bill' && r.category !== r.merchant ? `${categoryHi(r.category)}: ${r.merchant}` : r.merchant;
+    const kind: Due['kind'] = r.category === 'Loan EMI' ? 'emi' : r.category === 'Insurance' ? 'premium' : r.category === 'Subscriptions' || r.category === 'Fitness' ? 'subscription' : 'bill';
+    const title = kind === 'emi' ? `${r.merchant} EMI` : kind === 'premium' ? `${r.merchant} premium` : r.merchant === 'Person-to-person' ? r.category : kind === 'bill' && r.category !== r.merchant ? `${r.category}: ${r.merchant}` : r.merchant;
+    const titleHi = kind === 'emi' ? `${r.merchant} की EMI` : kind === 'premium' ? `${r.merchant} प्रीमियम` : r.merchant === 'Person-to-person' ? categoryHi(r.category) : kind === 'bill' && r.category !== r.merchant ? `${categoryHi(r.category)}: ${r.merchant}` : r.merchant;
     out.push({ date: r.nextExpected, title, titleHi, amount, kind, source: 'recurring pattern in statements', fromBank: r.account.startsWith('bank:'), note: price ? `new price from ${price.data.effective}` : undefined });
   }
   return out.sort((a, b) => a.date.localeCompare(b.date));

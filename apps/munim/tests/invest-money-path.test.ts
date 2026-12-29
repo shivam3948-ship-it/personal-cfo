@@ -1,5 +1,5 @@
 // The 5 steps live on Invest (D-130): a quiet strip with "Now" and "Next", no step counter (D-110). On your own data, steps Munim can’t confirm say "Not checked yet" (D-156).
-// Expected figures are hand-computed (bank ₹1,41,763.65 + debt fund ₹1,28,962 of ₹4,79,384 = 56.5%; 3.4 of 6 months).
+// Expected figures are hand-computed (bank ₹1,41,763.65 + debt fund ₹1,28,962 of ₹5,00,484 = 54.1%; 3.2 of 6 months).
 import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -19,13 +19,13 @@ const strip = (h: string) => [...h.matchAll(/height:8px;border-radius:4px[^"]*">
 describe('the 5 steps on Invest', async () => {
   const data = buildInvest(await loadDemo());
 
-  it('with investments: under the investing card and above tax, with the step you are on and the next one', () => {
+  it('with investments: under the investing card and above tax, with what is known and what is not checked, as on your own data (D-186)', () => {
     const h = html({ data }), t = text(h);
-    expect(t).toMatch(/Your money path See all 5 steps › Now Emergency fund 3\.4 of 6 months Next Insurance 2 to review/);
+    expect(t).toMatch(/Your money path See all 5 steps › Emergency fund 3\.2 of 6 months Costly debt and insurance Not checked yet/);
     expect(t.indexOf('See your portfolio X-ray')).toBeLessThan(t.indexOf('Your money path'));
     expect(t.indexOf('Your money path')).toBeLessThan(t.indexOf('Tax you may save'));
-    expect(strip(h)).toEqual(['0%', '0%', '56.5%', '0%', '0%']); // only the current part is part-filled; done parts are solid
-    expect(t.split('3.4 of 6 months')).toHaveLength(2); // the emergency fund is one row, not repeated below
+    expect(strip(h)).toEqual(['0%', '0%', '54.1%', '0%', '0%']); // only the current part is part-filled; done parts are solid
+    expect(t.split('3.2 of 6 months')).toHaveLength(2); // the emergency fund is one row, not repeated below
   });
 
   it('with no mutual funds yet: the strip opens the tab, on the next-move card', () => {
@@ -40,29 +40,29 @@ describe('the 5 steps on Invest', async () => {
       expect(text(html({ data, cas }))).not.toMatch(/step \d of 5/i);
       expect(text(html({ data, cas, variant: 'bharat' }))).not.toContain('5 में से कदम');
     }
-    expect(text(html({ data, variant: 'bharat' }))).toMatch(/आपके पैसे का रास्ता सभी 5 कदम देखें › अभी इमरजेंसी फ़ंड 6 में से 3\.4 महीने अगला बीमा/);
+    expect(text(html({ data, variant: 'bharat' }))).toMatch(/आपके पैसे का रास्ता सभी 5 कदम देखें › इमरजेंसी फ़ंड 6 में से 3\.2 महीने महँगा कर्ज़ और बीमा अभी जाँचा नहीं/);
   });
 
   // ---- your own data (D-156): every step shows, and one Munim can't confirm says "Not checked yet" ----
-  const bank = { ...data, CAS_SRC: 'yours', _mine: true, TERM_COVER: 0, ENDOW: null, NIFTY: null };
+  const bank = { ...data, CAS_SRC: 'yours', _mine: true, NIFTY: null };
   const noBank = { ...bank, ESSM: {}, BANK: 0, BANK_ASOF: null, EF: { bank: 0, debtFunds: 0, have: 0, essentialsPerMonth: 0, target: 0, gap: 0, months: null }, BUF: { saved: 0, target: 0, full: null } };
   const SAMPLE_ONLY = /Orbit|13\.5%|20 Dec|20 दिसंबर|co-pay|को-पे|₹10,000 a month|हर महीने ₹10,000|2 to review|2 जाँचनी/;
 
   it('on your own data, with a CAS and a bank statement: what is known, then what is not checked', () => {
     const h = html({ data: bank }), t = text(h);
-    expect(t).toMatch(/Your money path See all 5 steps › Emergency fund 3\.4 of 6 months Costly debt and insurance Not checked yet/);
-    expect(strip(h)).toEqual(['0%', '0%', '56.5%', '0%', '0%']);
-    expect(text(html({ data: bank, variant: 'bharat' }))).toMatch(/इमरजेंसी फ़ंड 6 में से 3\.4 महीने महँगा कर्ज़ और बीमा अभी जाँचा नहीं/);
+    expect(t).toMatch(/Your money path See all 5 steps › Emergency fund 3\.2 of 6 months Costly debt and insurance Not checked yet/);
+    expect(strip(h)).toEqual(['0%', '0%', '54.1%', '0%', '0%']);
+    expect(text(html({ data: bank, variant: 'bharat' }))).toMatch(/इमरजेंसी फ़ंड 6 में से 3\.2 महीने महँगा कर्ज़ और बीमा अभी जाँचा नहीं/);
   });
   it('on your own data, the steps sheet opens and never claims debt or insurance is done, or shows a sample line', () => {
-    for (const d of [bank, { ...bank, PF: null }, noBank, { ...noBank, PF: null }]) for (const variant of ['en', 'bharat']) {
+    for (const d of [data, bank, { ...bank, PF: null }, noBank, { ...noBank, PF: null }]) for (const variant of ['en', 'bharat']) {
       const t = text(html({ data: d, variant, open: 'path' })), un = variant === 'en' ? 'Not checked yet' : 'अभी जाँचा नहीं';
       expect(t).toContain(variant === 'en' ? `Costly debt ${un}` : `महँगा कर्ज़ ${un}`);
       expect(t).toContain(variant === 'en' ? `Insurance check ${un}` : `बीमा जाँच ${un}`);
       expect(t).not.toMatch(SAMPLE_ONLY);
       expect(t).not.toMatch(/NaN|undefined|null/);
     }
-    expect(text(html({ data: bank, open: 'path' }))).toMatch(/Starter buffer Done 1 month of essentials \(₹79,897\) was in your account on 15 Oct\./);
+    expect(text(html({ data: bank, open: 'path' }))).toMatch(/Starter buffer Done 1 month of essentials \(₹83,414\) was in your account on 15 Oct\./);
   });
   it('with two banks, the starter buffer says which balances it added; credit risk funds are named as not counted (D-168)', () => {
     const two = { ...bank, BANKS: [['SBI ••1234', 13000000, '2026-10-15', 0], ['HDFC Bank ••5678', 1176365, '2026-10-12', 500000]], EF: { ...data.EF, leftOut: 2000000 } };
@@ -98,10 +98,10 @@ describe('the 5 steps on Invest', async () => {
     expect(strip(h)[2]).toBe('0%');
   });
   it('a full emergency fund says so and asks for no monthly plan', () => {
-    const t = text(html({ data: { ...bank, PF: null, EF: { ...data.EF, have: 50000000, gap: 0, months: 6.3 } } }));
+    const t = text(html({ data: { ...bank, PF: null, EF: { ...data.EF, have: 52500000, gap: 0, months: 6.3 } } }));
     expect(t).toContain('Your emergency fund covers 6 months');
     expect(t).not.toContain('Plan a monthly amount');
-    expect(text(html({ data: { ...bank, EF: { ...data.EF, have: 50000000, gap: 0, months: 6.3 } } }))).toMatch(/Emergency fund 6\.3 months/); // not "6.3 of 6"
+    expect(text(html({ data: { ...bank, EF: { ...data.EF, have: 52500000, gap: 0, months: 6.3 } } }))).toMatch(/Emergency fund 6\.3 months/); // not "6.3 of 6"
   });
 });
 

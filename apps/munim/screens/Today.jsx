@@ -46,14 +46,15 @@ class Component extends DCLogic {
       salaryDay: { kicker: 'Salary’s in', title: SD('Close your September'), sub: '5 minutes: report card, subscriptions, card and credit, and next month’s plan.', cta: 'Start · 5 min', alt: 'Later today', href: 'MonthClose.dc.html', until: '2 days from now' }
     };
     var s = this.state, self = this;
-    var h = s.hidden, mask = '₹ • • • •';
+    var h = s.hidden, mask = '₹\u00a0•\u00a0•\u00a0•\u00a0•';
     var v = function (x) { return h ? mask : x; };
+    var vt = function (t) { return h && t ? String(t).replace(/₹\s?[\d,]+(\.\d+)?/g, mask) : t; };   // amounts written inside a sentence (D-189)
     var NAME = this.props.data.NAME;   // first name on this phone (onboarding); empty for "no name"
     var SUB = this.props.data.SUB;   // the sample family's subscription question (from the engine)
     var TD = this.props.data.TD;        // Today on your own statements (lib/views/todayMine.ts); null = the sample family's day
     var goTo = function (href) { if (typeof window === 'undefined') return; var a = document.createElement('a'); a.href = href; document.body.appendChild(a); a.click(); a.remove(); }; // a real link, so "Add a bank statement" opens the file picker (D-162)
     var M0 = this.props.data.M0;   // money figures (the app fills these from the engine)
-    var m = { zomato: v('₹626'), yt: v('₹149'), card: v(M0.card), total: v(M0.total), inv: v(M0.inv), bank: v(M0.bank), loans: v(M0.loans), gain: v(M0.gain), under: v('₹422'), topup: '₹420' };
+    var m = { zomato: v('₹626'), yt: v('₹149'), card: v(M0.card), total: M0.total === null ? '–' : v(M0.total), inv: v(M0.inv), bank: TD && TD.bankKnown === false ? '–' : v(M0.bank), loans: M0.loans === '₹0' ? T('Not counted', 'नहीं गिने') : v(M0.loans), gain: v(M0.gain), side: M0.gainDown ? T('below', 'कम') : T('above', 'ज़्यादा'), under: v('₹422'), topup: '₹420' };
     var AM = [{ label: '₹20', year: '₹7,300' }, { label: '₹50', year: '₹18,250' }, { label: '₹100', year: '₹36,500' }];
     var fmtR = function (n) { return '₹' + n.toLocaleString('en-IN'); };
     var toNum = function (x) { var n = parseInt(String(x).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; };
@@ -70,7 +71,7 @@ class Component extends DCLogic {
     });
     var done = { save: s.d.save || sc === 'autopayOn', yday: s.d.yday, fix: s.d.fix };
     var mstep = this.props.moneyStep ?? 'emergency';
-    var ESS = this.props.data.ESS;                       // essentials per month (D-040): Jul–Sep average of fixed costs + family + groceries, utilities, fuel, mobile, yearly premiums spread over 12 months (packages/core essentialsByMonth)
+    var ESS = this.props.data.ESS;                       // essentials per month (D-040): Jul–Sep average of fixed costs + family + groceries, utilities, fuel, mobile  (packages/core essentialsByMonth)
     var BUF = this.props.data.BUF;   // starter buffer = the bank balance alone against 1 month of essentials (D-112); the app fills this from the engine's starterBuffer()
     var EMG = this.props.data.EMG;   // emergency fund = bank balance + liquid, debt and arbitrage funds against 6 months of essentials (D-112); from the engine's safetyNet()
     if (TD) mstep = EMG.target > 0 && EMG.saved >= EMG.target ? 'insurance' : 'emergency'; // no target yet (no full month of essentials) is not "ready" (29 Oct QA) // your data: emergency fund full → the insurance check (debt/buffer steps need loan and card data)
@@ -89,7 +90,7 @@ class Component extends DCLogic {
     var plain = 'var(--muted)';
     var ydayTitle = '₹' + (775 - Object.keys(s.offEx || {}).reduce(function (t, k) { return t + ({ zomato: 626, yt: 149 })[k]; }, 0) + (s.offAdded || 0)).toLocaleString('en-IN');
     var items = {
-      yday: { kicker: T(SD('Yesterday, 14 Oct'), SD('कल, 14 अक्टूबर')), kickerInk: plain, title: v(ydayTitle) + T(' spent', ' खर्च'), titleSize: '30px',
+      yday: { kicker: T(SD('Your spending on 14 Oct'), SD('14 अक्टूबर का आपका खर्च')), kickerInk: plain, title: v(ydayTitle) + T(' spent', ' खर्च'), titleSize: '30px',
         sub: s.offLast ? T('Updated by you: ' + s.offLast + '. Usual day ' + v('₹1,197') + '.', 'आपने बदला: ' + s.offLast + '। आम दिन ' + v('₹1,197') + '।') : T('Below your usual day of ' + v('₹1,197') + '. Zomato ' + m.zomato + ', YouTube ' + m.yt + '.', 'आम दिन (' + v('₹1,197') + ') से कम। Zomato ' + m.zomato + ', YouTube ' + m.yt + '।'), hasTags: false, hasButtons: true,
         primaryLabel: T('Looks right', 'सही है'), secondaryLabel: T("Something's off?", 'कुछ गड़बड़ है?'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: function () { self.complete('yday', T('Looks right', 'सही है')); }, secondary: function () { self.setState({ offStep: 'reasons' }); } },
@@ -104,6 +105,7 @@ class Component extends DCLogic {
       if (self.props.onIntent && k !== 'ins' && k !== 'tool_goals') self.props.onIntent(k, 'opened');
     };
     var billsMode = this.props.bills ?? 'pending';
+    var pd = new Date(), phoneDay = this.props.today ?? pd.getFullYear() + '-' + ('0' + (pd.getMonth() + 1)).slice(-2) + '-' + ('0' + pd.getDate()).slice(-2);   // the sample's bill hides after its due date, as your own does (D-189)
     var GC = this.props.calendar === 'google'; // Android can't open a calendar file, so the button opens Google Calendar and says so (D-133)
     if (billsMode === 'dueSoon') {
       items.fix = { kicker: T('Bill due in 2 days', 'बिल की तारीख़ 2 दिन में'), kickerInk: 'var(--warn)', title: T('Pay your card bill · ', 'कार्ड बिल भरें · ') + m.card, titleSize: '24px',
@@ -123,7 +125,7 @@ class Component extends DCLogic {
           : (dd.usual !== null ? (dd.spent <= dd.usual ? 'Below' : 'Above') + ' your average day of ' + v(fmtR(dd.usual)) + '. ' : '') + (top ? top + '.' + (dd.unsorted ? ' ' + v(fmtR(dd.unsorted)) + ' of it not sorted yet.' : '') : 'None of it sorted yet.'),
         hasTags: false, hasButtons: true, primaryLabel: T('Looks right', 'सही है'), secondaryLabel: T("Something's off?", 'कुछ गड़बड़ है?'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: function () { self.complete('yday', T('Looks right', 'सही है')); }, secondary: function () { goTo('/spends/transactions'); } };
-      if (TD.fix) items.fix = { kicker: T('One fix', 'एक सुधार'), kickerInk: plain, title: hi ? TD.fix.titleHi : TD.fix.title, titleSize: '24px', sub: hi ? TD.fix.subHi : TD.fix.sub, hasButtons: true,
+      if (TD.fix) items.fix = { kicker: T('One fix', 'एक सुधार'), kickerInk: plain, title: vt(hi ? TD.fix.titleHi : TD.fix.title), titleSize: '24px', sub: vt(hi ? TD.fix.subHi : TD.fix.sub), hasButtons: true,
           primaryLabel: T('Show me', 'दिखाएँ'), secondaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
           primary: function () { self.complete('fix', T('Opened it', 'खोलकर देखा')); goTo(TD.fix.href); }, secondary: function () { self.complete('fix', T('Not now', 'अभी नहीं')); } };
     }
@@ -135,8 +137,8 @@ class Component extends DCLogic {
       var answer = function (a, label) { if (TD && self.props.onSubAnswer) self.props.onSubAnswer(sb.merchant, a); self.complete('fix', label); if (a === 'no') self.setState({ cur: 'fix' }); };
       var cancelIt = function () { answer('no', T('Cancel ' + sb.merchant + ': in its app, Account → Membership → turn off auto-renew. Munim checks your next statement.', sb.merchant + ' बंद करें: उसके app में अकाउंट → मेंबरशिप → ऑटो-रिन्यू बंद करें। मुनीम आपका अगला स्टेटमेंट देखेगा।')); };
       var keepIt = function () { answer('yes', T('Kept ' + sb.merchant + '. Munim won’t ask again for 90 days.', sb.merchant + ' रखा। मुनीम 90 दिन तक फिर नहीं पूछेगा।')); };
-      items.fix = { kicker: (sb.kind === 'renewal' ? T('Renews soon', 'जल्द रिन्यू होगा') : proof ? T('One fix', 'एक सुधार') : ask ? (hi ? sb.subHi : sb.sub) : T('Still using it?', 'अभी भी इस्तेमाल करते हैं?')), kickerInk: proof ? 'var(--warn)' : plain,
-        title: hi ? sb.titleHi : sb.title.replace(/ a (month|year)\./, ' a\u00a0$1.'), titleSize: ask ? '26px' : '22px', sub: ask ? '' : hi ? sb.subHi : sb.sub, hasButtons: true, even: !proof,   // a question gets two equal answers, so the screen doesn't push one
+      items.fix = { kicker: (sb.kind === 'renewal' ? T('Renews soon', 'जल्द रिन्यू होगा') : proof ? T('One fix', 'एक सुधार') : ask ? vt(hi ? sb.subHi : sb.sub) : T('Still using it?', 'अभी भी इस्तेमाल करते हैं?')), kickerInk: proof ? 'var(--warn)' : plain,
+        title: vt(hi ? sb.titleHi : sb.title.replace(/ a (month|year)\./, ' a\u00a0$1.')), titleSize: ask ? '26px' : '22px', sub: ask ? '' : vt(hi ? sb.subHi : sb.sub), hasButtons: true, even: !proof,   // a question gets two equal answers, so the screen doesn't push one
         primaryLabel: sb.kind === 'renewal' ? T('Turn off auto-renew', 'ऑटो-रिन्यू बंद करें') : proof ? T('Help me cancel', 'बंद करने में मदद करें') : ask ? T('Yes', 'हाँ') : T('Yes, I use it', 'हाँ, इस्तेमाल है'),
         secondaryLabel: sb.kind === 'renewal' ? T('Keep it', 'रखें') : proof ? T('I still use it', 'अभी भी इस्तेमाल होता है') : T('No, help me cancel', 'नहीं, बंद करना है'), tertiaryLabel: T('Later', 'बाद में'),
         primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
@@ -166,7 +168,8 @@ class Component extends DCLogic {
       var goal = mstep === 'buffer' ? { name: T('Starter buffer', 'शुरुआती बफ़र'), g: BUF, note: T('1 month of essentials', '1 महीने का ज़रूरी खर्च') } : { name: T('Emergency fund', 'इमरजेंसी फ़ंड'), g: EMG, note: T('6 months of essentials', '6 महीने का ज़रूरी खर्च') };
       items.save = { kicker: (sc === 'day4' ? T('You saved 3 days running', 'आपने लगातार 3 दिन बचत की') : hi ? 'बचत · ' + goal.name : 'Save · ' + goal.name.toLowerCase()), kickerInk: sc === 'day4' ? 'var(--warn)' : plain,
         title: sc === 'day4' ? T('Make it automatic?', 'इसे अपने आप करवाएँ?') : T('Auto-save ' + amt.label + ' a day', 'रोज़ ' + amt.label + ' अपने आप बचाएँ'), titleSize: '24px',
-        sub: !goal.g.target ? T(v(fmtR(goal.g.saved)) + ' saved. Target shows after a full month of spends.', v(fmtR(goal.g.saved)) + ' जमा। पूरे महीने का खर्च दिखते ही लक्ष्य दिखेगा।')   // short: this card is first now (D-181), and net worth must still show under it
+        sub: TD && TD.bankKnown === false ? (goal.g.saved ? T(v(fmtR(goal.g.saved)) + ' counted from your funds. Add a bank statement for the rest.', 'आपके फ़ंड से ' + v(fmtR(goal.g.saved)) + ' गिने। बाक़ी के लिए बैंक स्टेटमेंट जोड़ें।') : T('Add a bank statement to see what you have saved.', 'आपकी बचत देखने के लिए बैंक स्टेटमेंट जोड़ें।'))   // never a stated ₹0 for a bank Munim hasn't seen (D-189)
+          : !goal.g.target ? T(v(fmtR(goal.g.saved)) + ' saved. Target shows after a full month of spends.', v(fmtR(goal.g.saved)) + ' जमा। पूरे महीने का खर्च दिखते ही लक्ष्य दिखेगा।')   // short: this card is first now (D-181), and net worth must still show under it
           : hi ? v(fmtR(goal.g.target)) + ' में से ' + v(fmtR(goal.g.saved)) + ' जमा' : v(fmtR(goal.g.saved)) + ' saved of ' + v(fmtR(goal.g.target)), hasWhy: true,
         hasAmounts: false, hasAmountLink: false, hasButtons: true, hasSkip: false, soon: true, primaryLabel: T('Reserve my autopay', 'मेरे लिए ऑटोपे बुक करें'), secondaryLabel: T('Save once', 'एक बार बचाएँ'), tertiaryLabel: T('Not now', 'अभी नहीं'), primaryBg: 'var(--btn)', primaryInk: 'var(--on-btn)',
         primary: openAuto, secondary: function () { openSheet('once'); }, tertiary: function () { self.complete('save', T('Not now', 'अभी नहीं')); } };
@@ -185,8 +188,8 @@ class Component extends DCLogic {
     if (done[ck] && s.choice[ck]) { curView.kicker = curView.even ? T('✓ Done', '✓ हो गया') : T('✓ Done · ', '✓ हो गया · ') + curView.kicker; curView.kickerInk = 'var(--ink2)'; }
     var choice = s.choice[ck] || { label: '', lock: '' };
     curKey = ck;
-    var LB = hi ? { debt: 'कार्ड', insurance: 'बीमा', invest: 'निवेश', save: 'बचत', lastDay: 'आख़िरी दिन', yday: 'कल', bill: 'बिल', fix: 'एक सुधार' } : { debt: 'Card', insurance: 'Insurance', invest: 'Invest', save: 'Save', lastDay: 'Last day', yday: 'Yesterday', bill: 'Bill', fix: 'One fix' };
-    var labels = { save: (mstep === 'debt' || mstep === 'insurance' || mstep === 'invest') && (sc === 'new' || sc === 'day4') ? LB[mstep] : LB.save, yday: TD ? LB.lastDay : LB.yday, fix: billsMode === 'dueSoon' ? LB.bill : LB.fix };
+    var LB = hi ? { debt: 'कार्ड', insurance: 'बीमा', invest: 'निवेश', save: 'बचत', lastDay: 'आख़िरी दिन', day: 'खर्च', bill: 'बिल', fix: 'एक सुधार' } : { debt: 'Card', insurance: 'Insurance', invest: 'Invest', save: 'Save', lastDay: 'Last day', day: 'Spending', bill: 'Bill', fix: 'One fix' };
+    var labels = { save: (mstep === 'debt' || mstep === 'insurance' || mstep === 'invest') && (sc === 'new' || sc === 'day4') ? LB[mstep] : LB.save, yday: TD ? LB.lastDay : LB.day, fix: billsMode === 'dueSoon' ? LB.bill : LB.fix };
     var steps = order.map(function (k) {
       var active = !showSummary && curKey === k, isDone = done[k];
       return { label: labels[k], done: isDone, active: active,
@@ -271,12 +274,13 @@ class Component extends DCLogic {
     var amountOk = sheetKey === 'debt' ? debtValid : sheetKey === 'once' ? onceValid : (sheetKey === 'autopay' ? (!s.autoOther || autoValid) : true);
     var shown = allDone ? base + 1 : base;
     var vSub = TD ? (hi ? TD.verdictSubHi : TD.verdictSub) : mstep === 'debt' && (sc === 'new' || sc === 'day4') ? T('Card balance carried over · plan to clear it', 'कार्ड पर बकाया बाक़ी है · चुकाने का प्लान बनाएँ') : billsMode === 'paid' ? T('All bills paid · spent below a usual day', 'सारे बिल भर दिए · आम दिन से कम खर्च') : (billsMode === 'dueSoon' ? T('Card bill due in 2 days, and you can cover it', 'कार्ड बिल की तारीख़ 2 दिन में, और आप भर सकते हैं') : '');   // only when there is something to add: how old your statements are, or a bill that needs you
-    var mi = STEPS.indexOf(mstep), MINE = !!TD || !!(this.props.data && this.props.data._mine);
+    // what is still owed on a loan isn't in any statement Munim reads, so net worth says loans are left out; the line shows when EMIs leave the bank (D-186)
+    var LOANL = T('Loans (not checked yet)', 'लोन (अभी जाँचे नहीं)'), LOANNOTE = M0.emis ? T('Loans aren’t counted in this yet', 'लोन अभी इसमें नहीं गिने हैं') : '';
+    var mi = STEPS.indexOf(mstep);
     var WHY = [
-      { t: T('Starter buffer', 'शुरुआती बफ़र'), d: !(BUF.target > 0) ? T('1 month of essentials, so a surprise bill doesn’t go on a card', '1 महीने का ज़रूरी खर्च, ताकि अचानक आया बिल कार्ड पर न जाए') : T('1 month of essentials, ' + fmtR(BUF.target) + ', so a surprise bill doesn\u2019t go on a card', '1 महीने का ज़रूरी खर्च, ' + fmtR(BUF.target) + ', ताकि अचानक आया बिल कार्ड पर न जाए') },
-      { t: T('Clear costly debt', 'महँगा लोन चुकाएँ'), d: MINE ? T('Credit card balances and expensive loans first. Munim hasn’t checked yours here', 'पहले क्रेडिट कार्ड का बकाया और महँगे लोन। आपके लोन मुनीम ने यहाँ नहीं जाँचे हैं')
-        : mi > 1 ? T(SD('Card paid in full every month. The Orbit loan can’t be prepaid until 20 Dec'), SD('कार्ड का पूरा बिल हर महीने भरा। Orbit लोन 20 दिसंबर से पहले चुकाया नहीं जा सकता')) : T('Credit card balances and expensive loans first', 'पहले क्रेडिट कार्ड का बकाया और महँगे लोन') },
-      { t: T('Emergency fund', 'इमरजेंसी फ़ंड'), d: T('6 months of essentials' + (EMG.target ? ', ' + fmtR(EMG.target) : '') + '. Your savings balance counts', '6 महीने का ज़रूरी खर्च' + (EMG.target ? ', ' + fmtR(EMG.target) : '') + '। आपके बचत खाते का पैसा भी गिना जाता है') },
+      { t: T('Starter buffer', 'शुरुआती बफ़र'), d: !(BUF.target > 0) ? T('1 month of essentials, so a surprise bill doesn’t go on a card', '1 महीने का ज़रूरी खर्च, ताकि अचानक आया बिल कार्ड पर न जाए') : T('1 month of essentials, ' + v(fmtR(BUF.target)) + ', so a surprise bill doesn\u2019t go on a card', '1 महीने का ज़रूरी खर्च, ' + v(fmtR(BUF.target)) + ', ताकि अचानक आया बिल कार्ड पर न जाए') },
+      { t: T('Clear costly debt', 'महँगा लोन चुकाएँ'), d: T('Credit card balances and expensive loans first. Munim hasn’t checked yours here', 'पहले क्रेडिट कार्ड का बकाया और महँगे लोन। आपके लोन मुनीम ने यहाँ नहीं जाँचे हैं') },
+      { t: T('Emergency fund', 'इमरजेंसी फ़ंड'), d: T('6 months of essentials' + (EMG.target ? ', ' + v(fmtR(EMG.target)) : '') + '. Your savings balance counts', '6 महीने का ज़रूरी खर्च' + (EMG.target ? ', ' + v(fmtR(EMG.target)) : '') + '। आपके बचत खाते का पैसा भी गिना जाता है') },
       { t: T('Insurance check', 'बीमा की जाँच'), d: T('Term and health cover before you invest', 'निवेश से पहले टर्म बीमा और हेल्थ बीमा') },
       { t: T('Start investing', 'निवेश शुरू करें'), d: T('With your emergency fund and insurance in place', 'इमरजेंसी फ़ंड और बीमा होने के बाद') } ];
     var whySteps = WHY.map(function (w, i) { var st = i < mi ? 'done' : (i === mi ? 'here' : 'next');
@@ -298,7 +302,7 @@ class Component extends DCLogic {
     var go = function (st, extra) { return function () { self.setState(Object.assign({ offStep: st }, extra || {})); }; };
     var t = TX[offTxn];
     var OFF = {
-      reasons: { title: T("What's off about yesterday?", 'कल के हिसाब में क्या गड़बड़ है?'), rows: [
+      reasons: { title: T("What's off about that day?", 'उस दिन के हिसाब में क्या गड़बड़ है?'), rows: [
         { label: T('A transaction is wrong', 'कोई लेन-देन गलत है'), sub: T('Wrong category, not mine, or charged twice', 'गलत कैटेगरी, मेरा नहीं, या दो बार कटा'), go: go('txns'), ink: 'var(--ink)' },
         { label: T("Something's missing", 'कुछ छूट गया है'), sub: T("Cash, or an account Munim can't see", 'कैश, या ऐसा खाता जो मुनीम नहीं देख सकता'), go: go('missing'), ink: 'var(--ink)' },
         { label: T("I didn't make a payment", 'यह भुगतान मैंने नहीं किया'), sub: T('Possible fraud · act today', 'फ़्रॉड हो सकता है · आज ही कदम उठाएँ'), go: go('fraud', { offTxn: null }), ink: 'var(--err-ink)' } ] },
@@ -309,9 +313,9 @@ class Component extends DCLogic {
         { label: T('Charged twice', 'दो बार कटा'), sub: T('Leave the copy out and show how to get a refund', 'दूसरा चार्ज हटाएँ और रिफ़ंड का तरीका बताएँ'), go: function () { self.offApply(offTxn, 'duplicate'); }, ink: 'var(--ink)' },
         { label: T("I didn't make this", 'यह मैंने नहीं किया'), sub: T('Possible fraud · act today', 'फ़्रॉड हो सकता है · आज ही कदम उठाएँ'), go: go('fraud'), ink: 'var(--err-ink)' } ] },
       category: { title: T('Pick the right category', 'सही कैटेगरी चुनें'), sub: t.name + ' · ' + fmtO(t.amt), back: 'fix' },
-      missing: { title: T('Add a missing spend', 'छूटा हुआ खर्च जोड़ें'), sub: T(SD('For yesterday, 14 Oct'), SD('कल, 14 अक्टूबर के लिए')), back: 'reasons' },
+      missing: { title: T('Add a missing spend', 'छूटा हुआ खर्च जोड़ें'), sub: T(SD('For 14 Oct'), SD('14 अक्टूबर के लिए')), back: 'reasons' },
       fraud: { title: T('Act now if you didn’t make it', 'अगर आपने नहीं किया, तो अभी कदम उठाएँ'), sub: s.offTxn ? t.name + ' · ' + fmtO(t.amt) : T('Any payment you don’t recognise', 'कोई भी भुगतान जिसे आप नहीं पहचानते'), back: s.offTxn ? 'fix' : 'reasons' },
-      done: { title: T('Yesterday is updated', 'कल का हिसाब अपडेट हो गया') }
+      done: { title: T('That day is updated', 'उस दिन का हिसाब अपडेट हो गया') }
     };
     var off = Object.assign({ sub: '', rows: [], back: null }, OFF[offStep || 'reasons']);
     off.hasSub = !!off.sub; off.hasRows = off.rows.length > 0; off.hasBack = !!off.back; off.noBack = !off.back;
@@ -343,7 +347,7 @@ class Component extends DCLogic {
       offClose: function () { self.setState({ offStep: null }); },
       applyOnce: function () { self.offApply(offTxn, 'category', 'once'); },
       applyAlways: function () { self.offApply(offTxn, 'category', 'always'); },
-      addMissing: function () { self.setState({ offAdded: added + s.offAddAmt, offStep: 'done', offNote: hi ? 'कल के खर्च में ' + fmtO(s.offAddAmt) + ' (' + addCatL(s.offAddCat) + ') जोड़ा गया। आपका आम दिन आज रात फिर से गिना जाएगा।' : fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) + ' added to yesterday. Your usual day is recalculated tonight.', offLast: hi ? fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) + ' जोड़ा' : 'Added ' + fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) }); },
+      addMissing: function () { self.setState({ offAdded: added + s.offAddAmt, offStep: 'done', offNote: hi ? 'उस दिन के खर्च में ' + fmtO(s.offAddAmt) + ' (' + addCatL(s.offAddCat) + ') जोड़ा गया। आपका आम दिन आज रात फिर से गिना जाएगा।' : fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) + ' added to that day. Your usual day is recalculated tonight.', offLast: hi ? fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) + ' जोड़ा' : 'Added ' + fmtO(s.offAddAmt) + ' ' + addCatL(s.offAddCat) }); },
       markDisputed: function () { self.offApply(s.offTxn || 'zomato', 'disputed'); },
       offFinish: function () { self.complete('yday', s.offLast || T("Something's off", 'कुछ गड़बड़ थी')); self.setState({ offStep: null }); },
       offUndo: function () { self.setState({ offEx: {}, offAdded: 0, offStep: 'reasons', offNote: '', offLast: '' }); }
@@ -355,7 +359,7 @@ class Component extends DCLogic {
       todayCard: 'आज', verdictAria: 'आज का हाल', rdNote: 'यह आज का चेक-इन गिना जाएगा। ' + rdv.until + ' तक खुला है।', doDaily: 'इसकी जगह आज के 3 कार्ड करें', checkin: 'आज का चेक-इन', allDone: 'सब हो गया', why: 'यह क्यों?',
       dailyAmount: 'रोज़ की रक़म', topupA: 'कल आपने आम दिन से', topupB: 'कम खर्च किया। यह फ़र्क बचाएँ?', saveTopup: m.topup + ' बचाएँ', notToday: 'आज नहीं', pause: 'रोकें', changeAmount: 'रक़म बदलें',
       youChose: 'आपने चुना', change: 'बदलें', allDoneToday: 'आज का काम पूरा', summaryLine: 'लगातार दिन: ' + aftText + '। कल मिलते हैं।', reviewAnswers: 'आज के जवाब देखें या बदलें',
-      bigPicture: 'नेट वर्थ', mathHead: 'निवेश + बैंक − बाक़ी लोन', billsTitle: 'आपके कार्ड बिल', billsFoot: 'आपके स्टेटमेंट से। भुगतान आपके बैंक या कार्ड ऐप में होता है; मुनीम पैसे नहीं भेजता।', cardBill: 'कार्ड बिल', recaps: 'हिसाब-किताब', recapsLine: SD('रविवार की कॉल · सितंबर ✓'), paidLine: 'इस महीने भर दिया · कार्ड बिल',
+      bigPicture: 'नेट वर्थ', mathHead: 'निवेश + बैंक', billsTitle: 'आपके कार्ड बिल', billsFoot: 'आपके स्टेटमेंट से। भुगतान आपके बैंक या कार्ड ऐप में होता है; मुनीम पैसे नहीं भेजता।', cardBill: 'कार्ड बिल', recaps: 'हिसाब-किताब', recapsLine: SD('रविवार की कॉल · सितंबर ✓'), paidLine: 'इस महीने भर दिया · कार्ड बिल',
       getStarted: 'शुरू करें', emptySub: 'एक स्टेटमेंट जोड़ें, बाक़ी मुनीम कर देगा।', firstCheckin: 'आपका पहला चेक-इन', emptyTitle2: 'देखें पिछले महीने पैसा कहाँ गया',
       emptyBody: 'बैंक स्टेटमेंट की PDF जोड़ें। करीब 1 मिनट लगता है, और यह आपके फ़ोन पर ही पढ़ी जाती है।', step1: 'बैंक स्टेटमेंट · खर्च और बिल', step2: 'म्यूचुअल फ़ंड स्टेटमेंट (CAS) · नेट वर्थ', step3: 'बैंक से अपने आप जुड़ना · जल्द आ रहा है',
       addBank: 'बैंक स्टेटमेंट जोड़ें', trySample: 'नमूना डेटा से देखें', bigPictureLater: 'पहले स्टेटमेंट के बाद दिखेगी।', tools: 'टूल', navMain: 'मुख्य',
@@ -363,20 +367,20 @@ class Component extends DCLogic {
       sundayCall: 'रविवार की मनी कॉल', weekly: 'हर हफ़्ते · 2 मिनट', closeMonth: 'महीना बंद करें', salaryDay: 'सैलरी का दिन',
       pathTitle: 'पैसे का आपका रास्ता', pathSub: 'आप इस रास्ते पर जहाँ हैं, उसी हिसाब से मुनीम आज के कार्ड चुनता है।', youAreHere: 'आप यहाँ हैं',
       pathNote: 'यह रास्ता दिखाता है, नियम नहीं: आप बचत, भुगतान या निवेश किसी भी क्रम में कर सकते हैं। सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।', gotIt: 'ठीक है',
-      back: 'वापस', offYday: SD('कल, 14 अक्टूबर'), offMathHead: SD('14 अक्टूबर का रोज़मर्रा का खर्च, बैंक स्टेटमेंट से (15 अक्टूबर तक)'), offNotCounted: 'नहीं गिना: किराया, EMI, निवेश, अपने ही खातों में ट्रांसफ़र।',
+      back: 'वापस', offYday: SD('14 अक्टूबर का आपका खर्च'), offMathHead: SD('14 अक्टूबर का रोज़मर्रा का खर्च, बैंक स्टेटमेंट से (15 अक्टूबर तक)'), offNotCounted: 'नहीं गिना: किराया, EMI, निवेश, अपने ही खातों में ट्रांसफ़र।',
       offNowCat: 'अभी: फ़ूड डिलीवरी · सही कैटेगरी चुनें', category: 'कैटेगरी', changeOnce: 'सिर्फ़ इसे बदलें', changeAll: 'Zomato के सारे ऑर्डर बदलें', chooseCat: 'कैटेगरी चुनें',
       howMuch: 'कितना?', amountAria: 'रक़म', missingAria: 'छूटी हुई रक़म, रुपये में', typeAmount: 'रक़म लिखें', onWhat: 'किस पर?', pickBoth: 'रक़म चुनें और बताएँ किस पर खर्च हुआ',
       missingNote: 'ऐसे खाते से खर्च हुआ जो मुनीम नहीं देख सकता? उस खाते का स्टेटमेंट जोड़ दें, फिर यह हमेशा के लिए ठीक हो जाएगा।',
       fr1b: 'कार्ड या UPI ब्लॉक करें', fr1: 'अपने बैंक के app में, या कार्ड के पीछे लिखे नंबर पर कॉल करके।', fr2b: 'शिकायत करें', fr2: 'नेशनल साइबर फ़्रॉड हेल्पलाइन 1930 पर, या cybercrime.gov.in पर।',
       fr3b: 'आज ही करें।', fr3: 'जल्दी शिकायत करने से नुकसान कम हो सकता है।', call1930: '1930 पर कॉल करें', reported: 'शिकायत कर दी · इसे मेरे खर्च में न गिनें', neverAsks: 'मुनीम कभी आपका PIN, OTP या कार्ड नंबर नहीं माँगता।',
-      ydayEveryday: 'कल का रोज़मर्रा का खर्च', backToCheckin: 'चेक-इन पर लौटें', undo: 'यह बदलाव वापस लें',
+      ydayEveryday: 'उस दिन का रोज़मर्रा का खर्च', backToCheckin: 'चेक-इन पर लौटें', undo: 'यह बदलाव वापस लें',
       soon: 'जल्द आ रहा है', inAYear: 'एक साल में इतना हो जाता है', yearLine: amt.label + ' × 365 दिन, बिना किसी रिटर्न के', chooseAmount: 'रक़म चुनें', done: 'हो गया', notNow: 'अभी नहीं', noMove: 'मुनीम अभी आपका पैसा ख़ुद कहीं नहीं भेजता।'
     } : {
       youAria: 'You: language, name and your data', loadingAria: 'Loading today', loading: "Getting today's numbers…", errLine: "Couldn't refresh. Showing numbers from 7:40 am.", retry: 'Retry',
       todayCard: 'Today', verdictAria: "Today's verdict", rdNote: "Counts as today's check-in. Available until " + rdv.until + '.', doDaily: "Do today's 3 cards instead", checkin: "Today's check-in", allDone: 'All done', why: 'Why this?',
       dailyAmount: 'Daily amount', topupA: 'Yesterday you spent', topupB: 'less than a usual day. Save the difference?', saveTopup: 'Save ' + m.topup, notToday: 'Not today', pause: 'Pause', changeAmount: 'Change amount',
       youChose: 'You chose', change: 'Change', allDoneToday: 'All done for today', summaryLine: 'Your streak is ' + aftText + '. See you tomorrow.', reviewAnswers: "See or change today's answers",
-      bigPicture: 'Net worth', mathHead: 'Investments + Bank − Loans outstanding', billsTitle: 'Your card bills', billsFoot: 'From your statements. You pay in your bank or card app; Munim never moves money.', cardBill: 'Card bill', recaps: 'Recaps', recapsLine: SD("Sunday call · September ✓"), paidLine: 'Paid this month · card bill',
+      bigPicture: 'Net worth', mathHead: 'Investments + Bank', billsTitle: 'Your card bills', billsFoot: 'From your statements. You pay in your bank or card app; Munim never moves money.', cardBill: 'Card bill', recaps: 'Recaps', recapsLine: SD("Sunday call · September ✓"), paidLine: 'Paid this month · card bill',
       getStarted: 'Get started', emptySub: 'Add one statement and Munim does the rest.', firstCheckin: 'Your first check-in', emptyTitle2: 'See where your money went last month',
       emptyBody: "Add a bank statement PDF. Takes about 1 minute; it's read on your phone.", step1: 'Bank statement · spends and bills', step2: 'Mutual fund statement (CAS) · net worth', step3: 'Auto-sync with your bank · coming soon',
       addBank: 'Add bank statement', trySample: 'Try with sample data', bigPictureLater: 'Appears after your first statement.', tools: 'Tools', navMain: 'Main',
@@ -384,13 +388,13 @@ class Component extends DCLogic {
       sundayCall: 'Sunday Money Call', weekly: 'Weekly · 2 min', closeMonth: 'Close your month', salaryDay: 'Salary day',
       pathTitle: 'Your money path', pathSub: 'Munim picks today’s cards from where you are on this path.', youAreHere: 'You are here',
       pathNote: 'This is guidance, not a rule: you can save, pay or invest in any order. For education only, not investment advice.', gotIt: 'Got it',
-      back: 'Back', offYday: SD('Yesterday, 14 Oct'), offMathHead: SD('Everyday spending on 14 Oct, from the bank statement up to 15 Oct'), offNotCounted: 'Not counted: rent, EMIs, investments, transfers to your own accounts.',
+      back: 'Back', offYday: SD('Your spending on 14 Oct'), offMathHead: SD('Everyday spending on 14 Oct, from the bank statement up to 15 Oct'), offNotCounted: 'Not counted: rent, EMIs, investments, transfers to your own accounts.',
       offNowCat: 'Now: Food delivery · pick the right one', category: 'Category', changeOnce: 'Change this one', changeAll: 'Change all Zomato orders', chooseCat: 'Choose a category',
       howMuch: 'How much?', amountAria: 'Amount', missingAria: 'Missing amount in rupees', typeAmount: 'Type an amount', onWhat: 'On what?', pickBoth: 'Pick an amount and what it was for',
       missingNote: "Spending from an account Munim can't see? Adding that account's statement fixes this for good.",
       fr1b: 'Block the card or UPI', fr1: "in your bank's app, or call the number on the back of your card.", fr2b: 'Report it', fr2: 'to the national cyber fraud helpline, 1930, or at cybercrime.gov.in.',
       fr3b: 'Do it today.', fr3: 'Reporting quickly limits what you can lose.', call1930: 'Call 1930', reported: "I've reported it · leave it out of my spending", neverAsks: 'Munim never asks for your PIN, OTP or card number.',
-      ydayEveryday: "Yesterday's everyday spending", backToCheckin: 'Back to check-in', undo: 'Undo this change',
+      ydayEveryday: "That day's everyday spending", backToCheckin: 'Back to check-in', undo: 'Undo this change',
       soon: 'Coming soon', inAYear: 'In a year that adds up to', yearLine: amt.label + ' × 365 days, before any returns', chooseAmount: 'Choose an amount', done: 'Done', notNow: 'Not now', noMove: "Munim doesn't move your money yet."
     };
     return Object.assign(offVals, {
@@ -410,12 +414,12 @@ class Component extends DCLogic {
       verdictSub: vSub, hasStreak: shown > 0 && (base > 0 || !!vSub), verdictRow: (st === 'ready' || st === 'error') && (!!vSub || base > 0),
       primaryBasis: curView.noTertiary ? 'auto' : '100%', kickRow: !!curView.kicker || !!curView.soon,
       avatar: (NAME || '·').charAt(0).toUpperCase(),
-      bp: TD ? { gainLine: TD.inv ? T('Investments ' + m.gain + ' above what you put in', 'निवेश आपके लगाए पैसे से ' + m.gain + ' ज़्यादा') : '', addLine: TD.inv ? '' : T('Add your CAS to include your mutual funds', 'म्यूचुअल फ़ंड जोड़ने के लिए अपना CAS जोड़ें'),
-          invLbl: TD.inv ? T('Investments (your CAS)', 'निवेश (आपका CAS)') : T('Investments (none added)', 'निवेश (नहीं जोड़ा)'), bankLbl: TD.bankKnown === false ? T('Bank (none added)', 'बैंक (नहीं जोड़ा)') : T('Bank (latest statement balance)', 'बैंक (आख़िरी स्टेटमेंट का बैलेंस)'), loanLbl: T('Loans (none added)', 'लोन (नहीं जोड़ा)'),
+      bp: TD ? { gainLine: TD.inv ? T('Investments ' + m.gain + ' ' + m.side + ' what you put in', 'निवेश आपके लगाए पैसे से ' + m.gain + ' ' + m.side) : '', addLine: TD.inv ? LOANNOTE : T('Add your CAS to include your mutual funds', 'म्यूचुअल फ़ंड जोड़ने के लिए अपना CAS जोड़ें'),
+          invLbl: TD.inv ? T('Investments (your CAS)', 'निवेश (आपका CAS)') : T('Investments (none added)', 'निवेश (नहीं जोड़ा)'), bankLbl: TD.bankKnown === false ? T('Bank (none added)', 'बैंक (नहीं जोड़ा)') : T('Bank (latest statement balance)', 'बैंक (आख़िरी स्टेटमेंट का बैलेंस)'), loanLbl: LOANL,
           card: TD.bill ? (TD.bill.paidAll ? T('paid', 'भर दिया') : v(fmtR(TD.bill.amount)) + (TD.bill.count > 1 ? T(' · ' + TD.bill.count + ' cards', ' · ' + TD.bill.count + ' कार्ड') : '')) : '', due: TD.bill ? (TD.bill.paidAll ? T('all cards', 'सभी कार्ड') : hi ? TD.bill.dueHi + ' तक' : 'due ' + TD.bill.due) : '', ok: TD.bill ? (TD.bill.paidAll ? T('✓', '✓') : TD.bill.manyBanks ? T('Check the account you pay from', 'जिस खाते से भरते हैं, उसमें देखें') : TD.bill.covered === null ? T('Add a bank statement to check', 'जाँचने के लिए बैंक स्टेटमेंट जोड़ें') : TD.bill.covered ? T('Covered ✓', 'पैसा है ✓') : T('Bank falls short', 'बैंक में कम है')) : '',
           okInk: TD.bill && TD.bill.covered === false ? 'var(--warn)' : 'var(--ink)' }
-        : { card: m.card, addLine: '', gainLine: T('Investments ' + m.gain + ' above what you put in · 14.2% a year', 'निवेश आपके लगाए पैसे से ' + m.gain + ' ज़्यादा · 14.2% सालाना'), invLbl: T(SD('Investments (CAS, 15 Oct)'), SD('निवेश (CAS, 15 अक्टूबर)')), bankLbl: T('Bank statement', 'बैंक स्टेटमेंट'), loanLbl: T('Loans outstanding (2)', 'बाक़ी लोन (2)'), due: T(SD('due 24 Oct'), SD('24 अक्टूबर तक')), ok: T('Covered ✓', 'पैसा है ✓'), okInk: 'var(--ink)' },
-      billRow: TD ? !!TD.bill : billsMode === 'pending' && !(mstep === 'debt' && (sc === 'new' || sc === 'day4')),
+        : { card: m.card, addLine: LOANNOTE, gainLine: T('Investments ' + m.gain + ' ' + m.side + ' what you put in · 14.2% a year', 'निवेश आपके लगाए पैसे से ' + m.gain + ' ' + m.side + ' · 14.2% सालाना'), invLbl: T(SD('Investments (CAS, 15 Oct)'), SD('निवेश (CAS, 15 अक्टूबर)')), bankLbl: T('Bank statement', 'बैंक स्टेटमेंट'), loanLbl: LOANL, due: T(SD('due 24 Oct'), SD('24 अक्टूबर तक')), ok: T('Covered ✓', 'पैसा है ✓'), okInk: 'var(--ink)' },
+      billRow: TD ? !!TD.bill : !(M0.cardDue && M0.cardDue < phoneDay) && billsMode === 'pending' && !(mstep === 'debt' && (sc === 'new' || sc === 'day4')),
       showRecaps: !TD,
       dateLabel: TD ? (hi ? TD.dateLineHi : TD.dateLine) : st === 'empty' ? (function () { var d = new Date(); return hi ? ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'][d.getDay()] + ', ' + d.getDate() + ' ' + ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'][d.getMonth()] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ', ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; })()
         : sc0 === 'sunday' ? T(SD('Sunday, 18 Oct'), SD('रविवार, 18 अक्टूबर')) : (sc0 === 'salaryDay' ? T('Salary day', 'सैलरी का दिन') : (billsMode === 'dueSoon' ? T(SD('Tuesday, 22 Oct'), SD('मंगलवार, 22 अक्टूबर')) : T(SD('Thursday, 15 Oct'), SD('गुरुवार, 15 अक्टूबर')))),
@@ -434,7 +438,7 @@ class Component extends DCLogic {
       streakBg: allDone ? '#F2A93B' : 'var(--card)', streakInk: allDone ? '#2B1D00' : 'var(--warn)',
       streakLabel: hi ? 'लगातार दिन: ' + shown + '। खोलें' : 'Streak: ' + shown + (shown === 1 ? ' day' : ' days') + '. Open streak',
       streakDays: shown + T(shown === 1 ? ' day' : ' days', ' दिन'), weekCount: wk,
-      billsOpen: !!s.bills, billList: ((TD && TD.bills) || []).map(function (b) { return { name: b.name, head: hi ? b.headHi : b.head, line: hi ? b.lineHi : b.line, used: hi ? b.usedHi : b.used, ink: b.warn ? 'var(--warn)' : 'var(--ink2)' }; }),
+      billsOpen: !!s.bills, billList: ((TD && TD.bills) || []).map(function (b) { return { name: b.name, head: vt(hi ? b.headHi : b.head), line: vt(hi ? b.lineHi : b.line), used: vt(hi ? b.usedHi : b.used), ink: b.warn ? 'var(--warn)' : 'var(--ink2)' }; }),
       streakOpen: s.streak, sheetOpen: !!s.sheet, sh: sh, notified: s.notified, notNotified: !s.notified, pick: pick,
       shSoon: (s.sheet || 'autopay') !== 'ins' && s.sheet !== 'tool_goals', askCta: !!sh.ask, shMoney: (s.sheet || 'autopay') !== 'ins' && !/^tool_/.test(s.sheet || ''),
       whyOpen: !!s.why, whySteps: whySteps, openWhy: openWhy, closeWhy: function () { self.setState({ why: false }); },
@@ -444,7 +448,7 @@ class Component extends DCLogic {
       tools: [
         { name: T('Goals', 'लक्ष्य'), isGoals: true, isFire: false, isIns: false, isFam: false, open: function () { var none = function () { openSheet('tool_goals'); }; if (self.props.onGoals) self.props.onGoals(none); else none(); } },
         { name: T('FIRE', 'रिटायरमेंट'), isGoals: false, isFire: true, isIns: false, isFam: false, open: function () { openSheet('tool_fire'); } },
-        { name: T('Insurance', 'बीमा'), isGoals: false, isFire: false, isIns: true, isFam: false, open: function () { if (!TD && !(self.props.data && self.props.data._mine) && typeof window !== 'undefined') window.location.assign('/invest#cover'); else openSheet('tool_ins'); } },
+        { name: T('Insurance', 'बीमा'), isGoals: false, isFire: false, isIns: true, isFam: false, open: function () { openSheet('tool_ins'); } },
         { name: T('Family', 'परिवार'), isGoals: false, isFire: false, isIns: false, isFam: true, open: function () { openSheet('tool_fam'); } }
       ],
       openAmounts: function () { self.setState({ amtOpen: true }); },

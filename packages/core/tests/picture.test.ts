@@ -4,7 +4,7 @@ import { cashflowCheck, coverage, creditView, duplicates, latestBankBalance, lea
 import { emailToNotice } from '@core/ingest/parsers';
 import { groupOf } from '@core/finance/categorize';
 import { pct } from '@core/money';
-import { demo } from './helpers';
+import { demo, demoWithPapers } from './helpers';
 
 describe('money picture', () => {
   it('months: Jul–Sep complete, Oct partial; subtotals reconcile to totals', async () => {
@@ -57,7 +57,7 @@ describe('money picture', () => {
     expect(u.some((x) => x.kind === 'large_txn' && x.merchant === 'Croma' && x.amount === 3899000)).toBe(true);
   });
   it('upcoming dues before the next salary', async () => {
-    const ds = await demo();
+    const ds = await demoWithPapers();
     const d = upcoming(ds);
     expect(d.find((x) => x.kind === 'emi')).toMatchObject({ date: '2026-10-20', amount: 1018100 });
     expect(d.find((x) => x.kind === 'card')).toMatchObject({ date: '2026-10-24', amount: 3634300 });
@@ -68,12 +68,23 @@ describe('money picture', () => {
     expect(cf.balanceAfterDues).toBe(cf.balance! - cf.duesTotal);
     expect(cf.duesTotal).toBe(cf.dues.reduce((s, x) => s + x.amount, 0));
   });
+  it('an EMI or premium seen only in the statements is due too, and counted before salary (D-186)', async () => {
+    const seen = await demo(), paper = await demoWithPapers(), pick = (x: ReturnType<typeof upcoming>, k: string) => x.filter((d) => d.kind === k).map((d) => [d.date, d.amount]);
+    expect(pick(upcoming(seen, 21), 'emi')).toEqual([['2026-10-20', 1018100], ['2026-11-05', 1260100]]);
+    expect(pick(upcoming(seen, 21), 'emi')).toEqual(pick(upcoming(paper, 21), 'emi')); // the same two with the papers, never listed twice
+    expect(pick(upcoming(seen, 30), 'premium')).toEqual([['2026-11-10', 500000]]);
+    expect(cashflowCheck(seen).duesTotal).toBe(cashflowCheck(paper).duesTotal);
+    // no lender's name is special: the same EMI under another name is still due
+    const other = structuredClone(seen); for (const t of other.txns) if (t.merchant === 'Orbit Finserv') t.merchant = 'Some Bank';
+    expect(cashflowCheck(other).duesTotal).toBe(cashflowCheck(seen).duesTotal);
+  });
   it('bank balance and credit view; the old emergencyFund (bank ÷ every outflow) is gone for good (D-112)', async () => {
     const ds = await demo();
     expect(latestBankBalance(ds)).toEqual({ balance: 14176365, date: '2026-10-15' });
     // one definition each, in finance/essentials (starterBuffer, safetyNet): nothing may bring the old calculation back
     expect('emergencyFund' in picture).toBe(false);
-    const c = creditView(ds)!;
+    expect(creditView(ds)).toBeNull(); // no credit report in the sample (D-186)
+    const c = creditView(await demoWithPapers())!;
     expect(c.change).toBe(-23); expect(c.utilisationReported).toBe(28.5); expect(c.enquiriesLast90Days.length).toBe(2);
   });
 });

@@ -7,6 +7,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { monthPictures } from '@core/finance/picture';
 import { emptyDataset } from '@core/types';
 import { asksForPick, withLicenceLine, NO_LICENCE } from '@/lib/advice';
@@ -37,15 +38,18 @@ describe('Month close: the links work', () => {
     const [, shut, open] = pages(MonthClose, {}, [next, (v) => v.toggleMath()]);
     expect(shut).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Show the math/); expect(open).toContain('Hide the math');
     const m = (VIEWS.today(ds, { kind: 'sample', adviceMode: 'demo', displayName: 'Rohan' } as never) as { M0: Record<string, string> }).M0;
-    for (const k of ['inv', 'bank', 'loans', 'total']) expect(words(open), k).toContain(m[k]);
-    const n = (s: string) => Number(s.replace(/[^\d]/g, '')); expect(Math.abs(n(m.inv) + n(m.bank) - n(m.loans) - n(m.total))).toBeLessThanOrEqual(1);
+    for (const k of ['inv', 'bank', 'total']) expect(words(open), k).toContain(m[k]);
+    const n = (s: string) => Number(s.replace(/[^\d]/g, '')); expect(n(m.inv) + n(m.bank)).toBe(n(m.total)); // to the rupee (D-189)
+    expect(m.loans).toBe('₹0'); expect(words(open)).toMatch(/Loans \(not checked yet\)/); expect(words(open)).not.toMatch(/₹0(?![\d,])/); // never "₹0" of loans when EMIs are seen (D-186)
   });
-  it('"See why" lists only what the credit report says', async () => {
-    const [, , , shut, open] = pages(MonthClose, {}, [next, next, next, (v) => v.toggleWhy()]);
-    expect(shut).toMatch(/<button[^>]*>See why/);
-    const c = (await runTool('credit_health', {}, ctx())).result as Record<string, unknown>;
-    expect(open).toContain(`from ${c.utilisation_previous} to ${c.utilisation_on_report}`); expect(open).toContain(`${(c.enquiries_last_90_days as unknown[]).length} new loan or card applications`);
-    expect((c.late_payments as string[])).toHaveLength(1); expect(open).toContain('One payment 30 days late');
+  it('the credit score is not checked yet, with nothing to open, in both languages (D-186)', () => {
+    for (const [variant, line] of [['standard', 'Not checked yet'], ['bharat', 'अभी जाँचा नहीं']]) {
+      const all = pages(MonthClose, { variant }, [next, next, next]).map(words).join(' ');
+      expect(all).toContain(line); expect(all).not.toMatch(/768|791|See why|down 23/);
+    }
+  });
+  it('with no loan paper, no rate request is drafted: it would have no rate to quote (D-186)', async () => {
+    const r = await runTool('draft_email', { kind: 'rate_reduction' }, ctx()); expect(r.action).toBeUndefined(); expect(JSON.stringify(r.result)).toMatch(/not_checked|can’t read|can't read/);
   });
   it('the Goals step opens Ask, or your saved goals when there are some', () => {
     const at = (goals: unknown, variant = 'standard') => pages(MonthClose, { goals, variant }, [next, next, next, next])[4];
@@ -105,7 +109,7 @@ describe('Ask: "which fund?" always gets the licence line', () => {
 describe('email drafts state only what the documents show', () => {
   const body = async (kind: string, over: object = {}) => (await runTool('draft_email', { kind }, ctx(over))).action?.email?.body ?? '';
   it('the rate request claims no repayment record, the charge request no salary', async () => {
-    const rate = await body('rate_reduction'); expect(rate).toContain('I am writing about my loan ending 7788 (current rate 13.5% p.a.'); expect(rate).not.toMatch(/on time|repaid/i);
+    const rate = await body('rate_reduction', { ds: await loadDemoWithPapers() }); expect(rate).toContain('I am writing about my loan ending 7788 (current rate 13.5% p.a.'); expect(rate).not.toMatch(/on time|repaid/i);
     const fee = await body('fee_waiver'); expect(fee).toContain('₹708'); expect(fee).not.toMatch(/salary|regular customer/i);
   });
   it('the charge request lists one account’s charges only', async () => {

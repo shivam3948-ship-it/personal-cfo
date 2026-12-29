@@ -8,9 +8,9 @@ import { addToCalendar, useCalendarWay } from '@/ui/ActionCards';
 import { getProfile } from '@/lib/local/profile';
 
 export default function Page() {
-  // /invest#cover opens the cover sheet: Today's Insurance button lands here when the sample family's policies exist
-  const [open, setOpen] = useState<'none' | 'cover' | 'goals'>('none');
-  useEffect(() => { if (location.hash === '#cover') setOpen('cover'); }, []);
+  // /invest#cover used to open the sample family's policies; an old link now opens the steps, where insurance says "Not checked yet" (D-186)
+  const [open, setOpen] = useState<'none' | 'path' | 'goals'>('none');
+  useEffect(() => { if (location.hash === '#cover') setOpen('path'); }, []);
   const calendar = useCalendarWay();
   // goals saved in Ask (D-121): yours on your data, the sample family's on theirs
   const [goals, setGoals] = useState<SavedGoals | null>(null);

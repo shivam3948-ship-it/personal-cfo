@@ -307,3 +307,12 @@ Spends' main screen no longer offers to save; Home's auto-save card does. (A cat
 
 ## Money in one company, then the pair (D-184, 29 Dec)
 The overlap tile leads with rupees in a named company, not with "56% same stocks", because an amount in a company people know needs no explaining. The most alike pair comes next, and up to five pairs wait behind a tap. Funds Munim couldn't read are named under it. Principles: *progressive disclosure* (Nielsen Norman Group's term, named) and *visibility of system status* (Nielsen's usability heuristic 1, named). "Company first" is our label. The cost: the tile answers "how much is in one company?" before "do my funds overlap?". Not tested with savers.
+
+## The sample and your own data are the same screen (D-186, 29 Dec; replaces the insurance sheet of D-150)
+The sample family has no credit score, loan balance or cover gap, because no one can add those papers yet. Where they stood, the sample says "Not checked yet", in the same words and place as on your own data, and a total names what it leaves out ("Loans aren't counted in this yet"). Principles: *visibility of system status* (Nielsen's usability heuristic 1, named) and "no inference without evidence" (the owner's rule, our label). The cost: the demo shows less. Not tested with savers.
+
+## Health is a need, not a leak (D-188, 29 Dec)
+Medicines and doctors get their own row, so the biggest unavoidable surprise in a month isn't hidden inside "Shops & businesses". Munim shows it and never suggests cutting it. Principle: *match between the system and the real world* (Nielsen's usability heuristic 2, named): people say "medicines", not "shops". "A need, not a leak" is our label. The cost: one more category in a list that is already long, so it appears only when there is some.
+
+## True on any day, for anyone (D-189, 29 Dec)
+A screen can be right on the day it is drawn and wrong two weeks later: a bill "due" on a date that has gone, a "yesterday" that isn't, a loss described as a gain with a minus sign, or ₹0 for a bank nobody added. Home now words each of these from the data and the phone's date, and Ask opens an answer at its first line. Principles: *match between system and the real world* and *visibility of system status* (Nielsen's usability heuristics 2 and 1, named). "True on any day" is our label. The cost: for most of each month the sample Home shows no card bill. Not tested with savers.

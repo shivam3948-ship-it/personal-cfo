@@ -28,12 +28,23 @@ export const DISCLAIMER = {
   hi: 'यह आपके दस्तावेज़ों और आम नियमों पर आधारित है। सिर्फ़ जानकारी के लिए, निवेश सलाह नहीं; मुनीम के पास अभी निवेश सलाहकार का लाइसेंस नहीं है। बीमा के बारे में बातें सामान्य हैं, किसी पॉलिसी की सिफ़ारिश नहीं।',
 };
 
+/** Said before any "where to invest" when loan papers and policies couldn't be read: neither is known to be fine (D-186). */
+export const UNCHECKED_FIRST = {
+  en: `Munim hasn’t checked your loans or insurance, because it can’t read those papers yet. If a loan charges you 12% a year or more, or your family has no health cover, do that first.`,
+  hi: 'मुनीम ने आपके लोन और बीमा नहीं जाँचे, क्योंकि वह अभी ये कागज़ नहीं पढ़ सकता। अगर किसी लोन पर साल का 12% या ज़्यादा ब्याज है, या परिवार का हेल्थ कवर नहीं है, तो पहले वह कीजिए।',
+};
 export type StepId = 'cash_flow' | 'card_debt' | 'high_interest_loans' | 'emergency_fund' | 'health_cover' | 'life_cover' | 'savings_policies' | 'invest_surplus';
 export interface Step {
   id: StepId; order: number; status: 'done' | 'todo' | 'review' | 'unknown';
   finding: string; recommendation: string; basis: string;
   numbers: Record<string, Paise | number | string | boolean | null>;
 }
+
+/** No loan paper or policy in the data: Munim hasn't seen one, which says nothing about whether the person has one (D-186). */
+const NOT_READ = {
+  loans: 'Not checked: Munim can’t read loan papers yet, so it doesn’t know what any loan costs.',
+  policies: 'Not checked: Munim can’t read insurance policies yet.',
+};
 
 export function foundationPlan(ds: Dataset) {
   const asOf = asOfDate(ds);
@@ -74,7 +85,7 @@ export function foundationPlan(ds: Dataset) {
   const offer = [...ds.offers].sort((a, b) => a.ratePct - b.ratePct)[0];
   steps.push({
     id: 'high_interest_loans', order: 2, status: !ds.loans.length ? 'unknown' : high.length ? 'todo' : 'done',
-    finding: high.length ? high.map((x) => `${x.l.lender} ${x.l.type} loan at ${x.l.ratePct}%, outstanding ${inr(x.st.outstanding)}`).join('; ') : 'No loans at or above the high-interest threshold.',
+    finding: !ds.loans.length ? NOT_READ.loans : high.length ? high.map((x) => `${x.l.lender} ${x.l.type} loan at ${x.l.ratePct}%, outstanding ${inr(x.st.outstanding)}`).join('; ') : 'No loans at or above the high-interest threshold.',
     recommendation: high.length
       ? [
           ...high.map((x) => {
@@ -86,7 +97,7 @@ export function foundationPlan(ds: Dataset) {
               : `The ${x.l.type} loan can't be part-prepaid until ${spokenDate(x.sim.allowedFrom!)}; until then, put spare cash into ${spare}.`;
           }),
         ].join(' ')
-      : 'No action needed on loans.',
+      : ds.loans.length ? 'No action needed on loans.' : `If a loan charges you ${RULES.highInterestPct}% a year or more, pay that off before investing.`,
     basis: `loan documents; threshold ${RULES.highInterestPct}% p.a. or any personal loan; ranking by net interest saved on a ₹50,000 prepayment after charges`,
     numbers: {
       best_prepay_now: best ? `${best.l.type} loan` : null, best_prepay_net_saving_per_50k: best?.sim.netSaving ?? null,
@@ -101,7 +112,7 @@ export function foundationPlan(ds: Dataset) {
   //    The same two functions every screen reads; the starter buffer (bank only, 1 month) rides along in the numbers.
   const ef = safetyNet(ds, RULES.emergencyTargetMonths), buf = starterBuffer(ds);
   const hasBank = latestBankBalance(ds) !== null;
-  const otherAccountsSeen = ds.txns.some((t) => t.category === 'Self transfer' && t.matched !== 'own_transfer');
+  const otherAccountsSeen = ds.txns.some((t) => t.category === 'Self transfer' && t.dir === 'debit' && t.matched !== 'own_transfer'); // money out only: your own deposit paying back is not another account
   const efKnown = hasBank && ef.months !== null;
   steps.push({
     id: 'emergency_fund', order: 3,
@@ -109,7 +120,7 @@ export function foundationPlan(ds: Dataset) {
     finding: !hasBank ? 'No bank balance found.' : ef.months === null ? 'No full month of essential spending yet, so there is no target to measure against.'
       : `Emergency fund covers ${ef.months} of ${RULES.emergencyTargetMonths} months of essentials: ${inr(ef.have)} of ${inr(ef.target)} (bank balance ${inr(ef.bank)}${ef.debtFunds ? ` + debt and liquid funds ${inr(ef.debtFunds)}` : ''}${ef.leftOut ? `; ${inr(ef.leftOut)} in credit risk funds not counted` : ''})${otherAccountsSeen ? '; another own account receives regular transfers but is not uploaded' : ''}.`,
     recommendation: efKnown && ef.months! < RULES.emergencyTargetMonths ? `Grow the emergency fund to ${RULES.emergencyTargetMonths} months of essentials, ${inr(ef.gap)} to go, in a savings account, sweep-in FD or liquid fund before investing more.${otherAccountsSeen ? ' Count the other account first; it may already cover part of this.' : ''}` : efKnown ? 'Emergency fund is in place; keep it separate from investments.' : 'Add a bank statement covering a full month so the target can be worked out.',
-    basis: `emergency fund = bank balance + liquid, debt and arbitrage funds against ${RULES.emergencyTargetMonths} months of essentials (rent, EMIs, insurance, family support, groceries, utilities, mobile, fuel, and card bills with no card statement added); starter buffer = bank balance alone against 1 month of essentials`,
+    basis: `emergency fund = bank balance + liquid, debt and arbitrage funds against ${RULES.emergencyTargetMonths} months of essentials (rent, EMIs, insurance, family support, groceries, utilities, health, mobile, fuel, and card bills with no card statement added); starter buffer = bank balance alone against 1 month of essentials`,
     numbers: {
       months_now: efKnown ? ef.months : null, target_months: RULES.emergencyTargetMonths, essentials_per_month_amount: ef.essentialsPerMonth,
       have_amount: hasBank ? ef.have : null, bank_amount: hasBank ? ef.bank : null, debt_and_liquid_funds_amount: ef.debtFunds, target_amount: ef.target, gap_amount: hasBank ? ef.gap : null,
@@ -119,7 +130,8 @@ export function foundationPlan(ds: Dataset) {
 
   // 4. Health cover: facts from the policy that change soon (co-pay age, waiting periods).
   const health = ds.policies.find((p) => p.kind === 'health');
-  if (!health) steps.push({ id: 'health_cover', order: 4, status: 'todo', finding: 'No health policy found in the documents.', recommendation: 'Get a family health policy before investing; check whether an employer cover would end with the job.', basis: 'policy documents', numbers: {} });
+  const noPolicies = !ds.policies.length; // not read is not the same as not insured (D-186)
+  if (!health) steps.push({ id: 'health_cover', order: 4, status: noPolicies ? 'unknown' : 'todo', finding: noPolicies ? NOT_READ.policies : 'No health policy found in the documents.', recommendation: `${noPolicies ? 'If you don’t have a family health policy, get' : 'Get'} a family health policy before investing; check whether an employer cover would end with the job.`, basis: 'policy documents', numbers: {} });
   else {
     const h = health.health;
     const soon = (h?.members ?? []).filter((m) => h?.copayAgeAbove !== undefined && m.age <= h.copayAgeAbove && h.copayAgeAbove + 1 - m.age <= RULES.copayWarnYears);
@@ -138,18 +150,18 @@ export function foundationPlan(ds: Dataset) {
   const multiple = avgIncome ? Math.round((termCover / (avgIncome * 12)) * 10) / 10 : null;
   const neededCover = avgIncome ? avgIncome * 12 * RULES.termCoverTimesIncome : null;
   steps.push({
-    id: 'life_cover', order: 5, status: multiple === null ? 'unknown' : multiple >= RULES.termCoverTimesIncome ? 'done' : 'todo',
-    finding: termCover ? `Term cover ${inr(termCover)} = ${multiple}× annual income.` : 'No term life cover found.',
-    recommendation: multiple !== null && multiple < RULES.termCoverTimesIncome ? `Consider raising pure term cover towards ${RULES.termCoverTimesIncome}× annual income; compare quotes from several insurers.` : 'Life cover meets the rule of thumb.',
+    id: 'life_cover', order: 5, status: noPolicies || multiple === null ? 'unknown' : multiple >= RULES.termCoverTimesIncome ? 'done' : 'todo',
+    finding: noPolicies ? NOT_READ.policies : termCover ? `Term cover ${inr(termCover)} = ${multiple}× annual income.` : 'No term life cover found.',
+    recommendation: noPolicies ? `If anyone depends on your income, check that your term cover is around ${RULES.termCoverTimesIncome}× your annual income.` : multiple !== null && multiple < RULES.termCoverTimesIncome ? `Consider raising pure term cover towards ${RULES.termCoverTimesIncome}× annual income; compare quotes from several insurers.` : 'Life cover meets the rule of thumb.',
     basis: `rule of thumb: ${RULES.termCoverTimesIncome}× annual income (commonly cited; actual need depends on dependants and loans)`,
-    numbers: { term_cover: termCover, times_income: multiple, rule_times: RULES.termCoverTimesIncome, target_cover: neededCover, shortfall: neededCover === null ? null : Math.max(0, neededCover - termCover) },
+    numbers: { term_cover: noPolicies ? null : termCover, times_income: noPolicies ? null : multiple, rule_times: RULES.termCoverTimesIncome, target_cover: neededCover, shortfall: noPolicies || neededCover === null ? null : Math.max(0, neededCover - termCover) },
   });
 
   // 6. Savings-type insurance: return per the insurer's own illustration.
   const savingPolicies = ds.policies.filter((p) => p.kind === 'endowment' || p.kind === 'ulip').map((p) => ({ p, v: policyView(p, asOf) }));
   steps.push({
-    id: 'savings_policies', order: 6, status: savingPolicies.length ? 'review' : 'done',
-    finding: savingPolicies.length ? savingPolicies.map(({ p, v }) => `${p.insurer} ${p.kind}: ${inr(annualPremium(p))} a year; illustrated return ${v.projectedReturnPct?.map((x) => `${x.irr}%`).join(' to ') ?? 'unknown'}`).join('; ') : 'No savings-type insurance policies.',
+    id: 'savings_policies', order: 6, status: noPolicies ? 'unknown' : savingPolicies.length ? 'review' : 'done',
+    finding: savingPolicies.length ? savingPolicies.map(({ p, v }) => `${p.insurer} ${p.kind}: ${inr(annualPremium(p))} a year; illustrated return ${v.projectedReturnPct?.map((x) => `${x.irr}%`).join(' to ') ?? 'unknown'}`).join('; ') : noPolicies ? NOT_READ.policies : 'No savings-type insurance policies.',
     recommendation: savingPolicies.length ? "Before deciding anything, ask the insurer for this policy's surrender value and paid-up value; compare them with the illustrated return and with keeping cover through a pure term plan. Stopping early usually loses money, so decide with the numbers in hand." : 'Nothing to review.',
     basis: "insurer's benefit illustration in the policy document; surrender and paid-up values are not in the documents",
     numbers: Object.fromEntries(savingPolicies.flatMap(({ p, v }) => [[`${p.kind}_premium_per_year`, annualPremium(p)], [`${p.kind}_irr_low_pct`, v.projectedReturnPct?.[0]?.irr ?? null], [`${p.kind}_irr_high_pct`, v.projectedReturnPct?.at(-1)?.irr ?? null]])),
@@ -157,13 +169,14 @@ export function foundationPlan(ds: Dataset) {
 
   // 7. Invest the surplus, by goal horizon (category level only).
   const sip = sum(ds.txns.filter((t) => t.category === 'Investments' && !GOLD_MERCHANTS.has(t.merchant ?? '') && t.dir === 'debit' && pics.length && t.date >= pics[pics.length - 1].from && t.date <= pics[pics.length - 1].to).map((t) => t.amount));
-  const gapsBefore = steps.filter((s) => s.status === 'todo').map((s) => s.id);
+  const gapsBefore = steps.filter((s) => s.status === 'todo' || (s.id === 'emergency_fund' && s.status === 'review')).map((s) => s.id); // a short emergency fund comes before investing, also when another account may hold more
+  const unchecked = steps.filter((s) => (s.id === 'high_interest_loans' || s.id === 'health_cover') && s.status === 'unknown'); // not known to be fine, so investing never comes out as a plain "do this"
   steps.push({
-    id: 'invest_surplus', order: 7, status: avgSurplus === null ? 'unknown' : gapsBefore.length ? 'review' : 'todo',
+    id: 'invest_surplus', order: 7, status: avgSurplus === null ? 'unknown' : gapsBefore.length || unchecked.length ? 'review' : 'todo',
     finding: avgSurplus === null ? 'No complete month of bank data with a known income.' : `SIP of ${inr(sip)} a month already running; after it, spending and EMIs, ${avgSurplus < 0 ? `${inr(-avgSurplus)} a month more than your income goes out` : `${inr(avgSurplus)} a month is left`} on average.`,
-    recommendation: `${gapsBefore.length ? 'Fix the earlier steps first, then ' : ''}match money to when you need it: within 3 years, an FD or a liquid fund; 3 to 7 years, a low-cost multi-asset or hybrid fund; 7 years or more, a low-cost index fund through a SIP, if you can sit through market falls. Keep the existing SIP running through market falls.`,
+    recommendation: `${gapsBefore.length ? 'Fix the earlier steps first, then match' : unchecked.length ? `${UNCHECKED_FIRST.en} After that, match` : 'Match'} money to when you need it: within 3 years, an FD or a liquid fund; 3 to 7 years, a low-cost multi-asset or hybrid fund; 7 years or more, a low-cost index fund through a SIP, if you can sit through market falls. Keep the existing SIP running through market falls.`,
     basis: 'horizon buckets (0–3 / 3–7 / 7+ years) are a general allocation rule, category level only, no specific funds',
-    numbers: { current_sip: sip, steps_to_fix_first: gapsBefore.length },
+    numbers: { current_sip: sip, steps_to_fix_first: gapsBefore.length, steps_not_checked: unchecked.length },
   });
 
   const firstGap = steps.find((s) => s.status === 'todo') ?? steps.find((s) => s.status === 'review') ?? null;

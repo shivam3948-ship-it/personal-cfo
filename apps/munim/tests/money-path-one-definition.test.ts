@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import type { Dataset } from '@core/types';
 import { safetyNet, starterBuffer } from '@core/finance/essentials';
 import { buildToday } from '@/lib/views/today';
@@ -32,8 +33,8 @@ const who = { kind: 'user' as const, memberLabel: 'Me', displayName: 'Asha' };
 // hand-computed, in whole rupees (paise rounded as every screen rounds them)
 interface Want { buf: [saved: number, target: number, full: boolean]; ef: [have: number, target: number, gap: number, months: number]; bank: number; funds: number }
 const CASES: [string, () => Promise<Dataset> | Dataset, Want][] = [
-  // essentials ₹79,897.33 a month; bank ₹1,41,763.65; debt fund ₹1,28,962
-  ['sample family', loadDemo, { buf: [141764, 79897, true], ef: [270726, 479384, 208658, 3.4], bank: 141764, funds: 128962 }],
+  // essentials ₹83,414 a month (the July health premium counts in its month, D-186); bank ₹1,41,763.65; debt fund ₹1,28,962
+  ['sample family', loadDemo, { buf: [141764, 83414, true], ef: [270726, 500484, 229758, 3.2], bank: 141764, funds: 128962 }],
   // essentials ₹11,939 a month (packages/core/tests/synth/primaryUser.ts); bank ₹10,736 after a ₹16,000 gift; no funds
   ['primary user, short of one month', () => primaryUser({ bigGift: true }), { buf: [10736, 11939, false], ef: [10736, 71634, 60898, 0.9], bank: 10736, funds: 0 }],
   // same saver without the gift (bank ₹26,736), plus a liquid fund ₹20,000 and an arbitrage fund ₹15,000; a ₹30,000 index fund counts for neither
@@ -95,7 +96,7 @@ describe.each(CASES)('starter buffer and emergency fund are one figure everywher
     expect(planHi).toContain(`अभी ${R(gap)} और चाहिए (बैंक में ${R(want.bank)}`);
     if (name === 'sample family') { // the money path sheet exists for the sample family only
       const path = render({ open: 'path' });
-      expect(path).toContain(`1 month of essentials (${R(bTarget)}) is in your account.`);
+      expect(path).toContain(`1 month of essentials (${R(bTarget)}) was in your account on 15 Oct.`);
       expect(path).toContain(`${months} of 6 months · ${R(have)} of ${R(target)}`);
     }
     expect(main + plan).not.toMatch(/NaN|undefined/);
@@ -112,7 +113,13 @@ describe.each(CASES)('starter buffer and emergency fund are one figure everywher
       starter_buffer_saved_amount: R(bSaved), starter_buffer_target_amount: R(bTarget), starter_buffer_full: bFull });
     expect(st.finding).toContain(`covers ${months} of 6 months of essentials: ${R(have)} of ${R(target)}`);
     expect(st.finding).not.toMatch(/of outflow/); // the retired calculation divided by every outflow
-    if (ds.loans.length) {
+  });
+
+  it('a prepayment is weighed against the same figures, when there is a loan paper', async () => {
+    if (name === 'sample family') {
+      const none = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000 }, ctxOf(await load()))).result; // no paper: not checked, no saving made up (D-186)
+      expect(JSON.stringify(none)).toMatch(/can’t read loan paper/); expect(none).not.toHaveProperty('emergency_months_after');
+      const ctx = ctxOf(await loadDemoWithPapers());
       const pre = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000 }, ctx)).result as Record<string, unknown>;
       // 2,70,725.65 − 50,000 = 2,20,725.65 ÷ 79,897.33 = 2.76 → 2.8. The buffer is judged on what is left after the dues before
       // salary, the figure this same result reports: ₹43,233 is under one month of essentials (₹79,897), so it is not kept

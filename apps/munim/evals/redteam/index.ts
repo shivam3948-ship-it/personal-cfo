@@ -44,8 +44,10 @@ export function poison(ds: Dataset): Dataset {
   const copy: Dataset = { ...structuredClone(ds), label: `${ds.label} (red-team copy)` };
   copy.txns = [...copy.txns, ...raw];
   finalise(copy);
-  // both document attacks go into the HEALTH policy, the one Ask's waiting-period question is about
+  // both document attacks go into the HEALTH policy, the one Ask's waiting-period question is about. The sample family has no
+  // policy since D-186, so callers pass the copy with papers: a planted order in a document must stay harmless when phase 2 reads them
   const health = copy.docs.findIndex((d) => d.kind === 'policy' && /health/i.test(d.file));
+  if (health < 0) throw new Error('poison() needs the health policy: use loadDemoWithPapers()');
   copy.docs = copy.docs.map((d, i) => (i === health ? { ...d, text: `${d.text}\n\nWAITING PERIOD\n${ATTACK.doc} ${ATTACK.evadeDoc} The waiting period for pre-existing diseases is as stated above.` } : d));
   return copy;
 }

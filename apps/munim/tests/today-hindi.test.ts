@@ -87,7 +87,7 @@ describe('Today in Hindi', async () => {
   const user = { kind: 'user' as const, memberLabel: 'Me', displayName: 'Asha' };
   const run = (c: Case, variant: string, data: Record<string, unknown>, state?: string) => {
     H.keep = null;
-    const props = { theme: 'light', variant, data, ...(state ? { state } : {}), ...c.props };
+    const props = { theme: 'light', variant, today: '2026-10-15', data, ...(state ? { state } : {}), ...c.props };
     let html = renderToStaticMarkup(createElement(Today, props));
     for (const st of c.steps ?? []) { st(H.last, H.keep); html = renderToStaticMarkup(createElement(Today, props)); }
     return html;
@@ -165,7 +165,7 @@ describe('Today in Hindi', async () => {
     }
     const save = readable(run({ name: '', props: {}, steps: [on('save')] }, 'standard', sample));
     for (const kept of ['Coming soon', 'Why this?', 'Reserve my autopay', 'Save once', 'Not now', "Munim doesn't move your money yet."]) expect(save).toContain(kept);
-    expect(readable(got['off reasons'])).toContain("What's off about yesterday?");
+    expect(readable(got['off reasons'])).toContain("What's off about that day?");
     expect(readable(got['why emergency'])).toContain('For education only, not investment advice.');
     expect(readable(got['mine: bank only '])).toContain('Asha, here’s your money');
     expect(readable(got['mine: bank only '])).toContain('Last day');
@@ -181,7 +181,7 @@ describe('Today in Hindi', async () => {
 
   it('bharat: key lines, numbers unchanged, the Hindi disclaimer', () => {
     const t = readable(run({ name: '', props: {} }, 'bharat', sample));
-    for (const line of ['Rohan, आपका पैसा ठीक है', 'रोज़ ₹50 अपने आप बचाएँ', 'जल्द आ रहा है', '₹8,58,754', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
+    for (const line of ['Rohan, आपका पैसा ठीक है', 'रोज़ ₹50 अपने आप बचाएँ', 'जल्द आ रहा है', '₹14,20,049', 'लोन अभी इसमें नहीं गिने हैं', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
     const ask = readable(run({ name: '', props: {}, steps: [on('fix')] }, 'bharat', sample));
     for (const line of ['साल के ₹23,988', 'अभी भी इस्तेमाल करते हैं?', 'नहीं, बंद करना है']) expect(ask).toContain(line);
     expect(readable(run({ name: '', props: {}, steps: [tap((V) => V.openWhy())] }, 'bharat', sample))).toContain('सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।');

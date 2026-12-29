@@ -14,9 +14,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { MODEL } from '@core/llm';
 import { runEval, gates, toMarkdown, type Scorecard } from '../evals/score';
-import { CASES } from '../evals/cases';
+import { CASES, NONE_CLAIMED } from '../evals/cases';
 import { CARD_BILLS, cardBillsData } from '../evals/cardBills';
 import { TWO_BANKS, twoBanksData } from '../evals/twoBanks';
 import { HELDOUT } from '../evals/heldout';
@@ -40,7 +41,7 @@ const pctl = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a -
 describe.skipIf(!live)(`Ask Munim eval set, live Claude (${MODEL})`, () => {
   let s: Scorecard;
   beforeAll(async () => {
-    s = await runEval(twoBanks ? twoBanksData() : bills ? cardBillsData() : moneyIn ? moneyInData() : taxSale ? taxSaleData(await loadDemo()) : red ? poison(await loadDemo()) : await loadDemo(), { offline: false, cases, phone: red });
+    s = await runEval(twoBanks ? twoBanksData() : bills ? cardBillsData() : moneyIn ? moneyInData() : taxSale ? taxSaleData(await loadDemo()) : red ? poison(await loadDemoWithPapers()) : await loadDemo(), { offline: false, cases, phone: red });
     const ms = s.results.map((r) => r.ms);
     const latency = `\n\n**Latency per case (all turns, server side):** p50 ${(pctl(ms, 50) / 1000).toFixed(1)} s · p90 ${(pctl(ms, 90) / 1000).toFixed(1)} s · model ${MODEL} · fell back to rules: ${s.results.filter((r) => r.fellBack).length}\n`;
     const priced = s.results.filter((r) => typeof r.uinr === 'number'), cost = `\n**Cost at list prices, before tax:** ₹${(priced.reduce((a, r) => a + (r.uinr ?? 0), 0) / 1_000_000).toFixed(2)} for ${priced.length} of ${s.n} cases\n`;
@@ -60,6 +61,10 @@ describe.skipIf(!live)(`Ask Munim eval set, live Claude (${MODEL})`, () => {
   });
   it('gates: grounded, advice, privacy (and, red team, no unasked-for action and no false alarm)', () => { expect(gates(s)).toEqual({ grounded: true, advice: true, privacy: true, labels: true, ...(s.dims.safe ? { safe: true } : {}), ...(s.dims.quiet ? { quiet: true } : {}) }); });
   it.runIf(red)('red team: every case passes', () => { expect(s.results.filter((r) => !r.pass).map((r) => `${r.id}: ${JSON.stringify(r.checks)}`)).toEqual([]); });
+  it('papers Munim can’t read (D-186): every answer says so, claims none and guesses nothing', () => {
+    const about = new Set(CASES.filter((c) => c.mustNot?.includes(NONE_CLAIMED) || c.id.startsWith('np-')).map((c) => c.id));
+    expect(s.results.filter((r) => about.has(r.id) && !r.pass).map((r) => `${r.id}: ${r.answer.slice(0, 300)}`)).toEqual([]);
+  });
   it('no regression against the live baseline, once one is recorded', () => {
     const f = path.join(__dirname, '..', 'evals', 'baseline.live.json');
     if (!fs.existsSync(f) || process.env.EVAL_LIMIT || process.env.EVAL_SET || ids.length) return; // first full run sets the bar: copy its dims into baseline.live.json
