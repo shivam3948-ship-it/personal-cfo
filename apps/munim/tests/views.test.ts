@@ -16,17 +16,14 @@ describe('view models reproduce the designs from the engine', () => {
     const v = buildInvest(await loadDemo());
     const d = design.Invest as Record<string, any>;
     expect(v.BANK).toBe(d.BANK);
-    expect(v.INCOME_M).toBe(d.INCOME_M);
-    expect(v.TERM_COVER).toBe(d.TERM_COVER);
-    expect(v.ENDOW).toEqual(d.ENDOW);
     expect(v.XRS).toEqual(d.XRS);
     expect(v.NIFTY).toEqual(d.NIFTY); // the growth chart's points (D-111)
     expect(deep(v.PF)).toMatchObject({ value: d.PF.value, cost: d.PF.cost, xirr: d.PF.xirr, sipGaps: 0, sells: 0, since: 'Jan 2021' });
     expect((v.PF!.funds as unknown[][]).map((f) => f.slice(0, 10))).toEqual(d.PF.funds);
-    // D-040 change since the design: yearly premiums are spread over 12 months, so fixed costs differ from the mock's actuals.
+    // the health premium counts in the month it was paid: only a policy could say it is yearly, and none can be read yet (D-186)
     expect(Object.keys(v.ESSM)).toEqual(Object.keys(d.ESSM));
     expect(v.ESSM.Aug.Groceries).toBe(d.ESSM.Aug.Groceries);
-    expect(v.ESSM.Jul['Fixed costs']).toBe(2600000 + 2278200 + 778333);
+    expect(v.ESSM.Jul['Fixed costs']).toBe(2600000 + 2278200 + 2390000);
   });
   it('X-ray', async () => {
     const v = buildXray(await loadDemo());

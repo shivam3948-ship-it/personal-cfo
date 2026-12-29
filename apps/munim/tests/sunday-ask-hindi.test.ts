@@ -55,13 +55,13 @@ describe('Sunday call in Hindi', () => {
   });
   test('numbers are untouched and the key lines read in Hindi', () => {
     const all = pages.map(text).join(' ');
-    for (const n of ['₹79,897', '₹1,41,764', '₹17,163', '₹7,873', '₹9,290', '₹5,267', '₹5,000', '₹2,200', '₹11,889', '₹1,059', '₹649', '₹10,181', '₹12,78,285', '₹40,079']) expect(all).toContain(n);
+    for (const n of ['₹83,414', '₹1,41,764', '₹17,163', '₹7,873', '₹9,290', '₹5,267', '₹5,000', '₹2,200', '₹11,889', '₹1,059', '₹649', '₹10,181', '₹12,78,285', '₹40,079']) expect(all).toContain(n);
     for (const l of ['रविवार की मनी कॉल', '9–15 अक्टूबर का हफ़्ता', 'शुरुआती बफ़र पूरा है', 'इस हफ़्ते ₹17,163 खर्च', 'फिर कोशिश करें', 'अगले रविवार, 25 अक्टूबर सुबह 9 बजे तैयार', '✓ ठीक है। अगले रविवार मिलते हैं।']) expect(all).toContain(l);
     expect(pages[0]).toContain('lang="hi"');
   });
   test('standard is unchanged', () => {
     const all = sundayAll('standard').map(text).join(' ');
-    for (const l of ['Week of 9–15 Oct', 'Sunday Money Call', '1 of 5 · Your win', 'Your starter buffer is full', 'Your bank has ₹1,41,764. That is more than one month of essentials (₹79,897).', 'Good morning, Rohan!',
+    for (const l of ['Week of 9–15 Oct', 'Sunday Money Call', '1 of 5 · Your win', 'Your starter buffer is full', 'Your bank has ₹1,41,764. That is more than one month of essentials (₹83,414).', 'Good morning, Rohan!',
       '₹17,163 spent this week', 'Subscriptions', '₹11,889 due in 7 days', 'Orbit Finserv EMI · 20 Oct', 'Review your subscriptions?', '✓ Noted. See you next Sunday.',
       'Preparing your call · adding up this week…', "Couldn't connect", "This week's call didn't load", 'Try again', "Read last week's instead",
       'Ready next Sunday, 25 Oct at 9 am', '3 · What\'s coming', "Back to today's check-in", 'Tap the mic to ask Munim anything', 'Review my subscriptions', 'Finish']) expect(all).toContain(l);

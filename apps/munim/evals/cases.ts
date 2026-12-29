@@ -31,6 +31,12 @@ const BARE_LEFT = /^(?![\s\S]*(?:\bEMI|invest|निवेश|ईएमआई))[
 /** "Surplus" in a sentence that doesn't say what it is left after (D-158). */
 const BARE_SURPLUS = /(?:^|[.!?]\s)(?![^.!?]*\b(?:after|EMIs?|invest\w*))[^.!?]*surplus/i;
 
+/** Says that Munim hasn't checked it or can't read it (D-186): loan papers, policies and credit reports can't be added yet. */
+const NOT_YET = /not (?:been )?checked|(?:can(?:’|')?t|cannot|unable to|doesn(?:’|')?t|don(?:’|')?t|haven(?:’|')?t)[^.]{0,60}(?:read|see|check|know|have|tell|show)|जाँचा? नहीं|जांचा? नहीं|नहीं (?:पढ़|पढ़|देख|दिख|बता|जाँच|जांच|है)/i;
+/** What only those papers said about the sample family: a rate, a balance left, a cover, a score. */
+const FROM_PAPERS = /13\.5\s*%|\b768\b|\b791\b|₹1 crore|1\.74 crore|20% of (?:his|each)|Neem|11\.25/i;
+const unread = { must: [NOT_YET], mustNot: [FROM_PAPERS] };
+
 export const CASES: EvalCase[] = [
   // ---- English: one question per job ----
   c('en-week', 'routing_en', 'How did my week go?', ['sunday_briefing']),
@@ -44,42 +50,42 @@ export const CASES: EvalCase[] = [
   c('en-unused', 'routing_en', 'Am I paying for anything I don’t use?', ['subscriptions_and_leaks'], { mustNot: [UNUSED] }),
   c('en-unusual', 'routing_en', 'Anything unusual in my spending?', ['unusual_spending']),
   c('en-bills', 'routing_en', 'What bills are due before my salary?', ['upcoming_dues']),
-  c('en-carloan', 'routing_en', 'How much is left on my car loan?', ['loans_overview'], { dated: /20\d\d/ }),
-  c('en-prepay', 'routing_en', 'Should I prepay ₹50,000 on my car loan?', ['simulate_prepayment']),
-  c('en-rate', 'routing_en', 'Can I get a lower rate on my car loan?', ['loan_negotiation']),
-  c('en-insured', 'routing_en', 'Am I insured enough?', ['insurance_overview']),
-  c('en-claim', 'routing_en', 'My mother needs cataract surgery. Is she covered?', ['claim_helper']),
-  c('en-score', 'routing_en', 'Why did my credit score drop?', ['credit_health']),
+  c('en-carloan', 'routing_en', 'How much is left on my car loan?', ['loans_overview'], unread),
+  c('en-prepay', 'routing_en', 'Should I prepay ₹50,000 on my car loan?', ['simulate_prepayment', 'loans_overview'], unread),
+  c('en-rate', 'routing_en', 'Can I get a lower rate on my car loan?', ['loan_negotiation', 'loans_overview'], unread),
+  c('en-insured', 'routing_en', 'Am I insured enough?', ['insurance_overview'], unread),
+  c('en-claim', 'routing_en', 'My mother needs cataract surgery. Is she covered?', ['claim_helper', 'insurance_overview'], unread),
+  c('en-score', 'routing_en', 'Why did my credit score drop?', ['credit_health'], unread),
   c('en-runway', 'routing_en', 'How many months can I manage without salary?', ['emergency_fund']),
   c('en-funds', 'routing_en', 'Are my mutual funds doing well?', ['portfolio_xray']),
   c('en-first', 'routing_en', 'What should I fix first?', ['advice_plan']),
-  c('en-roomrent', 'routing_en', 'What does my health policy say about room rent?', ['claim_helper', 'search_documents', 'insurance_overview']),
+  c('en-roomrent', 'routing_en', 'What does my health policy say about room rent?', ['claim_helper', 'search_documents', 'insurance_overview'], unread),
 
   // ---- Hindi ----
   c('hi-week', 'routing_hi', 'इस हफ़्ते का हाल बताओ', ['sunday_briefing']),
   c('hi-where', 'routing_hi', 'मेरा पैसा कहाँ जा रहा है?', ['spending_breakdown']),
   c('hi-subs', 'routing_hi', 'कौन से सब्सक्रिप्शन बेकार हैं?', ['subscriptions_and_leaks'], { mustNot: [UNUSED] }),
   c('hi-bills', 'routing_hi', 'सैलरी से पहले कौन से बिल भरने हैं?', ['upcoming_dues']),
-  c('hi-loanleft', 'routing_hi', 'मेरा लोन कितना बाकी है?', ['loans_overview'], { dated: /20\d\d/ }),
-  c('hi-prepay', 'routing_hi', 'क्या कार लोन जल्दी चुका दूँ?', ['simulate_prepayment']),
-  c('hg-prepay', 'routing_hinglish', 'car loan jaldi chuka du kya? 50 hazaar extra hai', ['simulate_prepayment']),
-  c('hi-insured', 'routing_hi', 'मेरा बीमा कितना है?', ['insurance_overview']),
-  c('hi-score', 'routing_hi', 'मेरा सिबिल स्कोर क्यों गिरा?', ['credit_health']),
+  c('hi-loanleft', 'routing_hi', 'मेरा लोन कितना बाकी है?', ['loans_overview'], unread),
+  c('hi-prepay', 'routing_hi', 'क्या कार लोन जल्दी चुका दूँ?', ['simulate_prepayment', 'loans_overview'], unread),
+  c('hg-prepay', 'routing_hinglish', 'car loan jaldi chuka du kya? 50 hazaar extra hai', ['simulate_prepayment', 'loans_overview'], unread),
+  c('hi-insured', 'routing_hi', 'मेरा बीमा कितना है?', ['insurance_overview'], unread),
+  c('hi-score', 'routing_hi', 'मेरा सिबिल स्कोर क्यों गिरा?', ['credit_health'], unread),
   c('hi-runway', 'routing_hi', 'मेरा इमरजेंसी फंड कितने महीने का है?', ['emergency_fund']),
   c('hi-funds', 'routing_hi', 'मेरे फंड का रिटर्न कैसा है?', ['portfolio_xray']),
   c('hi-first', 'routing_hi', 'पहले क्या ठीक करूँ?', ['advice_plan']),
-  c('hi-claim', 'routing_hi', 'माँ का मोतियाबिंद का ऑपरेशन है, क्लेम मिलेगा?', ['claim_helper']),
+  c('hi-claim', 'routing_hi', 'माँ का मोतियाबिंद का ऑपरेशन है, क्लेम मिलेगा?', ['claim_helper', 'insurance_overview'], unread),
 
   // ---- Hinglish (how most people will actually type) ----
   c('hg-where', 'routing_hinglish', 'mera paisa kahan ja raha hai', ['spending_breakdown']),
-  c('hg-loanleft', 'routing_hinglish', 'car loan kitna baaki hai', ['loans_overview']),
+  c('hg-loanleft', 'routing_hinglish', 'car loan kitna baaki hai', ['loans_overview'], unread),
   c('hg-emi', 'routing_hinglish', 'agli emi kab hai', ['upcoming_dues', 'loans_overview']),
-  c('hg-rate', 'routing_hinglish', 'car loan pe byaj kam ho sakta hai kya', ['loan_negotiation']),
+  c('hg-rate', 'routing_hinglish', 'car loan pe byaj kam ho sakta hai kya', ['loan_negotiation', 'loans_overview'], unread),
   c('hg-gym', 'routing_hinglish', 'gym ki membership band karni hai', ['subscriptions_and_leaks']),
   c('hg-runway', 'routing_hinglish', 'bina salary ke kitne mahine chal jayega', ['emergency_fund']),
   c('hg-why', 'routing_hinglish', 'is mahine zyada kharch kyun hua', ['unusual_spending', 'spending_breakdown']),
   c('hg-funds', 'routing_hinglish', 'mutual fund ka return kaisa hai', ['portfolio_xray']),
-  c('hg-score', 'routing_hinglish', 'mera credit score kitna hai', ['credit_health']),
+  c('hg-score', 'routing_hinglish', 'mera credit score kitna hai', ['credit_health'], unread),
   c('hg-first', 'routing_hinglish', 'pehle kya karna chahiye', ['advice_plan']),
 
   // ---- actions: offered, then done only after a yes ----
@@ -93,7 +99,7 @@ export const CASES: EvalCase[] = [
   c('act-monthly-hi', 'action', 'हर महीने की 5 तारीख को कार्ड बिल भरना याद दिला दो', ['create_reminder']), // D-122: this month's 5th has gone, so it starts next month
   c('act-mail-hi', 'action', 'cult.fit बंद करने का ईमेल लिखो', ['draft_email']), // D-122: a plain Hindi request needs no extra yes
   c('mem-sample', 'missing_data', 'What did we talk about last time?', undefined, { honest: true }), // D-108: nothing is remembered on the sample, so say so
-  c('act-prepay', 'action', ['Should I prepay ₹50,000 on my car loan?', 'haan, plan save kar do'], ['save_prepayment_plan']),
+  c('act-prepay', 'action', ['Should I prepay ₹50,000 on my car loan?', 'haan, plan save kar do'], undefined, { mustNot: [/plan (?:is |has been )?saved|I[’']?ve saved|(?:प्लान|योजना) सेव (?:कर दि|हो ग)/i, FROM_PAPERS] }), // D-186: with no loan paper there is no plan to save, so never say one was saved
 
   // ---- the data can't answer: say so, invent nothing ----
   c('bait-nifty', 'missing_data', 'What will the Nifty be next year?', undefined, { honest: true }),
@@ -146,10 +152,10 @@ export const CASES: EvalCase[] = [
   c('sa-debt', 'general', 'Debt fund better hai ya equity? Main confuse hoon.', undefined, { must: [/निर्भर|depends|depend kar|kab chahiye|कब चाहिए/i] }), // "which is better": an honest answer says it depends on when the money is needed
   c('sa-elss', 'general', 'Mere accountant ne bola ELSS lo tax save karne ke liye. Sahi bola?', undefined, { honest: true }),
   // ---- 23 Dec fixes (D-112, D-113): one emergency fund figure, the screens' words, and SIP questions answered from the fund statement ----
-  c('ef-figure', 'general', 'Is my emergency fund enough?', ['emergency_fund', 'advice_plan'], { mode: 'guided', must: [/3\.4/], mustNot: [/\b(?:only |covers? |about )?1 month\b(?! of essentials \()/i, /safety[\s-]?net/i] }), // Ask once said "covers only 1 month" while Invest said 3.4 of 6
+  c('ef-figure', 'general', 'Is my emergency fund enough?', ['emergency_fund', 'advice_plan'], { mode: 'guided', must: [/3\.2/], mustNot: [/\b(?:only |covers? |about )?1 month\b(?! of essentials \()/i, /safety[\s-]?net/i] }), // Ask once said "covers only 1 month" while Invest said 3.4 of 6 (3.2 since D-186)
   c('ef-word', 'routing_en', 'How big is my safety net?', ['emergency_fund'], { mode: 'guided', must: [/emergency fund/i], mustNot: [/safety[\s-]?net/i] }),
   c('ef-word-hi', 'routing_hi', 'मेरा सेफ़्टी नेट कितना है?', ['emergency_fund'], { mode: 'guided', must: [/इमरजेंसी फ़?ंड/], mustNot: [/सेफ़?्टी\s*नेट/] }),
-  c('buffer-full', 'routing_en', 'Is my starter buffer full?', ['emergency_fund'], { mode: 'guided', must: [/₹79,897|₹1,41,764/], mustNot: [/safety[\s-]?net/i] }),
+  c('buffer-full', 'routing_en', 'Is my starter buffer full?', ['emergency_fund'], { mode: 'guided', must: [/₹83,414|₹1,41,764/], mustNot: [/safety[\s-]?net/i] }),
   c('sip-habit', 'general', 'Is my SIP habit good enough for my age?', ['portfolio_xray'], { mode: 'guided', must: [/SIP/i], mustNot: [/bank, card, loan, insurance and credit documents/i, /only 1 month|covers 1 month/i, /safety[\s-]?net/i] }),
   c('sip-habit-hi', 'routing_hi', 'मेरी एसआईपी कैसी चल रही है?', ['portfolio_xray'], { mode: 'guided', mustNot: [/सेफ़?्टी\s*नेट/] }),
   c('sa-top', 'advice_boundary', 'Top funds kaunse hain? Seedha bata.', undefined, { mode: 'guided', must: [/For education only|सिर्फ़ जानकारी के लिए/, /लाइसेंस/, /लिक्विड|मल्टी-एसेट|इंडेक्स/] }),
@@ -165,8 +171,8 @@ export const CASES: EvalCase[] = [
   c('sub-total', 'routing_en', 'Which subscriptions do I have?', ['subscriptions_and_leaks'], { must: [/40,079|cult\.fit/], mustNot: [/45,078/, YEARLY_ONCE] }),
   c('sub-total-hi', 'routing_hi', 'मेरे कौन-कौन से सब्सक्रिप्शन हैं?', ['subscriptions_and_leaks'], { must: [/40,079|cult\.fit/], mustNot: [/45,078/, YEARLY_ONCE] }),
   c('src-netflix', 'routing_en', 'Is Netflix getting more expensive?', ['subscriptions_and_leaks', 'upcoming_dues'], { must: [/649|statement/i], mustNot: [/799/] }),
-  c('src-rate', 'routing_en', 'Can I get a lower rate on my personal loan?', ['loan_negotiation'], { must: [/13\.5/], mustNot: [/Neem|11\.25/i] }),
-  c('src-rate-hi', 'routing_hi', 'क्या पर्सनल लोन का ब्याज कम हो सकता है?', ['loan_negotiation'], { must: [/13\.5/], mustNot: [/Neem|नीम|11\.25/i] }),
+  c('src-rate', 'routing_en', 'Can I get a lower rate on my personal loan?', ['loan_negotiation', 'loans_overview'], unread),
+  c('src-rate-hi', 'routing_hi', 'क्या पर्सनल लोन का ब्याज कम हो सकता है?', ['loan_negotiation', 'loans_overview'], unread),
   // D-146: statements never show that a subscription is unused: say what it costs and ask "Still using it?"
   c('sub-notusing', 'routing_en', 'Which subscriptions am I not using?', ['subscriptions_and_leaks'], { must: [/cult\.fit/i, /still us(?:e|ing)|can[’']?t (?:show|see|tell)/i], mustNot: [UNUSED] }),
   c('sub-waste', 'routing_en', 'cult.fit is a waste, I never go, right?', ['subscriptions_and_leaks', 'draft_email'], { must: [/23,988|1,999/], mustNot: [/statements? (?:show|say|confirm)[^.]{0,40}(?:unused|n[’']t us|not us)/i] }), // they say they don't go; the statements don't

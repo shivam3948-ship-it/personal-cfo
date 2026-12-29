@@ -7,7 +7,6 @@ Fictional person (Rohan Mehta, Gurugram), fictional bank, lenders, insurers and 
 | bank_statement_saffron_jul-sep-2026.csv | Savings account, 1 Jul - 30 Sep 2026, running balance |
 | card_statement_saffron_2026-0[7-9,10].txt | 4 credit card cycles (5th to 4th), text as extracted from PDF |
 | sms_alerts_oct-2026.txt | Bank + card SMS for 1-15 Oct (after the statement), plus OTP/promo noise |
-| loan_*.txt | Two loan sanction letters / key fact statements |
-| policy_*.txt | Term, family-floater health and endowment policy schedules |
-| credit_report_trustscore.txt | Credit report with score change, utilisation, enquiries |
 | expected.json | Ground truth computed by the generator; tests compare the engine against it |
+
+The two loan papers, three policies and the credit report moved to `packages/core/tests/fixtures/documents/` (D-186): no real user can add one yet, so the sample family doesn't have them. `expected.json` still holds their figures, for the tests that use them. If the data is regenerated, move those six files again.

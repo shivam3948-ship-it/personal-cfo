@@ -181,7 +181,7 @@ describe('Today in Hindi', async () => {
 
   it('bharat: key lines, numbers unchanged, the Hindi disclaimer', () => {
     const t = readable(run({ name: '', props: {} }, 'bharat', sample));
-    for (const line of ['Rohan, आपका पैसा ठीक है', 'रोज़ ₹50 अपने आप बचाएँ', 'जल्द आ रहा है', '₹8,58,754', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
+    for (const line of ['Rohan, आपका पैसा ठीक है', 'रोज़ ₹50 अपने आप बचाएँ', 'जल्द आ रहा है', '₹14,20,048', 'लोन अभी इसमें नहीं गिने हैं', '₹36,343', 'आज', 'होम', 'मुनीम से पूछें']) expect(t).toContain(line);
     const ask = readable(run({ name: '', props: {}, steps: [on('fix')] }, 'bharat', sample));
     for (const line of ['साल के ₹23,988', 'अभी भी इस्तेमाल करते हैं?', 'नहीं, बंद करना है']) expect(ask).toContain(line);
     expect(readable(run({ name: '', props: {}, steps: [tap((V) => V.openWhy())] }, 'bharat', sample))).toContain('सिर्फ़ जानकारी के लिए है, निवेश सलाह नहीं।');

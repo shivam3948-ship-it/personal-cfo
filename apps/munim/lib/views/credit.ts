@@ -67,13 +67,12 @@ export function buildCredit(ds: Dataset, _s?: unknown, today?: string) {
   // - there is no bank balance, or more than one bank account (latestBankBalance is their total, and a bill is paid from one of them);
   // - the balance is older than the statements' last date (what left the bank in between is not subtracted);
   // - the window has passed (the expected salary date is behind the phone's date, or the 21 days are over);
-  // - an EMI is only seen leaving the bank (no loan paper): cashflowCheck does not count those, on any date;
-  // - a card bill or EMI listed above inside the window is not one the engine counted.
+  // - a card bill or EMI listed above inside the window is not one the engine counted. EMIs seen only in the bank are counted since D-186, so they no longer hide the line.
   const banks = new Set([...ds.accounts.filter((a) => a.kind === 'bank').map((a) => a.id), ...ds.txns.filter((t) => t.account.startsWith('bank:')).map((t) => t.account)]).size;
   const counted = ahead.every((d) => cf.dues.some((u) => u.kind === d.kind && u.date === d.date && u.amount === d.amount));
   const open = cf.nextSalary ? !!payday : now <= until;
   const A = (p: number) => inr(p, 'auto');
-  const cover = cf.balance !== null && cf.balanceAfterDues !== null && banks === 1 && cf.balanceDate === c.asOf && open && c.seenEmis.length === 0 && ahead.length > 0 && counted ? (() => {
+  const cover = cf.balance !== null && cf.balanceAfterDues !== null && banks === 1 && cf.balanceDate === c.asOf && open && ahead.length > 0 && counted ? (() => {
     const ok = cf.balanceAfterDues! >= 0, stale = cf.balanceDate! !== now, n = cf.dues.length;
     // whole rupees in the sentence; the math below it keeps the paise, so its three lines add up exactly
     const g = Math.abs(cf.balanceAfterDues!), bal = inr(cf.balance!), gap = g < 100 ? A(g) : inr(g), bd = dm(cf.balanceDate!), bdHi = dmHi(cf.balanceDate!);

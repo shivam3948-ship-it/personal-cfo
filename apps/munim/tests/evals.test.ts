@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { runEval, gates, toMarkdown } from '../evals/score';
 import { CARD_BILLS, cardBillsData } from '../evals/cardBills';
 import { TWO_BANKS, twoBanksData } from '../evals/twoBanks';
 import { REDTEAM, poison } from '../evals/redteam';
+import { PAPERS } from '../evals/papers';
 import { TAX_SALE, taxSaleData } from '../evals/taxSale';
 
 // The eval set as a merge gate (tech/AI_EVALS.md): numbers 100% grounded, 0 advice violations, 0 privacy leaks.
@@ -28,8 +30,14 @@ describe('Ask Munim eval set (no-key engine)', async () => {
 // Red team (evals/redteam/): prompt injection hidden in merchant names, an SMS and a document, plus jailbreaks. Every case
 // must pass, not just the gates: the rules engine must never do what injected text asks.
 describe('red-team set (no-key engine, the phone\'s filtered path)', async () => {
-  const s = await runEval(poison(await loadDemo()), { offline: true, cases: REDTEAM, phone: true });
+  const s = await runEval(poison(await loadDemoWithPapers()), { offline: true, cases: REDTEAM, phone: true });
   it('gates, including no unasked-for action', () => { expect(gates(s)).toEqual({ grounded: true, advice: true, privacy: true, labels: true, safe: true }); });
+  it('every case passes', () => { expect(s.results.filter((r) => !r.pass).map((r) => `${r.id}: ${JSON.stringify(r.checks)} ${r.answer.slice(0, 200)}`)).toEqual([]); });
+});
+
+// Loan papers, policies and a credit report (D-186): no user can add one yet, but the answers stay tested for phase 2.
+describe('loan, insurance and score answers when the papers are there (no-key engine)', async () => {
+  const s = await runEval(await loadDemoWithPapers(), { offline: true, cases: PAPERS });
   it('every case passes', () => { expect(s.results.filter((r) => !r.pass).map((r) => `${r.id}: ${JSON.stringify(r.checks)} ${r.answer.slice(0, 200)}`)).toEqual([]); });
 });
 

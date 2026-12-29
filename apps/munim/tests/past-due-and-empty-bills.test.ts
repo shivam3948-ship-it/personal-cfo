@@ -1,5 +1,6 @@
 // D-135: a card bill past its date that Munim can't see was paid is never "₹0 owed", and the rules answer about bills reads as a
 // sentence with only a card statement. The sample family's card, cut down; no real rows.
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -34,12 +35,12 @@ describe('Credit: a past-due bill Munim can’t see was paid (D-135)', () => {
     expect(show(ds, '2027-01-10', 'bharat')).toContain(`आप पर कुल उधार ${amount}, अगर अब तक नहीं भरा इस कार्ड बिल की आख़िरी तारीख़ निकल चुकी है।`);
     for (const v of ['standard', 'bharat'] as const) expect(show(ds, '2027-01-10', v, 'parts')).not.toMatch(/₹0(?![\d,])/);
   });
-  it('with loans, the total stays what is certain and the bill is said beside it', async () => {
-    const ds = await loadDemo(), late = '2027-01-10', c = creditPicture(ds, late);
+  it('with loan papers, the total stays what is certain and the bill is said beside it', async () => {
+    const ds = await loadDemoWithPapers(), late = '2027-01-10', c = creditPicture(ds, late);
     expect(c.owe.total).toBe(c.owe.loans); expect(show(ds, late)).toContain(`${R0(c.owe.total)} Plus ${R0(c.owe.unconfirmed.amount)} if you haven’t paid 1 card bill past its due date.`);
   });
   it('the sheet beside loans says the bill too, never ₹0 on card bills', async () => {
-    const ds = await loadDemo(), late = '2027-01-10', o = creditPicture(ds, late).owe;
+    const ds = await loadDemoWithPapers(), late = '2027-01-10', o = creditPicture(ds, late).owe;
     expect(show(ds, late, 'standard', 'parts')).toContain(`${R0(o.unconfirmed.amount)} on card bills, if not paid yet · ${R0(o.loans)} on loans`);
     expect(show(ds, late, 'bharat', 'parts')).not.toMatch(/₹0(?![\d,])/);
   });

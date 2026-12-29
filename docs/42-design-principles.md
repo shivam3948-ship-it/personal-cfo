@@ -307,3 +307,6 @@ Spends' main screen no longer offers to save; Home's auto-save card does. (A cat
 
 ## Money in one company, then the pair (D-184, 29 Dec)
 The overlap tile leads with rupees in a named company, not with "56% same stocks", because an amount in a company people know needs no explaining. The most alike pair comes next, and up to five pairs wait behind a tap. Funds Munim couldn't read are named under it. Principles: *progressive disclosure* (Nielsen Norman Group's term, named) and *visibility of system status* (Nielsen's usability heuristic 1, named). "Company first" is our label. The cost: the tile answers "how much is in one company?" before "do my funds overlap?". Not tested with savers.
+
+## The sample and your own data are the same screen (D-186, 29 Dec; replaces the insurance sheet of D-150)
+The sample family has no credit score, loan balance or cover gap, because no one can add those papers yet. Where they stood, the sample says "Not checked yet", in the same words and place as on your own data, and a total names what it leaves out ("Loans aren't counted in this yet"). Principles: *visibility of system status* (Nielsen's usability heuristic 1, named) and "no inference without evidence" (the owner's rule, our label). The cost: the demo shows less. Not tested with savers.

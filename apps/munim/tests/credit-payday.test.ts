@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { emptyDataset, type Dataset, type Txn } from '@core/types';
 import { finalise } from '@core/ingest/finalise';
 import { creditPicture } from '@core/finance/credit';
@@ -50,8 +51,8 @@ const upi = (o: { balance: number; emi?: boolean; cardDue?: string; after?: Txn[
 };
 
 describe('Credit tab: dates up to payday', () => {
-  it('sample family: the salary date sits among the dues, and the cover line and its math are cashflowCheck’s figures', async () => {
-    const ds = await loadDemo(); const cf = cashflowCheck(ds); const c = creditPicture(ds); const v = cr(ds);
+  it('with loan papers and a report: the salary date sits among the dues, and the cover line and its math are cashflowCheck’s figures', async () => {
+    const ds = await loadDemoWithPapers(); const cf = cashflowCheck(ds); const c = creditPicture(ds); const v = cr(ds);
     expect(cf.nextSalary).toBe('2026-11-01'); expect(v.payday?.iso).toBe(cf.nextSalary);
     const cv = v.cover!;
     expect(cv.ok).toBe(true);
@@ -78,8 +79,8 @@ describe('Credit tab: dates up to payday', () => {
     for (const u of cf.dues) expect(math).toContain(`${u.title} ${A(u.amount)}`);
   });
 
-  it('sample family in Hindi: the same figures, and none of the English lines', async () => {
-    const ds = await loadDemo(); const cv = cr(ds).cover!;
+  it('the same family in Hindi: the same figures, and none of the English lines', async () => {
+    const ds = await loadDemoWithPapers(); const cv = cr(ds).cover!;
     const hi = render(buildCredit(ds), 'bharat', 'math');
     for (const s of ['आगे क्या भरना है', 'आज · 15 अक्टूबर', 'लगभग 1 नवंबर · सैलरी आने की उम्मीद', cv.lineHi, 'हिसाब छिपाएँ', 'बैंक में (15 अक्टूबर)', 'सैलरी से पहले भरना है · 5 भुगतान', 'बचेंगे', 'कार्ड और लोन', '1 कार्ड · 2 लोन', '768 · 23 कम']) expect(hi).toContain(s);
     expect(cv.lineHi).toBe(`बैंक में ${cv.line.split(' ')[0]} हैं। सैलरी से पहले जो भरना है, वह सब इससे हो जाएगा ✓`);
@@ -89,7 +90,7 @@ describe('Credit tab: dates up to payday', () => {
   });
 
   it('the sheets: each card and loan keeps its words, one open at a time; the score keeps its three lines', async () => {
-    const ds = await loadDemo(); const c = creditPicture(ds);
+    const ds = await loadDemoWithPapers(); const c = creditPicture(ds);
     for (const v of ['standard', 'bharat'] as const) {
       const t = render(buildCredit(ds), v, 'parts');
       for (const l of c.loans) expect(t).toContain(l.lender);
@@ -101,6 +102,16 @@ describe('Credit tab: dates up to payday', () => {
     expect(en).toContain('₹12,601 a month'); expect(en).not.toContain('left · 29 EMIs'); // the loans are closed rows
     const score = render(buildCredit(ds), 'standard', 'score');
     for (const s of ['down 23 since the last report', 'Card use on the report: 28.5% of your limit', '2 new loan or card applications in 90 days']) expect(score).toContain(s);
+  });
+
+  it('the sample family as real users see it: EMIs from the bank, the same cover line, no balance, rate or score (D-186)', async () => {
+    const ds = await loadDemo(), cf = cashflowCheck(ds), papers = cashflowCheck(await loadDemoWithPapers()), cv = cr(ds).cover!;
+    expect([cf.duesTotal, cf.balanceAfterDues]).toEqual([papers.duesTotal, papers.balanceAfterDues]); expect(cf.dues.some((u) => u.amount === 1018100)).toBe(true);
+    expect(cv.ok).toBe(true); expect(cv.items.reduce((a, i) => a + paise(i.amount), 0)).toBe(paise(cv.total)); expect(paise(cv.bank) - paise(cv.total)).toBe(paise(cv.left));
+    const en = render(buildCredit(ds)) + render(buildCredit(ds), 'standard', 'parts'), hi = render(buildCredit(ds), 'bharat') + render(buildCredit(ds), 'bharat', 'parts');
+    for (const s of ['~20 Oct · Orbit Finserv', '~5 Nov · Kestrel Auto Finance', cv.line, 'EMIs: ₹22,782 a month', 'Plus 2 loans whose balance Munim can’t see yet', '1 card · 2 other EMIs', 'EMI seen in your bank statement', 'Your credit report']) expect(en).toContain(s);
+    for (const s of [cv.lineHi, 'हर महीने ₹22,782', 'और 2 लोन जिनकी बाक़ी रक़म अभी नहीं दिखती', '1 कार्ड · 2 और EMI']) expect(hi).toContain(s);
+    for (const t of [en, hi]) expect(t).not.toMatch(/768|13\.5%|EMIs left|₹0(?![\d,])|NaN|undefined|null/);
   });
 
   it('irregular income, UPI-heavy: no salary marker; the line is the engine’s 21-day check, dated', () => {
@@ -134,19 +145,19 @@ describe('Credit tab: dates up to payday', () => {
     expect(render(buildCredit(ds), 'bharat', 'math')).not.toContain('पड़ेंगे');
   });
 
-  it('an EMI only seen leaving the bank is not in the engine’s check, so there is no cover line rather than a wrong one', () => {
+  it('an EMI only seen leaving the bank is counted in the engine’s check, so the cover line is there and includes it (D-186)', () => {
     const ds = upi({ balance: 930000, emi: true }); const cf = cashflowCheck(ds); const c = creditPicture(ds, '2026-10-22'); const v = cr(ds, '2026-10-22');
     expect(c.seenEmis.length).toBe(1);
     expect(c.due.some((d) => d.approx && d.date === '2026-11-03')).toBe(true); // drawn on the dates, inside the 21 days
-    expect(cf.dues.some((u) => u.amount === 215000)).toBe(false); // but not counted by cashflowCheck
-    expect(v.cover).toBeNull();
+    expect(cf.dues.map((u) => u.amount)).toEqual([215000, 420000]); // and counted: before D-186 it was drawn but left out of the sum
+    expect(v.cover!.ok).toBe(true); expect([v.cover!.total, v.cover!.left]).toEqual(['−₹6,350', '₹2,950']); // 2,150 + 4,200; 9,300 − 6,350
     const en = render(buildCredit(ds, undefined, '2026-10-22'));
-    expect(en).toContain('~3 Nov'); expect(en).not.toContain('covers everything'); expect(en).not.toContain('Show the math');
+    expect(en).toContain('~3 Nov'); expect(en).toContain('covers everything due by 10 Nov'); expect(en).toContain('Show the math');
     expect(en).toContain('1 card · 1 other EMI'); expect(en).toContain('Plus 1 loan whose balance Munim can’t see yet');
     expect(render(buildCredit(ds, undefined, '2026-10-22'), 'standard', 'parts')).toContain('EMI seen in your bank statement');
-    // once its day has passed the EMI rolls to next month and off the window, but it still left the bank inside it: still no line (review, 10 Dec)
+    // once its day has passed the EMI rolls to next month and off the drawn dates, but it still left the bank inside the window: still counted
     const rolled = cr(upi({ balance: 500000, emi: true }), '2026-11-04');
-    expect(rolled.due.some((d) => d.iso === '2026-12-03')).toBe(true); expect(rolled.cover).toBeNull();
+    expect(rolled.due.some((d) => d.iso === '2026-12-03')).toBe(true); expect(rolled.cover).toMatchObject({ ok: false, left: '₹1,350' }); // 5,000 − 6,350
   });
 
   it('no line when the balance is not the whole, current picture: a second bank account, or statements that run past the bank’s last day', () => {

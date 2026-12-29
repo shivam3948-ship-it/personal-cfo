@@ -2,20 +2,21 @@
  "Today": {
   "M0": {
    "card": "₹36,343",
-   "total": "₹8,58,754",
+   "total": "₹14,20,048",
    "inv": "₹12,78,285",
    "bank": "₹1,41,764",
-   "loans": "−₹5,61,294",
+   "loans": "₹0",
+   "emis": 2,
    "gain": "₹4,31,285"
   },
-  "ESS": 79897,
+  "ESS": 83414,
   "BUF": {
    "saved": 141764,
-   "target": 79897
+   "target": 83414
   },
   "EMG": {
    "saved": 270726,
-   "target": 479384
+   "target": 500484
   },
   "NAME": "Rohan",
   "SUB": {
@@ -1036,7 +1037,7 @@
  "Invest": {
   "ESSM": {
    "Jul": {
-    "Fixed costs": 5656533,
+    "Fixed costs": 7268200,
     "Family support": 1000000,
     "Groceries": 511800,
     "Utilities": 214000,
@@ -1044,7 +1045,7 @@
     "Fuel": 237700
    },
    "Aug": {
-    "Fixed costs": 5656533,
+    "Fixed costs": 5378200,
     "Family support": 1000000,
     "Groceries": 560800,
     "Utilities": 286000,
@@ -1052,7 +1053,7 @@
     "Fuel": 617600
    },
    "Sep": {
-    "Fixed costs": 5656533,
+    "Fixed costs": 5378200,
     "Family support": 1000000,
     "Groceries": 446400,
     "Utilities": 241000,
@@ -1065,14 +1066,14 @@
    "bank": 14176365,
    "debtFunds": 12896200,
    "have": 27072565,
-   "essentialsPerMonth": 7989733,
-   "target": 47938398,
-   "gap": 20865833,
-   "months": 3.4
+   "essentialsPerMonth": 8341400,
+   "target": 50048400,
+   "gap": 22975835,
+   "months": 3.2
   },
   "BUF": {
    "saved": 14176365,
-   "target": 7989733,
+   "target": 8341400,
    "full": true
   },
   "PF": {
@@ -1145,12 +1146,6 @@
    "sipGaps": 0,
    "sells": 0,
    "since": "Jan 2021"
-  },
-  "INCOME_M": 14500000,
-  "TERM_COVER": 1000000000,
-  "ENDOW": {
-   "irrLo": 0.48,
-   "irrHi": 4.6
   },
   "SAVED_WITH_MUNIM": 0,
   "XRS": {

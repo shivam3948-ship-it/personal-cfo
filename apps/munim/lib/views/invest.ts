@@ -5,8 +5,7 @@ import path from 'node:path';
 import type { Dataset } from '@core/types';
 import { DATA_DIR, samplePortfolio } from '@core/demo';
 import { latestBankBalance } from '@core/finance/picture';
-import { essentialsByMonth, monthlyIncome } from '@core/finance/essentials';
-import { policyView } from '@core/finance/insurance';
+import { essentialsByMonth } from '@core/finance/essentials';
 import { DISCLAIMER, type Session } from '../session';
 import { growthVsIndex, ownGrowth, type NavSeries } from '@core/portfolio/engine';
 import { pfFrom, xrayFrom, xrsFrom, gateXR } from './portfolioBlocks';
@@ -45,9 +44,6 @@ export const pfBlock = (ds: Dataset) => (ds.portfolio ? pfFrom(ds.portfolio) : n
 export const buildXrayBlocks = (ds: Dataset) => (ds.portfolio ? xrayFrom(ds.portfolio, sampleHoldings(), 'synthetic sample holdings') : null);
 
 export function buildInvest(ds: Dataset, s: Mode = SAMPLE) {
-  const term = ds.policies.find((q) => q.kind === 'term');
-  const endow = ds.policies.find((q) => q.kind === 'endowment' || q.kind === 'ulip');
-  const irr = endow ? policyView(endow, ds.portfolio?.asOf ?? '2026-10-15').projectedReturnPct?.map((r) => r.irr) ?? [] : [];
   const xr = buildXrayBlocks(ds);
   return {
     ESSM: essentialsByMonth(ds),
@@ -55,9 +51,6 @@ export function buildInvest(ds: Dataset, s: Mode = SAMPLE) {
     BANK_ASOF: latestBankBalance(ds)?.date || null, // the safety net is bank money: its "ready by" month counts from the bank statement
     ...moneyPathPaise(ds), // EF and BUF: the emergency fund and starter buffer, from the engine (D-112); the screen only formats them
     PF: pfBlock(ds),
-    INCOME_M: monthlyIncome(ds),
-    TERM_COVER: term?.sumAssured ?? 0,
-    ENDOW: irr.length ? { irrLo: Math.min(...irr), irrHi: Math.max(...irr) } : null,
     SAVED_WITH_MUNIM: 0, // the savings pot: nothing saved through Munim in the sample (no pot data yet)
     XRS: xr ? xrsFrom(xr) : null,
     NIFTY: niftyBlock(ds), // the sample family's (D-111); yours comes from lib/local/patch.ts

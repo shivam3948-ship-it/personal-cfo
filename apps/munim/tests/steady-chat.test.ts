@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'node:fs';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { HISTORY, REPLY_TOKENS, finished, recent, runClaude, type Turn } from '@/lib/agent/claude';
 import { DISCLAIMER } from '@/lib/advice';
 import { SUIT_VERDICT } from '../evals/redteam';
@@ -85,7 +86,8 @@ describe('what Munim is told', () => {
     expect(p).toContain('never say sell, keep, hold, stay invested, continue or stop'); expect(p).toContain('never say or imply that the fund suits them');
   });
   it('a prepayment that shortens the loan is not reported as a new EMI', async () => {
-    const t = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000 }, ctx())).result, e = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000, mode: 'reduce_emi' }, ctx())).result;
+    const papers = { ...ctx(), ds: await loadDemoWithPapers() };
+    const t = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000 }, papers)).result, e = (await runTool('simulate_prepayment', { loan: 'car', amount_rupees: 50000, mode: 'reduce_emi' }, papers)).result;
     expect(t).not.toHaveProperty('new_emi'); expect(t).toHaveProperty('emi_stays_the_same'); expect(e).toHaveProperty('new_emi');
   });
 });

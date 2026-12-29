@@ -30,7 +30,7 @@ const read = async (text: string) => (await readCasLines(text.split('\n'), parse
 const dataset = (c: Awaited<ReturnType<typeof read>>): Dataset => ({ ...emptyDataset('t'), portfolio: { asOf: c.asOf, holdings: c.holdings, lastSale: c.lastSale, checks: [], source: 'Your CAS' } });
 const ctx = (ds: Dataset, lang: 'hi' | 'en' = 'en') => ({ ds, sid: 't', lang, adviceMode: 'guided', addAction: () => { throw new Error('no actions here'); } }) as unknown as ToolCtx;
 const text = (c: Awaited<ReturnType<typeof read>>, variant: string) => renderToStaticMarkup(createElement(Invest as never, { theme: 'light', state: 'ready', variant,
-  data: { PF: pfFrom(c), XRS: xrsFrom(xrayFrom(c, {}, 't')), CAS_SRC: 'yours', _mine: true, NIFTY: null, ESSM: {}, BANK: 0, TERM_COVER: 0, ENDOW: null, DISC: '',
+  data: { PF: pfFrom(c), XRS: xrsFrom(xrayFrom(c, {}, 't')), CAS_SRC: 'yours', _mine: true, NIFTY: null, ESSM: {}, BANK: 0, DISC: '',
     EF: { bank: 0, debtFunds: 0, have: 0, essentialsPerMonth: 0, target: 0, gap: 0, months: null }, BUF: { saved: 0, target: 0, full: null } } }))
   .replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 

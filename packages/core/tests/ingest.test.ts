@@ -7,11 +7,11 @@ import { bankCsvToTxns } from '@core/ingest/csv';
 import { jsonToTxns } from '@core/ingest/json';
 import { dedupe, ingest } from '@core/ingest';
 import { demoFiles } from '@core/demo';
-import { demo, expected } from './helpers';
+import { demo, demoWithPapers, expected } from './helpers';
 
 describe('demo dataset ingestion', () => {
-  it('every file parses with rules and every check passes', async () => {
-    const ds = await demo();
+  it('every file parses with rules and every check passes, the papers kept for the readers included', async () => {
+    const ds = await demoWithPapers();
     const failed = ds.log.flatMap((l) => (l.ok ? [] : [`${l.file}: ${l.summary}`]));
     expect(failed).toEqual([]);
     expect(ds.log.every((l) => l.parser === 'rule')).toBe(true);

@@ -4,6 +4,8 @@ import type { Dataset } from '@core/types';
 import type { Session } from '../session';
 import { inr } from '@core/money';
 import { moneyPathRupees } from './moneyPath';
+import { creditPicture } from '@core/finance/credit';
+import { cashflowCheck } from '@core/finance/picture';
 import { portfolioView } from '@core/portfolio/engine';
 import { buildHome } from './home';
 import { subCard, type TodayMine } from './todayMine';
@@ -15,8 +17,9 @@ export function buildToday(ds: Dataset, s: Pick<Session, 'kind' | 'memberLabel' 
   const mp = moneyPathRupees(ds);
   return {
     M0: {
-      card: home.top.find((t) => t.id === 'due')?.amount ?? '₹0',
+      card: inr(Math.max(0, ...cashflowCheck(ds).dues.filter((u) => u.kind === 'card').map((u) => u.amount))), // the card's own bill, not the largest payment due: EMIs count as dues too (D-186)
       total: nw?.total.text ?? '₹0', inv: nw?.investments.text ?? '₹0', bank: nw?.bank.text ?? '₹0', loans: nw?.loans.text ?? '₹0',
+      emis: creditPicture(ds).seenEmis.length,                 // loans seen only as EMIs: their balance isn't in net worth, and the card says so (D-186)
       gain: pv ? inr(pv.value - pv.cost) : '₹0',
     },
     ESS: mp.ESS,                                              // the design works in whole rupees

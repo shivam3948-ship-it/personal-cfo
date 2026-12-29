@@ -25,6 +25,9 @@ export const CARD_BILLS = 'Card bills';
  *  yearly premium happens to land in doesn't inflate the average. */
 export const monthlyPremiums = (ds: Dataset): Paise => sum(ds.policies.map((p) => Math.round(annualPremium(p) / 12)));
 
+/** Said only when a policy gives its premium; without one, a premium counts in the month it left the bank (D-186). */
+const spread = (ds: Dataset) => (ds.policies.length ? '; yearly premiums spread over 12 months' : '');
+
 /** Essentials by complete month ("Jul" → group → paise). Insurance uses the spread premiums when policy documents exist,
  *  otherwise what the statement shows. */
 export function essentialsByMonth(ds: Dataset): Record<string, Record<string, Paise>> {
@@ -68,7 +71,7 @@ export function starterBuffer(ds: Dataset, targetMonths = 1): StarterBuffer {
   const saved = latestBankBalance(ds)?.balance ?? 0, target = perMonth * targetMonths;
   return {
     saved, target, gap: Math.max(0, target - saved), full: target ? saved >= target : null, essentialsPerMonth: perMonth, targetMonths,
-    basis: `bank balance against ${targetMonths} month(s) of essentials, averaged over ${months} complete month(s); yearly premiums spread over 12 months`,
+    basis: `bank balance against ${targetMonths} month(s) of essentials, averaged over ${months} complete month(s)${spread(ds)}`,
   };
 }
 
@@ -84,7 +87,7 @@ export function safetyNet(ds: Dataset, targetMonths = 6): EmergencyFund {
   return {
     bank, debtFunds, leftOut, have, essentialsPerMonth: perMonth, target, gap: Math.max(0, target - have), targetMonths,
     months: perMonth ? Math.round((have / perMonth) * 10) / 10 : null,
-    basis: `bank balance + debt/liquid funds ÷ average essentials over ${months} complete month(s); yearly premiums spread over 12 months`,
+    basis: `bank balance + debt/liquid funds ÷ average essentials over ${months} complete month(s)${spread(ds)}`,
   };
 }
 

@@ -14,6 +14,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadDemo } from '@core/demo';
+import { loadDemoWithPapers } from '../../../packages/core/tests/helpers';
 import { MODEL } from '@core/llm';
 import { runEval, gates, toMarkdown, type Scorecard } from '../evals/score';
 import { CASES } from '../evals/cases';
@@ -40,7 +41,7 @@ const pctl = (xs: number[], p: number) => { const s = [...xs].sort((a, b) => a -
 describe.skipIf(!live)(`Ask Munim eval set, live Claude (${MODEL})`, () => {
   let s: Scorecard;
   beforeAll(async () => {
-    s = await runEval(twoBanks ? twoBanksData() : bills ? cardBillsData() : moneyIn ? moneyInData() : taxSale ? taxSaleData(await loadDemo()) : red ? poison(await loadDemo()) : await loadDemo(), { offline: false, cases, phone: red });
+    s = await runEval(twoBanks ? twoBanksData() : bills ? cardBillsData() : moneyIn ? moneyInData() : taxSale ? taxSaleData(await loadDemo()) : red ? poison(await loadDemoWithPapers()) : await loadDemo(), { offline: false, cases, phone: red });
     const ms = s.results.map((r) => r.ms);
     const latency = `\n\n**Latency per case (all turns, server side):** p50 ${(pctl(ms, 50) / 1000).toFixed(1)} s · p90 ${(pctl(ms, 90) / 1000).toFixed(1)} s · model ${MODEL} · fell back to rules: ${s.results.filter((r) => r.fellBack).length}\n`;
     const priced = s.results.filter((r) => typeof r.uinr === 'number'), cost = `\n**Cost at list prices, before tax:** ₹${(priced.reduce((a, r) => a + (r.uinr ?? 0), 0) / 1_000_000).toFixed(2)} for ${priced.length} of ${s.n} cases\n`;

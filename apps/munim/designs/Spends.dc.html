@@ -534,13 +534,11 @@ class Component extends DCLogic {
     var files = META.files ? META.files.map(function (f) { return hi ? { name: f.nameHi || f.name, what: f.whatHi || f.what, check: f.checkHi || f.check } : f; }) : hi ? [
       { name: 'बैंक स्टेटमेंट ••4521 · 1 जुलाई–30 सितंबर', what: '133 लेन-देन', check: '✓ हर लाइन पर बैलेंस मिला · ओपनिंग + जमा − निकासी = क्लोज़िंग' },
       { name: 'क्रेडिट कार्ड ••9012 · 4 स्टेटमेंट', what: 'जुलाई–अक्टूबर बिल', check: '✓ हर बिल का कुल बकाया मिला' },
-      { name: 'बैंक SMS · 1–15 अक्टूबर', what: '30 लेन-देन (3 OTP/प्रोमो छोड़े)', check: '✓ स्टेटमेंट के क्लोज़िंग बैलेंस से आगे मिलता है' },
-      { name: 'सभी दस्तावेज़ आपस में', what: 'लोन, पॉलिसी, क्रेडिट रिपोर्ट', check: '✓ 11/11 क्रॉस-चेक पास' } ]
+      { name: 'बैंक SMS · 1–15 अक्टूबर', what: '30 लेन-देन (3 OTP/प्रोमो छोड़े)', check: '✓ स्टेटमेंट के क्लोज़िंग बैलेंस से आगे मिलता है' } ]
     : [
       { name: 'Bank statement ••4521 · 1 Jul–30 Sep', what: '133 transactions', check: '✓ Balance matches on every line · opening + credits − debits = closing' },
       { name: 'Credit card ••9012 · 4 statements', what: 'Jul–Oct bills', check: '✓ Each bill’s total due matches' },
-      { name: 'Bank SMS alerts · 1–15 Oct', what: '30 transactions (3 OTP/promo skipped)', check: '✓ Continues from the statement’s closing balance' },
-      { name: 'All documents together', what: 'Loans, policies, credit report', check: '✓ 11 of 11 cross-checks pass' } ];
+      { name: 'Bank SMS alerts · 1–15 Oct', what: '30 transactions (3 OTP/promo skipped)', check: '✓ Continues from the statement’s closing balance' } ];
     Object.assign(HI_CAT, { 'Groceries': 'किराना', 'Electronics': 'इलेक्ट्रॉनिक्स', 'Travel': 'ट्रैवल', 'Fees & charges': 'बैंक चार्ज', 'Education': 'पढ़ाई' });
     var CATPAGE = { 'Food delivery': 'CategoryFood.dc.html', 'Dining': 'CategoryDining.dc.html', 'Quick commerce': 'CategoryQuick.dc.html', 'Shopping': 'CategoryShopping.dc.html', 'Cabs': 'CategoryCabs.dc.html', 'Fuel': 'CategoryFuel.dc.html', 'Utilities': 'CategoryUtilities.dc.html', 'Mobile & internet': 'CategoryMobile.dc.html', 'Cash withdrawal': 'CategoryCash.dc.html', 'Fitness': 'CategoryFitness.dc.html' };
     var catsSorted = Object.keys(catMap).filter(function (k) { return catMap[k] > 0; }).sort(function (a, b) { return catMap[b] - catMap[a]; });

@@ -30,7 +30,7 @@ describe('Invest on your own data shows none of the sample family’s own text',
   const Invest = (await import('@/screens/Invest')).default;
   const demo = await loadDemo();
   const SAMPLE_ONLY = ['Orbit', 'Tarang', 'Suraksha', 'Bharosa', 'father', 'Father', 'Term cover is', 'टर्म कवर', 'पिताजी', 'already invest', 'पहले से हर महीने'];
-  const mine = { ...buildInvest(demo, { adviceMode: 'guided' }), CAS_SRC: 'yours', TERM_COVER: 0, ENDOW: null };
+  const mine = { ...buildInvest(demo, { adviceMode: 'guided' }), CAS_SRC: 'yours' };
   for (const open of ['none', 'plan', 'path', 'cover', 'cas', 'holdings']) for (const variant of ['en', 'bharat']) {
     it(`sheet ${open}, ${variant}`, () => {
       const html = renderToStaticMarkup(createElement(Invest as never, { theme: 'light', data: mine, state: 'ready', open, variant }));
@@ -38,14 +38,13 @@ describe('Invest on your own data shows none of the sample family’s own text',
     });
   }
 });
-describe('the same check catches the sample text on the sample family (so it would catch a leak)', async () => {
+describe('since D-186 the sample family itself shows none of it either', async () => {
   const { createElement } = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { buildInvest } = await import('@/lib/views/invest');
   const Invest = (await import('@/screens/Invest')).default;
-  it('sample: the cover sheet names its policy, the plan sheet its loan', async () => {
+  it('sample: no sheet names a policy or a loan its statements don’t show', async () => {
     const data = buildInvest(await loadDemo());
-    expect(renderToStaticMarkup(createElement(Invest as never, { theme: 'light', data, state: 'ready', open: 'cover' }))).toContain('Suraksha'); // Tarang is one tap in since D-150
-    expect(renderToStaticMarkup(createElement(Invest as never, { theme: 'light', data, state: 'ready', open: 'plan' }))).toContain('Orbit');
+    for (const open of ['none', 'plan', 'path', 'cover']) expect(renderToStaticMarkup(createElement(Invest as never, { theme: 'light', data, state: 'ready', open })), open).not.toMatch(/Suraksha|Tarang|Bharosa|Orbit/);
   });
 });
