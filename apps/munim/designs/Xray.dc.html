@@ -121,14 +121,23 @@ button{font:inherit;color:inherit}
         <sc-for list="{{r.panels}}" as="q" hint-placeholder-count="0">
           <div style="grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px var(--hair)">
             <b style="font-size: 14px; font-weight: 600">{{q.head}}</b>
-            <sc-for list="{{q.list}}" as="i" hint-placeholder-count="0"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="min-width: 0">{{i.l}}</span><b style="flex: none; font-weight: 600; color: {{i.ink}}">{{i.v}}</b></div></sc-for>
-            <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="0"><div style="font-size: 13px"><div style="display: flex; justify-content: space-between; gap: 8px"><span style="min-width: 0">{{b.l}}</span><b style="flex: none; font-weight: 600">{{b.v}}</b></div><div aria-hidden="true" style="margin-top: 3px; height: 8px; background: var(--tint); border-radius: 4px"><span style="display: block; height: 8px; width: {{b.w}}; border-radius: 4px; background: {{b.fill}}"></span></div></div></sc-for>
+            <sc-if value="{{q.hasSub}}" hint-placeholder-val="{{ false }}"><span style="margin-top: -6px; font-size: 13px; color: var(--muted)">{{q.sub}}</span></sc-if>
+            <sc-for list="{{q.list}}" as="i" hint-placeholder-count="0"><div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px"><span style="min-width: 0">{{i.l}}</span><b style="flex: none; font-weight: 600; color: {{i.ink}}">{{i.v}}<sc-if value="{{i.hasPct}}" hint-placeholder-val="{{ false }}"><span style="display: inline-block; min-width: 52px; text-align: right; color: var(--ink2)">{{i.pct}}</span></sc-if></b></div></sc-for>
             <sc-for list="{{q.opts}}" as="o" hint-placeholder-count="0">
               <div style="display: grid; gap: 1px; padding: 9px 12px; border-radius: 14px; background: {{o.bg}}; box-shadow: {{o.ring}}">
                 <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline"><b style="font-size: 14px; font-weight: 600">{{o.t}}</b><span style="flex: none; font-size: 13px; font-weight: 700; color: var(--ink2)">{{o.badge}}</span></div>
                 <span style="font-size: 13px; color: var(--ink2)">{{o.d}}</span>
               </div>
             </sc-for>
+            <sc-if value="{{q.hasPairs}}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)">
+                <b style="font-size: 14px; font-weight: 600">{{q.pairHead}}</b>
+                <sc-for list="{{q.pairs}}" as="p" hint-placeholder-count="0"><div style="font-size: 14px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="min-width: 0">{{p.l}}</span><b style="flex: none; font-weight: 600">{{p.v}}</b></div><div aria-hidden="true" style="margin-top: 4px; height: 8px; background: var(--tint); border-radius: 4px"><span style="display: block; height: 8px; width: {{p.w}}; border-radius: 4px; background: var(--btn)"></span></div></div></sc-for>
+                <span style="font-size: 14px">{{q.pairLine}}</span>
+                <sc-if value="{{q.hasMore}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{q.togglePairs}}" aria-expanded="{{q.pairsOpen}}" style="justify-self: start; min-height: 44px; margin: -8px 0 -10px; padding: 0; border: 0; background: none; color: var(--link); font-size: 14px; font-weight: 600; cursor: pointer">{{q.more}}</button></sc-if>
+              </div>
+              <sc-if value="{{q.hasUnread}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: var(--muted)">{{q.unread}}</span></sc-if>
+            </sc-if>
             <span style="font-size: 13px; color: var(--muted)">{{q.note}}</span>
             <a href="Voice.dc.html" style="justify-self: start; min-height: 44px; margin-bottom: -10px; display: inline-flex; align-items: center; text-decoration: none; font-size: 14px; font-weight: 600; color: var(--link)">{{c.askThis}}</a>
             <sc-if value="{{q.hasPlan}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{openPlan}}" aria-haspopup="dialog" style="justify-self: start; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--btn); color: var(--on-btn); font-size: 14px; font-weight: 600; cursor: pointer">{{seePlan}}</button></sc-if>
@@ -197,7 +206,7 @@ button{font:inherit;color:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"history":{"editor":"enum","options":["none","preview"],"default":"none"},"open":{"editor":"enum","options":["none","plan","details"],"default":"none"},"variant":{"editor":"enum","options":["standard","bharat"],"default":"standard"},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { plan: undefined, opened: undefined, folded: false, allFunds: false, toast: false }; }
+  constructor(props) { super(props); this.state = { plan: undefined, opened: undefined, folded: false, allPairs: false, allFunds: false, toast: false }; }
   renderVals() {
     var s = this.state, self = this;
     var R = function (p) { return '₹' + Math.round(p / 100).toLocaleString('en-IN'); };
@@ -237,7 +246,7 @@ class Component extends DCLogic {
       funds: [['Kestrel Flexi Cap', 'Regular', 'Flexi cap', 'equity', 55624980, 16, '2021-01-05', 10, 21.0189, 500625], ['Teak ELSS Tax Saver', 'Regular', 'ELSS', 'equity', 27897843, 14.3, '2021-03-10', 10, 21.0805, 251081],
         ['Banyan Nifty 50 Index', 'Direct', 'Index', 'equity', 22165405, 13.2, '2022-04-05', 10, 14.265, 0], ['Lotus Short Duration', 'Direct', 'Debt', 'debt', 12896200, 10, '2024-02-12', 10, 12.8962, 0], ['Monsoon Small Cap', 'Regular', 'Small cap', 'equity', 9244022, 7.2, '2023-06-05', 10, 11.6857, 83196]] };
     var XR = {"regular": {"rows": [{"fund": "Kestrel Flexi Cap", "stValue": 6105438}, {"fund": "Monsoon Small Cap", "stValue": 2509421}, {"fund": "Teak ELSS Tax Saver", "stValue": 0}], "feeTotal": 834902, "ltGainReg": 34351980, "taxIfSwitchAllLT": 2731498, "ltValueReg": 84151980, "feeOnLT": 757368, "paybackMonths": 43.3, "sipReg": 700000, "sipFeeFirstYr": 37800, "paybackYears": 3.6}, "harvest": {"exempt": 12500000, "used": 0, "left": 12500000, "ltGainAll": 39230207, "harvest": 12500000, "taxSavedLater": 1562500, "deadline": "2027-03-31", "daysLeft": 167, "combo": {"gain": 12481723, "value": 24281723, "lots": 26, "feeSavedYr": 218536, "funds": ["Kestrel Flexi Cap", "Monsoon Small Cap"], "futureTax": 1560215}}, "elss": {"fund": "Teak ELSS Tax Saver", "plan": "Regular", "freeValue": 27897843, "freeGain": 12897843, "lockedValue": 0}, "vsIndex": {"Monsoon Small Cap": {"covered": 41, "of": 41, "invested": 8200000, "fundValue": 9244020, "indexValue": 11037278, "diff": -1793258}}};   // xray_v2_numbers.py (FIFO lots, sample CAS)
-    var X3 = {"overlap": {"pairs": [["Banyan", "Teak", 45.0], ["Banyan", "Kestrel", 40.0], ["Kestrel", "Teak", 33.0], ["Banyan", "Monsoon", 0], ["Kestrel", "Monsoon", 0], ["Teak", "Monsoon", 0]], "top5": [["HDFC Bank", 10119578, 3], ["ICICI Bank", 8397733, 3], ["Reliance Industries", 6339179, 3], ["Infosys", 4728161, 3], ["Bharti Airtel", 4059377, 3]], "top5Paise": 33644028, "top5PctOfEquity": 29.3, "in3plus": ["Axis Bank", "Bharti Airtel", "HDFC Bank", "ICICI Bank", "Infosys", "Larsen & Toubro", "Reliance Industries"], "dupPaise": 9974432, "equityPaise": 114932250, "asOf": "Sep 2026 factsheets (synthetic sample)"}, "fd": {"rate": 7.0, "invested": 84700000, "fdValue": 103919504, "actual": 127828450, "extra": 23908946}, "did": {"months": 3, "movedPaise": 24281723, "feeSavedSoFar": 54634, "futureTax": 1560215, "sipDirect": 2100000}};   // xray_v3_numbers.py: overlap (synthetic sample holdings), FD at 7%, did-it-work preview
+    var X3 = {"overlap": {"pairs": [["Banyan Nifty 50 Index", "Teak ELSS Tax Saver", 45], ["Kestrel Flexi Cap", "Banyan Nifty 50 Index", 40], ["Kestrel Flexi Cap", "Teak ELSS Tax Saver", 33], ["Kestrel Flexi Cap", "Monsoon Small Cap", 0], ["Banyan Nifty 50 Index", "Monsoon Small Cap", 0], ["Monsoon Small Cap", "Teak ELSS Tax Saver", 0]], "top5": [["HDFC Bank", 10119578, 3, 8.8], ["ICICI Bank", 8397733, 3, 7.3], ["Reliance Industries", 6339179, 3, 5.5], ["Infosys", 4728161, 3, 4.1], ["Bharti Airtel", 4059377, 3, 3.5]], "top5Paise": 33644028, "top5PctOfEquity": 29.3, "in3plus": ["Axis Bank", "Bharti Airtel", "HDFC Bank", "ICICI Bank", "Infosys", "Larsen & Toubro", "Reliance Industries"], "equityPaise": 114932250, "checked": 4, "unread": [], "asOf": "Sep 2026 factsheets (synthetic sample)", "dates": []}, "fd": {"rate": 7.0, "invested": 84700000, "fdValue": 103919504, "actual": 127828450, "extra": 23908946}, "did": {"months": 3, "movedPaise": 24281723, "feeSavedSoFar": 54634, "futureTax": 1560215, "sipDirect": 2100000}};   // xray_v3_numbers.py: overlap (synthetic sample holdings), FD at 7%, did-it-work preview
     var MODE = 'demo';   // advice mode from the server: only advised shows the named-fund plan (D-051); everyone else gets facts and categories
     var DISC = 'Test build on sample data. For education only, not investment advice.';   // the mode's disclaimer, from the server
     var CAS_SRC = 'sample';   // whose CAS: 'sample' (the demo family) or 'yours' (read on this phone)
@@ -254,11 +263,10 @@ class Component extends DCLogic {
     var MISS = MISSING || [];
     var opened = s.opened !== undefined ? s.opened : ((this.props.open ?? 'none') === 'details' ? { harvest: 1, direct: 1, overlap: 1, samecat: 1, elss: 1, index: 1, bench: 1 } : (this.props.open ?? 'none') === 'plan' ? { harvest: 1, direct: 1 } : {});
     var opt = function (t, d, badge, best) { return { t: t, d: d, badge: badge, bg: best ? 'var(--tint)' : 'var(--card)', ring: best ? 'inset 0 0 0 1.5px var(--btn)' : 'inset 0 0 0 1px var(--hair)' }; };
-    var bar = function (l, v, max, fill, label) { return { l: l, v: label || R(v), w: Math.round(v / max * 100) + '%', fill: fill }; };
-    var pairMax = 100, top = (O.pairs || []).filter(function (p) { return p[2] > 0; })[0] || null;
+    var top = (O.pairs || []).filter(function (p) { return p[2] > 0; })[0] || null;
     // one tile per finding, only when its data is there (same conditions as the Invest summary count): a picture, a number, a few
     // words. Tapping opens one panel under it (D-167).
-    var specs = [], li = function (l, v, ink) { return { l: l, v: v, ink: ink || 'var(--ink)' }; };
+    var specs = [], li = function (l, v, ink) { return { l: l, v: v, ink: ink || 'var(--ink)', hasPct: false, pct: '' }; };
     var usedUnknown = H.usedKnown === false; // units sold this financial year (or a CAS saved before sales were read): how much of the limit is used isn't known
     var unread = H.usedWhy === 'unread', NOTYET = T('Not checked yet', 'अभी जाँचा नहीं');
     if (G.feeTotal > 0) { var regs = PF.funds.filter(function (f) { return f[1] === 'Regular'; });
@@ -277,22 +285,37 @@ class Component extends DCLogic {
         note: T('For equity funds and shares together, held over a year. Munim can’t see your shares. Above the limit: 12.5% tax, plus cess.', 'एक साल से ज़्यादा रखे इक्विटी फ़ंड और शेयर, दोनों मिलाकर। मुनीम आपके शेयर नहीं देख सकता। लिमिट से ऊपर: 12.5% टैक्स और सेस।'),
         hasPlan: named && C.lots > 0 && !usedUnknown });
     var isSample = /sample/i.test(O.asOf || '');
-    if (top) specs.push({ id: 'overlap', kind: 'same', v: top[2] + '%', t: T('Same stocks', 'एक जैसे शेयर'), s: top[0] + ' + ' + top[1], head: T('Stocks in common', 'एक जैसे शेयर'),
-        bars: O.pairs.filter(function (p) { return p[2] > 0; }).map(function (p) { return bar(p[0] + ' + ' + p[1], p[2], pairMax, p[2] >= 40 ? 'var(--warn)' : 'var(--btn)', p[2] + '%'); }),
-        note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : T('From each fund’s monthly portfolio disclosure.', 'हर फ़ंड की हर महीने जारी होने वाली होल्डिंग लिस्ट से।') });
+    // fund overlap (D-184): your money in one company across the funds Munim could read, then the two funds most alike; the other
+    // close pairs are behind a tap, five at most. Funds it couldn't read are named, never guessed.
+    var UN = O.unread || [], HG = O.hedged || [];
+    var unseen = [UN.length ? NOTYET + ': ' + UN.join(', ') + '.' : '', HG.length ? T('Left out: ' + HG.join(', ') + '. Hedging would make the amounts look too high.', 'शामिल नहीं: ' + HG.join(', ') + '। हेजिंग की वजह से रक़म असल से ज़्यादा दिखती।') : ''].filter(Boolean).join(' ');
+    if (top) { var big1 = O.top5[0], nOk = O.checked, close = O.pairs.filter(function (p) { return p[2] > 0; }), five = close.slice(0, 5), allP = !!s.allPairs && five.length > 1;
+      var day = function (iso) { return Number(iso.slice(8, 10)) + ' ' + (hi ? MONHI : MON)[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4); }, ds = O.dates || [];
+      var per = top[2] < 1 ? T('Less than ₹1', '₹1 से कम') : '₹' + Math.round(top[2]);
+      specs.push({ id: 'overlap', kind: 'same', v: R(big1[1]), t: T('In ' + big1[0], big1[0] + ' में'), s: T(big1[3] + '% of your ' + nOk + ' checked funds', 'आपके जाँचे गए ' + nOk + ' फ़ंड का ' + big1[3] + '%'),
+        head: T('Your money in one company', 'एक ही कंपनी में आपका पैसा'), sub: T('Share of your ' + R(O.equityPaise) + ' in the ' + nOk + ' funds checked', 'जाँचे गए ' + nOk + ' फ़ंड में आपके ' + R(O.equityPaise) + ' का हिस्सा'),
+        list: O.top5.slice(0, 3).map(function (c) { return Object.assign(li(c[0], R(c[1])), { hasPct: true, pct: c[3] + '%' }); }),
+        hasPairs: true, pairHead: T('Most alike', 'सबसे ज़्यादा मिलते-जुलते'),
+        pairs: (allP ? five : [top]).map(function (p) { return { l: p[0] + ' + ' + p[1], v: allP ? (p[2] < 1 ? '<1' : Math.round(p[2])) + '%' : '', w: p[2] + '%' }; }),
+        pairLine: allP ? T('Share of the two funds that is in the same stocks.', 'दोनों फ़ंड का कितना हिस्सा एक जैसे शेयरों में है।') : T(per + ' of every ₹100 is in the same stocks.', 'दोनों फ़ंड के हर ₹100 में से ' + per + ' एक जैसे शेयरों में ' + (top[2] < 1 ? 'है।' : 'हैं।')),
+        hasMore: five.length > 1, pairsOpen: allP, more: allP ? T('Show less', 'कम दिखाएँ') : close.length > 5 ? T('See the top 5 pairs', 'सबसे मिलती 5 जोड़ियाँ देखें') : close.length < O.pairs.length ? T('See ' + five.length + ' pairs', five.length + ' जोड़ियाँ देखें') : T('See all ' + five.length + ' pairs', 'सभी ' + five.length + ' जोड़ियाँ देखें'),
+        togglePairs: function () { self.setState({ allPairs: !allP }); },
+        hasUnread: !!unseen, unread: unseen,
+        note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : ds.length > 1 ? T('From each fund’s portfolio, ' + day(ds[0]) + ' to ' + day(ds[ds.length - 1]) + '.', 'हर फ़ंड की होल्डिंग लिस्ट से, ' + day(ds[0]) + ' से ' + day(ds[ds.length - 1]) + ' तक।') : T('From each fund’s portfolio of ' + day(ds[0]) + '.', 'हर फ़ंड की ' + day(ds[0]) + ' की होल्डिंग लिस्ट से।') }); }
     // same kind of fund (3 Nov): a stand-in for overlap when the funds' own holdings aren't known; every kind is on the tile, not only the first
     var SC = (X3 && X3.sameCat) || [], HI_KIND = { 'Flexi cap': 'फ़्लेक्सी कैप', 'Large cap': 'लार्ज कैप', 'Mid cap': 'मिड कैप', 'Small cap': 'स्मॉल कैप', 'ELSS': 'ELSS', 'Multi cap': 'मल्टी कैप' };
     var kindN = function (c) { return c.funds.length + ' ' + (hi ? (HI_KIND[c.category] || HI_FCAT[c.category] || c.category) : c.category === 'ELSS' ? 'ELSS' : c.category.toLowerCase()); };
     if (!top && SC.length) specs.push({ id: 'samecat', kind: 'same', v: R(sum(SC.map(function (c) { return c.value; }))), t: T('In similar funds', 'एक जैसे फ़ंड में'), s: SC.map(kindN).join(' · '), head: T('Funds of the same kind', 'एक ही तरह के फ़ंड'),
         list: SC.map(function (c) { return li(c.funds.join(' + '), R(c.value)); }),
-        note: T('They often own the same companies. Munim can’t see their stocks yet.', 'इनमें अक्सर एक जैसी कंपनियाँ होती हैं। मुनीम अभी इनके शेयर नहीं देख सकता।') });
+        note: !O.checked ? T('They often own the same companies. Munim can’t see their stocks yet.', 'इनमें अक्सर एक जैसी कंपनियाँ होती हैं। मुनीम अभी इनके शेयर नहीं देख सकता।')
+          : [O.checked > 1 ? T('No shared company in the ' + O.checked + ' funds checked.', 'जाँचे गए ' + O.checked + ' फ़ंड में कोई कंपनी एक जैसी नहीं।') : T('Only 1 fund checked, so nothing to compare it with.', 'सिर्फ़ 1 फ़ंड जाँचा गया, इसलिए तुलना नहीं हो सकी।'), unseen].filter(Boolean).join(' ') });
     var EA = XR.elssAll || (E ? [E] : []), eFree = sum(EA.map(function (e) { return e.freeValue; })), eLock = sum(EA.map(function (e) { return e.lockedValue; }));
     if (eFree > 0) specs.push({ id: 'elss', kind: 'lock', v: R(eFree), t: T('Tax saver unlocked', 'टैक्स-सेवर खुला'), s: eLock > 0 ? T(R(eLock) + ' still locked', R(eLock) + ' अभी लॉक') : T('3 years over', '3 साल पूरे'), head: T('ELSS: each instalment locks for 3 years', 'ELSS: हर किस्त 3 साल लॉक'),
         list: [].concat.apply([], EA.map(function (e) { return [].concat(e.freeValue > 0 ? [li(e.fund, T(R(e.freeValue) + ' open', R(e.freeValue) + ' खुला'))] : [], e.lockedValue > 0 ? [li(e.fund, T(R(e.lockedValue) + ' locked', R(e.lockedValue) + ' लॉक'), 'var(--muted)')] : []); })),
         note: T('Open units can be sold any time; there is no deadline. Gains can be taxed when sold.', 'खुली यूनिट कभी भी बेची जा सकती हैं; कोई आख़िरी तारीख़ नहीं। बेचने पर फ़ायदे पर टैक्स लग सकता है।') });
     var someLeft = MISS.length > 0 || PF.left > 0; // funds not in the numbers: the CAS starts part-way through, or they didn't add up
     var tiles = specs.map(function (c, i) { var op = !!opened[c.id];
-      return Object.assign({ list: [], bars: [], opts: [], note: '', hasPlan: false, isFee: c.kind === 'fee', isTax: c.kind === 'tax', isSame: c.kind === 'same', isLock: c.kind === 'lock',
+      return Object.assign({ list: [], opts: [], note: '', sub: '', hasSub: !!c.sub, hasPairs: false, pairs: [], hasMore: false, hasUnread: false, hasPlan: false, isFee: c.kind === 'fee', isTax: c.kind === 'tax', isSame: c.kind === 'same', isLock: c.kind === 'lock',
         open: op, rot: op ? 'rotate(180deg)' : 'none', ring: op ? '0 0 0 2px var(--btn)' : '0 0 0 1px var(--hair)', span: i === specs.length - 1 && i % 2 === 0 ? '1 / -1' : 'auto', size: c.v === NOTYET ? '16px' : '20px',
         dash: usedUnknown ? '6 5' : Math.round(H.left / H.exempt * 1005) / 10 + ' 101', ringInk: usedUnknown ? 'var(--muted)' : 'var(--btn)',
         toggle: function () { var o = {}; if (!op) o[c.id] = 1; self.setState({ opened: o }); } }, c); }); // one open at a time

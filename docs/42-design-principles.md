@@ -304,3 +304,6 @@ When no Regular plan is found, the X-ray says so in one quiet line instead of on
 
 ## One main place to save (D-183, 28 Dec)
 Spends' main screen no longer offers to save; Home's auto-save card does. (A category well above its usual still offers to set aside what you skip.) Spends answers where the money went, and "below your usual pace" now sits right on top of the graph that shows it. Principles: *aesthetic and minimalist design* (Nielsen's usability heuristic 8, named) and *proximity* (a Gestalt principle, named). "One main place to save" is our label. The cost: Spends no longer turns a cheaper month into an amount to save. Not tested with savers.
+
+## Money in one company, then the pair (D-184, 29 Dec)
+The overlap tile leads with rupees in a named company, not with "56% same stocks", because an amount in a company people know needs no explaining. The most alike pair comes next, and up to five pairs wait behind a tap. Funds Munim couldn't read are named under it. Principles: *progressive disclosure* (Nielsen Norman Group's term, named) and *visibility of system status* (Nielsen's usability heuristic 1, named). "Company first" is our label. The cost: the tile answers "how much is in one company?" before "do my funds overlap?". Not tested with savers.

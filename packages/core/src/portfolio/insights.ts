@@ -1,6 +1,8 @@
 // Portfolio x-ray insights (docs/42 · X-ray v3): each one a rupee figure, a next step and, where there is one, a deadline.
 // Lot-level (FIFO) maths on the CAS's own transactions. Category level only: plan type, tax, timing, overlap. Never "buy fund X".
 // ⚠ Tax rules are today's (equity LTCG 12.5% above ₹1.25 lakh a year after 12 months; STCG 20%). Verify for each FY before launch.
+import { fundKey, fundLabel } from './fundName';
+import type { FundLookup } from './fundBook';
 import type { Paise } from '../types';
 import type { Holding } from './cas';
 import { TER_GAP_ESTIMATE, gapFor, shortName } from './engine';
@@ -113,24 +115,35 @@ export function xrayInsights(holdings: Holding[], asOf: string, lastSale?: LastS
   };
 }
 
-/** Fund overlap: share of each pair's portfolio in the same stocks (Σ min weight), and your rupees in each stock across funds. */
-export function overlap(holdings: Holding[], weights: Record<string, Record<string, number>>) {
-  const eq = holdings.filter((h) => weights[shortName(h.scheme)]);
-  const label = (h: Holding) => shortName(h.scheme).split(' ')[0];
+/** Fund overlap: share of each pair's portfolio in the same stocks (Σ min weight), and your rupees in each company across funds.
+ *  `weights`: fund short name → company → % of the fund, or a lookup into the public list (fromBook). `names`: company id → name.
+ *  Direct and Regular plans of one fund are one portfolio, so they count as one fund (D-184). A fund that isn't in `weights`
+ *  is named in `unread`, never guessed, or in `hedged` when it was left out on purpose; arbitrage funds are in neither. */
+export function overlap(holdings: Holding[], weights: Record<string, Record<string, number>> | FundLookup, names: Record<string, string> = {}) {
+  const find: FundLookup = typeof weights === 'function' ? weights : (h) => { const id = shortName(h.scheme); return weights[id] ? { id, w: weights[id] } : null; };
+  const mine = new Map<string, { label: string; value: Paise; w: Record<string, number> }>(), unread = new Map<string, string>(), hedged = new Map<string, string>();
+  for (const h of holdings) {
+    if (h.value <= 0) continue;
+    const f = find(h), label = fundLabel(h.scheme);
+    if (f && f !== 'hedged') { const m = mine.get(f.id); if (m) m.value += h.value; else mine.set(f.id, { label, value: h.value, w: f.w }); }
+    else if (h.asset !== 'debt' && h.asset !== 'gold' && h.category !== 'Arbitrage') (f ? hedged : unread).set(fundKey(h.scheme), label);
+  }
+  const eq = [...mine.values()];
   const pairs: [string, string, number][] = [];
   for (let i = 0; i < eq.length; i++) for (let j = i + 1; j < eq.length; j++) {
-    const a = weights[shortName(eq[i].scheme)], b = weights[shortName(eq[j].scheme)];
-    pairs.push([label(eq[i]), label(eq[j]), Math.round(sum(Object.keys(a).filter((s) => s in b).map((s) => Math.min(a[s], b[s]))) * 10) / 10]);
+    const a = eq[i].w, b = eq[j].w;
+    pairs.push([eq[i].label, eq[j].label, Math.round(sum(Object.keys(a).filter((s) => s in b).map((s) => Math.min(a[s], b[s]))) * 10) / 10]);
   }
   pairs.sort((x, y) => y[2] - x[2]);
   const expo = new Map<string, { paise: Paise; funds: number }>();
-  for (const h of eq) for (const [s, w] of Object.entries(weights[shortName(h.scheme)])) {
-    const e = expo.get(s) ?? { paise: 0, funds: 0 }; e.paise += Math.round((h.value * w) / 100); e.funds++; expo.set(s, e);
+  for (const { value, w: of } of eq) for (const [s, w] of Object.entries(of)) {
+    const e = expo.get(s) ?? { paise: 0, funds: 0 }; e.paise += Math.round((value * w) / 100); e.funds++; expo.set(s, e);
   }
   const top5 = [...expo].sort((a, b) => b[1].paise - a[1].paise).slice(0, 5);
-  const equity = sum(eq.map((h) => h.value)), top5Paise = sum(top5.map(([, e]) => e.paise));
-  return { pairs, top5: top5.map(([s, e]) => [s, e.paise, e.funds] as [string, Paise, number]), top5Paise, top5PctOfEquity: equity ? Math.round((top5Paise / equity) * 1000) / 10 : 0,
-    in3plus: [...expo].filter(([, e]) => e.funds >= 3).map(([s]) => s).sort(), equityPaise: equity };
+  const equity = sum(eq.map((e) => e.value)), top5Paise = sum(top5.map(([, e]) => e.paise));
+  const pct = (p: Paise) => (equity ? Math.round((p / equity) * 1000) / 10 : 0);
+  return { pairs, top5: top5.map(([s, e]) => [names[s] ?? s, e.paise, e.funds, pct(e.paise)] as [string, Paise, number, number]), top5Paise, top5PctOfEquity: pct(top5Paise),
+    in3plus: [...expo].filter(([, e]) => e.funds >= 3).map(([s]) => names[s] ?? s).sort(), equityPaise: equity, checked: eq.length, unread: [...unread.values()], hedged: [...hedged.values()] };
 }
 
 /** What an FD would be worth today on the same purchase dates and amounts (compounded yearly at `rate`, before tax). */

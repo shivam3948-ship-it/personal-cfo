@@ -15,11 +15,12 @@ import { buildTodayMine, dateLineHi, dmTextHi, fixHi } from '@/lib/views/todayMi
 import { getProfile } from './profile';
 import { emptyDataset } from '@core/types';
 import { ownGrowth, vsBenchmarks } from '@core/portfolio/engine';
+import { fromBook, type FundBook } from '@core/portfolio/fundBook';
 import { latestBankBalance, leaks } from '@core/finance/picture';
 import { essentialsByMonth, monthlyIncome } from '@core/finance/essentials';
 import { moneyPathPaise } from '@/lib/views/moneyPath';
 // Fold your on-phone CAS into the Invest and X-ray view models, in the browser, with the same code the server uses for the
-// sample family. Overlap needs each fund's holdings, which we don't have for real funds yet (D-OPEN-3), so that card hides.
+// sample family. Overlap uses the public list of what each fund holds (D-184); without it, the same-kind card stands in.
 
 type View = Record<string, unknown>;
 export async function withMyCasInvest(v: View): Promise<View> {
@@ -30,14 +31,19 @@ export async function withMyCasInvest(v: View): Promise<View> {
   // the emergency fund counts your bank balance and your CAS's liquid, debt and arbitrage funds together, exactly as Today
   // and Ask do (D-112): one dataset holding both, through the same engine functions
   const both = { ...(ds ?? emptyDataset('Your statements')), ...(c ? { portfolio: { asOf: c.asOf, holdings: c.holdings, checks: [], source: 'Your CAS' } } : {}) };
-  const series = c ? await benchSeries() : {};
+  const [series, x] = c ? await Promise.all([benchSeries(), myXray(c)]) : [{} as Series, null] as const;
   return { ...v, ...ownMode(v), ...(ds ? { ESSM: essentialsByMonth(ds), BANK: bank?.balance ?? 0, BANK_ASOF: bank?.date || null, INCOME_M: monthlyIncome(ds) } : {}), ...moneyPathPaise(both),
-    ...(c ? { PF: pfFrom(c), XRS: xrsFrom(xrayFrom(c, {}, 'no fund holdings yet'), vsBenchmarks(c.holdings, series, c.asOf).rows.length), MISSING: c.midway ?? [] } : {}), CAS_SRC: 'yours', ...growthMine(c, series), _mine: true };
+    ...(c && x ? { PF: pfFrom(c), XRS: xrsFrom(x, vsBenchmarks(c.holdings, series, c.asOf).rows.length), MISSING: c.midway ?? [] } : {}), CAS_SRC: 'yours', ...growthMine(c, series), _mine: true };
 }
 type Series = Parameters<typeof vsBenchmarks>[1];
 /** Public index NAVs from the server; the request says nothing about you, and your funds never leave the phone. */
 let bench: Promise<Series> | null = null; // 200 KB of prices: once a visit, unless it failed
 const benchSeries = (): Promise<Series> => (bench ??= fetch('/api/benchmarks').then((r) => r.json()).then((j) => { if (!j.series) throw new Error('no prices'); return j.series as Series; })).catch(() => { bench = null; return {}; });
+/** What each fund holds: one public list, the same for every phone, so the request says nothing about which funds are yours. */
+let book: Promise<FundBook | null> | null = null;
+const fundBook = (): Promise<FundBook | null> => (book ??= fetch('/api/holdings').then((r) => r.json()).then((j) => { if (!Array.isArray(j?.book?.funds)) throw new Error('no list'); return j.book as FundBook; })).catch(() => { book = null; return null; });
+type Cas = NonNullable<Awaited<ReturnType<typeof loadCas>>>;
+const myXray = async (c: Cas) => { const b = fromBook(c.holdings, await fundBook()); return xrayFrom(c, b.find, 'fund houses', b.names, b.dates); };
 /** Your growth chart (D-156), worked out on this phone from your CAS: its points, or why it can't be drawn yet. */
 export function growthMine(c: Awaited<ReturnType<typeof loadCas>>, series: Series): View {
   if (!c) return { NIFTY: null };
@@ -46,9 +52,8 @@ export function growthMine(c: Awaited<ReturnType<typeof loadCas>>, series: Serie
 }
 export async function withMyCasXray(v: View): Promise<View> {
   const c = await loadCas(); if (!c) return v;
-  const x = xrayFrom(c, {}, 'no fund holdings yet');
-  // against its index: public index NAVs come from the server; your funds and dates never leave the phone
-  const series = await benchSeries();
+  // public index NAVs and the public list of fund holdings come from the server; your funds and dates never leave the phone
+  const [x, series] = await Promise.all([myXray(c), benchSeries()]);
   const own = ownMode(v);
   const XR = { ...gateXR(x.XR, own.MODE), bench: vsBenchmarks(c.holdings, series, c.asOf) };
   return { ...v, ...own, PF: { ...pfFrom(c), left: c.skipped?.length ?? 0 }, XR, X3: x.X3, CAS_SRC: 'yours', MISSING: c.midway ?? [], _mine: true };

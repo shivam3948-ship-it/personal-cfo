@@ -26,3 +26,8 @@ node_modules/
 .idea/
 .vscode/
 *.tsbuildinfo
+
+# fund houses' files and the finished list never go in this public repo (D-184)
+jobs/fund_holdings/*.json
+jobs/fund_holdings/**/*.xls*
+jobs/fund_holdings/**/*.zip

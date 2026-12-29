@@ -40,7 +40,7 @@ Evidence column key:
 ## Portfolio X-ray (owner, 2 Nov: "it should tell about fund overlap and any other analysis available from such reports")
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
-| Real fund overlap (shared stocks between your funds) | "Am I paying two fees for the same stocks?" | Direct: owner's own CAS shows no overlap card, because a CAS lists what you hold, not what each fund holds | Needs each scheme's monthly portfolio from every AMC (no central source; SEBI makes each AMC publish its own), a monthly refresh job and a holdings table sent to the phone: about 2–3 days. The X-ray's overlap card works today only on the sample family's made-up holdings. The primary user (D-054) holds no funds yet | After the first external share, if investors (the later stage, D-035) are the next segment |
+| ~~Real fund overlap (shared stocks between your funds)~~ | Built 29 Dec (D-184); finding each month's files is still by hand | | | |
 | ~~Same-category duplication~~ | Built 3 Nov (D-088) | | | |
 | Nominee missing, one scheme spread over several folios, small dormant holdings | Paperwork that bites later (claims, consolidation) | Owner's ask; the CAS prints these | About 1–2 h each | Next X-ray change |
 | ~~Nifty 50 comparison chart on your own data~~ (built 24 Dec from the CAS's own prices, D-156; each fund's daily prices stay parked) | See if your investments beat the market | Direct (owner asked) | Needs each held fund's NAV history on the phone; only the benchmark series exists server-side | Per-fund NAV history is fetched and tested end to end |

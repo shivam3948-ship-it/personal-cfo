@@ -1,0 +1,2 @@
+python-calamine
+openpyxl  # tests only: writes the made-up workbooks

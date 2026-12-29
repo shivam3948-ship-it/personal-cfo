@@ -1,4 +1,5 @@
 // Portfolio x-ray: value, cost, gain, XIRR (per fund and overall), asset mix, regular-plan share and an ESTIMATED extra cost.
+import { fundKey, fundLabel, shortName } from './fundName';
 import type { Paise } from '../types';
 import type { AssetClass, Flow, Holding } from './cas';
 
@@ -28,8 +29,7 @@ export interface PortfolioView {
 }
 
 const round1 = (x: number) => Math.round(x * 10) / 10;
-/** The name people see: no plan or option, and no old name ("(formerly …)", which CAS files print; same rule as fundName in cas.ts). */
-export const shortName = (scheme: string) => scheme.replace(/\s*\(\s*formerly[^)]*\)/gi, '').replace(/\s*-\s*(Direct|Regular)\b.*$/i, '').replace(/\s*\((G|Growth)\)\s*$/i, '').trim();
+export { shortName };
 
 /** Average monthly SIP over the last 3 months of purchases that repeat with the same amount (null if none). */
 function sipPerMonth(holdings: Holding[], asOf: string): Paise | null {
@@ -239,6 +239,7 @@ export function ownGrowth(holdings: Holding[], s: NavSeries, asOf: string): { po
 export function sameCategory(holdings: Holding[]): { category: string; funds: string[]; value: Paise }[] {
   const by = new Map<string, Holding[]>();
   for (const h of holdings) if (h.asset === 'equity' && h.value > 0 && !['Index', 'Other', 'Equity (other)', 'Sector / theme'].includes(h.category)) by.set(h.category, [...(by.get(h.category) ?? []), h]);
-  return [...by].filter(([, hs]) => hs.length >= 2).map(([category, hs]) => ({ category, funds: hs.map((h) => shortName(h.scheme).replace(/ Fund$/, '')), value: hs.reduce((a, h) => a + h.value, 0) }))
+  const names = (hs: Holding[]) => [...new Map(hs.map((h) => [fundKey(h.scheme), fundLabel(h.scheme)])).values()]; // Direct and Regular of one fund are one fund
+  return [...by].filter(([, hs]) => names(hs).length >= 2).map(([category, hs]) => ({ category, funds: names(hs), value: hs.reduce((a, h) => a + h.value, 0) }))
     .sort((a, b) => b.value - a.value);
 }

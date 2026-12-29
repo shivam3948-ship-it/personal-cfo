@@ -52,7 +52,7 @@ describe('x-ray insights match the Python reference', () => {
     const ds = await loadDemo();
     const w = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'demo-cas', 'sample_holdings_synthetic.json'), 'utf8')).funds;
     const o = overlap(ds.portfolio!.holdings, Object.fromEntries(Object.entries(w).map(([k, v]) => [k.replace(/ Fund$/, ' Fund'), v])) as never);
-    expect(o.pairs.slice(0, 3)).toEqual([['Banyan', 'Teak', 45], ['Kestrel', 'Banyan', 40], ['Kestrel', 'Teak', 33]]);
+    expect(o.pairs.slice(0, 3)).toEqual([['Banyan Nifty 50 Index', 'Teak ELSS Tax Saver', 45], ['Kestrel Flexi Cap', 'Banyan Nifty 50 Index', 40], ['Kestrel Flexi Cap', 'Teak ELSS Tax Saver', 33]]);
     expect(o.top5PctOfEquity).toBe(ref3.overlap.top5PctOfEquity);
     expect(o.in3plus).toEqual(ref3.overlap.in3plus);
   });
