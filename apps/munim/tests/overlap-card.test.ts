@@ -15,7 +15,7 @@ const companies = { A: 'Alpha Bank', B: 'Beta Motors', C: 'Gamma Soft', D: 'Delt
 const base = buildXray(await loadDemo(), { adviceMode: 'guided' }) as Record<string, unknown>;
 /** The card opened, with `allPairs` as after tapping the pairs button. */
 const card = (holdings: Holding[], funds: FundBook['funds'], variant = 'standard') => {
-  const b = fromBook(holdings, { v: 1, funds, companies }), x = xrayFrom({ asOf: '2026-12-15', holdings }, b.weights, 'fund houses', b.names, b.dates);
+  const b = fromBook(holdings, { v: 1, funds, companies }), x = xrayFrom({ asOf: '2026-12-15', holdings }, b.find, 'fund houses', b.names, b.dates);
   const html = renderToStaticMarkup(createElement(Xray as never, { theme: 'light', variant, open: 'details', data: { ...base, X3: x.X3, CAS_SRC: 'yours' } } as never));
   return { x, t: html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/\s+/g, ' ') };
 };
@@ -42,5 +42,10 @@ describe('overlap card', () => {
   it('without the list, the same-kind card stands in and no overlap is claimed', () => {
     const { t } = card([mine[0], mine[2]], []);
     expect(t).toContain('In similar funds'); expect(t).not.toMatch(/Most alike|in the same stocks/);
+  });
+  it('says what it found when the checked funds share nothing, and when only one was checked', () => {
+    const none = card(mine.slice(0, 2), [two[0], fund('Teak Large Cap Fund', '2026-11-30', { D: 50 })]); expect(none.x.X3.overlap.checked).toBe(2);
+    expect(none.t).toContain('No shared company in the 2 funds checked.'); expect(none.t).not.toContain('can’t see their stocks');
+    const one = card(mine, [two[0]]); expect(one.t).toContain('Only 1 fund checked, so nothing to compare it with. Not checked yet: Teak Large Cap, Mystery Flexi Cap.');
   });
 });

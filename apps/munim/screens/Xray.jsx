@@ -88,7 +88,9 @@ class Component extends DCLogic {
     var isSample = /sample/i.test(O.asOf || '');
     // fund overlap (D-184): your money in one company across the funds Munim could read, then the two funds most alike; the other
     // close pairs are behind a tap, five at most. Funds it couldn't read are named, never guessed.
-    if (top) { var big1 = O.top5[0], nOk = O.checked, close = O.pairs.filter(function (p) { return p[2] > 0; }), five = close.slice(0, 5), un = O.unread || [], allP = !!s.allPairs && five.length > 1;
+    var UN = O.unread || [], HG = O.hedged || [];
+    var unseen = [UN.length ? NOTYET + ': ' + UN.join(', ') + '.' : '', HG.length ? T('Left out: ' + HG.join(', ') + '. Hedging would make the amounts look too high.', 'शामिल नहीं: ' + HG.join(', ') + '। हेजिंग की वजह से रक़म असल से ज़्यादा दिखती।') : ''].filter(Boolean).join(' ');
+    if (top) { var big1 = O.top5[0], nOk = O.checked, close = O.pairs.filter(function (p) { return p[2] > 0; }), five = close.slice(0, 5), allP = !!s.allPairs && five.length > 1;
       var day = function (iso) { return Number(iso.slice(8, 10)) + ' ' + (hi ? MONHI : MON)[Number(iso.slice(5, 7)) - 1] + ' ' + iso.slice(0, 4); }, ds = O.dates || [];
       var per = top[2] < 1 ? T('Less than ₹1', '₹1 से कम') : '₹' + Math.round(top[2]);
       specs.push({ id: 'overlap', kind: 'same', v: R(big1[1]), t: T('In ' + big1[0], big1[0] + ' में'), s: T(big1[3] + '% of your ' + nOk + ' checked funds', 'आपके जाँचे गए ' + nOk + ' फ़ंड का ' + big1[3] + '%'),
@@ -97,16 +99,17 @@ class Component extends DCLogic {
         hasPairs: true, pairHead: T('Most alike', 'सबसे ज़्यादा मिलते-जुलते'),
         pairs: (allP ? five : [top]).map(function (p) { return { l: p[0] + ' + ' + p[1], v: allP ? (p[2] < 1 ? '<1' : Math.round(p[2])) + '%' : '', w: p[2] + '%' }; }),
         pairLine: allP ? T('Share of the two funds that is in the same stocks.', 'दोनों फ़ंड का कितना हिस्सा एक जैसे शेयरों में है।') : T(per + ' of every ₹100 is in the same stocks.', 'दोनों फ़ंड के हर ₹100 में से ' + per + ' एक जैसे शेयरों में ' + (top[2] < 1 ? 'है।' : 'हैं।')),
-        hasMore: five.length > 1, pairsOpen: allP, more: allP ? T('Show less', 'कम दिखाएँ') : close.length > 5 ? T('See the top 5 pairs', 'सबसे मिलती 5 जोड़ियाँ देखें') : T('See all ' + five.length + ' pairs', 'सभी ' + five.length + ' जोड़ियाँ देखें'),
+        hasMore: five.length > 1, pairsOpen: allP, more: allP ? T('Show less', 'कम दिखाएँ') : close.length > 5 ? T('See the top 5 pairs', 'सबसे मिलती 5 जोड़ियाँ देखें') : close.length < O.pairs.length ? T('See ' + five.length + ' pairs', five.length + ' जोड़ियाँ देखें') : T('See all ' + five.length + ' pairs', 'सभी ' + five.length + ' जोड़ियाँ देखें'),
         togglePairs: function () { self.setState({ allPairs: !allP }); },
-        hasUnread: un.length > 0, unread: NOTYET + ': ' + un.join(', '),
+        hasUnread: !!unseen, unread: unseen,
         note: isSample ? T('Made-up holdings, for the sample.', 'नमूने के लिए काल्पनिक होल्डिंग।') : ds.length > 1 ? T('From each fund’s portfolio, ' + day(ds[0]) + ' to ' + day(ds[ds.length - 1]) + '.', 'हर फ़ंड की होल्डिंग लिस्ट से, ' + day(ds[0]) + ' से ' + day(ds[ds.length - 1]) + ' तक।') : T('From each fund’s portfolio of ' + day(ds[0]) + '.', 'हर फ़ंड की ' + day(ds[0]) + ' की होल्डिंग लिस्ट से।') }); }
     // same kind of fund (3 Nov): a stand-in for overlap when the funds' own holdings aren't known; every kind is on the tile, not only the first
     var SC = (X3 && X3.sameCat) || [], HI_KIND = { 'Flexi cap': 'फ़्लेक्सी कैप', 'Large cap': 'लार्ज कैप', 'Mid cap': 'मिड कैप', 'Small cap': 'स्मॉल कैप', 'ELSS': 'ELSS', 'Multi cap': 'मल्टी कैप' };
     var kindN = function (c) { return c.funds.length + ' ' + (hi ? (HI_KIND[c.category] || HI_FCAT[c.category] || c.category) : c.category === 'ELSS' ? 'ELSS' : c.category.toLowerCase()); };
     if (!top && SC.length) specs.push({ id: 'samecat', kind: 'same', v: R(sum(SC.map(function (c) { return c.value; }))), t: T('In similar funds', 'एक जैसे फ़ंड में'), s: SC.map(kindN).join(' · '), head: T('Funds of the same kind', 'एक ही तरह के फ़ंड'),
         list: SC.map(function (c) { return li(c.funds.join(' + '), R(c.value)); }),
-        note: T('They often own the same companies. Munim can’t see their stocks yet.', 'इनमें अक्सर एक जैसी कंपनियाँ होती हैं। मुनीम अभी इनके शेयर नहीं देख सकता।') });
+        note: !O.checked ? T('They often own the same companies. Munim can’t see their stocks yet.', 'इनमें अक्सर एक जैसी कंपनियाँ होती हैं। मुनीम अभी इनके शेयर नहीं देख सकता।')
+          : [O.checked > 1 ? T('No shared company in the ' + O.checked + ' funds checked.', 'जाँचे गए ' + O.checked + ' फ़ंड में कोई कंपनी एक जैसी नहीं।') : T('Only 1 fund checked, so nothing to compare it with.', 'सिर्फ़ 1 फ़ंड जाँचा गया, इसलिए तुलना नहीं हो सकी।'), unseen].filter(Boolean).join(' ') });
     var EA = XR.elssAll || (E ? [E] : []), eFree = sum(EA.map(function (e) { return e.freeValue; })), eLock = sum(EA.map(function (e) { return e.lockedValue; }));
     if (eFree > 0) specs.push({ id: 'elss', kind: 'lock', v: R(eFree), t: T('Tax saver unlocked', 'टैक्स-सेवर खुला'), s: eLock > 0 ? T(R(eLock) + ' still locked', R(eLock) + ' अभी लॉक') : T('3 years over', '3 साल पूरे'), head: T('ELSS: each instalment locks for 3 years', 'ELSS: हर किस्त 3 साल लॉक'),
         list: [].concat.apply([], EA.map(function (e) { return [].concat(e.freeValue > 0 ? [li(e.fund, T(R(e.freeValue) + ' open', R(e.freeValue) + ' खुला'))] : [], e.lockedValue > 0 ? [li(e.fund, T(R(e.lockedValue) + ' locked', R(e.lockedValue) + ' लॉक'), 'var(--muted)')] : []); })),

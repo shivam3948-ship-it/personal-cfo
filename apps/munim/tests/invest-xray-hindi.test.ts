@@ -139,7 +139,7 @@ describe('Against its index and same kind of fund (3 Nov)', () => {
   it('same kind of fund shows when real overlap isn\'t known', () => {
     const data = buildXray(ds, { adviceMode: 'guided' });
     const X3 = data.X3 as { overlap: { pairs: unknown[]; top5: unknown[] }; sameCat: unknown };
-    const d2 = { ...data, X3: { ...X3, overlap: { ...X3.overlap, pairs: [], top5: [] }, sameCat: [{ category: 'ELSS', funds: ['A ELSS', 'B ELSS'], value: 30000000 }, { category: 'Flexi cap', funds: ['Kestrel Flexi Cap', 'Other Flexi Cap'], value: 70000000 }] } };
+    const d2 = { ...data, X3: { ...X3, overlap: { ...X3.overlap, pairs: [], top5: [], checked: 0 }, sameCat: [{ category: 'ELSS', funds: ['A ELSS', 'B ELSS'], value: 30000000 }, { category: 'Flexi cap', funds: ['Kestrel Flexi Cap', 'Other Flexi Cap'], value: 70000000 }] } };
     const x = text(render(Xray, { variant: 'standard', open: 'details', data: d2 }));
     for (const s of ['2 ELSS · 2 flexi cap', '₹10,00,000', 'A ELSS + B ELSS', 'Kestrel Flexi Cap + Other Flexi Cap', 'Munim can’t see their stocks yet']) expect(x).toContain(s); // every pair, not only the first
   });

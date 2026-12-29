@@ -39,6 +39,26 @@ def _is_weight(h):
     return re.search(r"%\s*(to|of)|to\s*(nav|net|aum)|% ?age", h)
 
 
+PLAN = "direct|regular|growth|plan|option|idcw|dividend|payout|reinvestment|cumulative|bonus|demat|non|daily|weekly|monthly|quarterly|yearly|annual|of|and"
+
+
+def fund_key(name):
+    """One spelling for a fund. The phone has the same rule (fundKey in packages/core/src/portfolio/fundName.ts)."""
+    keep = lambda m: f" {m[1]} " if re.search(r"\bplan\b", m[1]) and not re.match(r"\s*(formerly|erstwhile|ex\b)", m[1]) else " "
+    s = re.sub(r"\(([^)]*)\)?", keep, name.lower())
+    s = re.sub(r"\bprudential\b", "pru", s.replace("&", " and "))
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    while m := re.search(f" ({PLAN})$", s):
+        s = s[: m.start()]
+    s = re.sub(r" (direct|regular)( plan)?(?= )", "", s)
+    s = re.sub(r"\bfund of funds?\b", "fof", s)
+    return re.sub(r"\b(fund|scheme|the)\b", "", s).replace(" ", "")
+
+
+def old_names(name):
+    return [m.strip() for m in re.findall(r"\(\s*(?:formerly|erstwhile|ex\b)(?:\s+known\s+as)?\s*:?\s*([^)]+)\)?", name, re.I)]
+
+
 def portfolio_date(rows):
     """The 'as on' date above the table, whichever way it is written."""
     for r in rows:
@@ -63,7 +83,7 @@ def fund_name(rows):
             t = re.sub(r"^(monthly )?(portfolio|scheme name)( statement)?( of)?\s*:?\s*", "", _flat(c), flags=re.I)
             t = re.split(r"\s+(?:\d+ Days )?as (?:on|at)\b", t, flags=re.I)[0]
             t = re.split(r"[(\[]?\bAn? open", t, flags=re.I)[0]
-            t = re.sub(r"\(\s*(?!formerly|erstwhile|ex\b)[^)]*\)?", "", t, flags=re.I).strip(" -:(")
+            t = re.sub(r"\(\s*(?!formerly|erstwhile|ex\b|[^)]*\bplan\b)[^)]*\)?", "", t, flags=re.I).strip(" -:(")
             if len(t) > 110 or re.search(r"mutual fund$|limited|asset management|back to|index$|investment manager", t, re.I):
                 continue
             if re.search(r"\b(fund|fof|etf|scheme|plan|bees)\b", t, re.I) and len(t.split()) >= 2:
@@ -167,6 +187,8 @@ def read_sheet(rows):
         c = x["isin"]
         share = c and not NOT_A_SHARE.search(x["name"]) and ((c[:3] in ("INE", "IN9") and c[7:9] == "01") or not c.startswith("IN"))
         if share and not x["deriv"] and not x["arb"] and x["w"] > 0:
+            # one company, one id: a share's code changes after a split, and partly paid shares have their own
+            c = "INE" + c[3:7] if c.startswith("IN") else c
             weights[c] += x["w"] * scale
             out["names"][c] = x["company"]
     out["weights"] = {c: round(w, 2) for c, w in weights.items() if w >= 0.005}

@@ -20,7 +20,7 @@ from pathlib import Path
 
 from python_calamine import CalamineWorkbook
 
-from reader import read_sheet
+from reader import fund_key, old_names, read_sheet
 
 MIN_SHARES = 5  # % of the fund in shares; below it there is nothing to compare
 MAX_AGE_DAYS = 100  # a list older than this is dropped: better "Not checked yet" than a stale answer
@@ -64,36 +64,51 @@ def build(folder, previous=None, today=None):
     jobs = [(p.parent.name, n, d) for p in sorted(Path(folder).glob("*/*")) if re.search(r"\.(xlsx?|zip)$", p.name, re.I) for n, d in books(p)]
     with ProcessPoolExecutor() as ex:
         read = list(ex.map(read_file, jobs, chunksize=4))
-    funds, names, tally, dropped = {}, defaultdict(list), defaultdict(Counter), []
+    funds, names, tally, dropped, others = {}, defaultdict(list), defaultdict(Counter), [], {}  # funds and others by fund_key
     for house, sheets in read:
         for file, sheet, f in sheets:
             if f is None:
                 continue
-            if f["why"]:
+            why, key = f["why"], fund_key(f.get("name") or "")
+            if not why and sum(f["weights"].values()) < MIN_SHARES:
+                tally[house]["read"] += 1
+                others[key] = {"name": f["name"], "hedged": False}  # debt, gold or fund of funds: no shares to compare
+                continue
+            twin = funds.get(key)
+            if not why and twin and twin["asOf"] == f["asOf"] and twin["w"] != f["weights"]:
+                why = "two different portfolios under one name"
+            if not why and key in others and others[key].get("clash"):
+                why = "two different portfolios under one name"
+            if why:
                 tally[house]["left out"] += 1
-                dropped.append((house, f.get("name") or f"{file} {sheet}".strip(), f["why"]))
+                dropped.append((house, f.get("name") or f"{file} {sheet}".strip(), why))
+                if key:
+                    others[key] = {"name": f["name"], "hedged": why == "hedged", "clash": why.startswith("two")}
                 continue
             tally[house]["read"] += 1
-            if sum(f["weights"].values()) < MIN_SHARES:
-                continue  # debt, gold or fund of funds: no shares to compare
-            old = funds.get(f["name"])
-            if old and old["asOf"] >= f["asOf"]:
+            if twin and twin["asOf"] >= f["asOf"]:
                 continue
-            funds[f["name"]] = {"name": f["name"], "asOf": f["asOf"], "w": f["weights"]}
+            funds[key] = {"name": f["name"], "asOf": f["asOf"], "w": f["weights"]}
             for code, n in f["names"].items():
                 names[code].append(n)
-    kept = 0
-    refused = {n for _, n, why in dropped if why == "hedged"}  # read, and found unsuitable: last month's list doesn't stand in
+    clash = [k for k, o in others.items() if k in funds and (o.get("clash") or o["hedged"])]
+    for k in clash:
+        del funds[k]
+    kept, renamed = 0, {fund_key(o) for f in [*funds.values(), *others.values()] for o in old_names(f["name"])}
     for f in (previous or {}).get("funds", []):
-        if f["name"] not in funds and f["name"] not in refused and fresh(f["asOf"], today):
-            funds[f["name"]] = f
-            kept += 1
-            for code in f["w"]:
-                if code not in names and previous["companies"].get(code):
-                    names[code].append(previous["companies"][code])
-    funds = {n: f for n, f in funds.items() if fresh(f["asOf"], today)}
+        k = fund_key(f["name"])
+        # hedged, clashing or renamed funds were read this month, so last month's list doesn't stand in for them
+        if k in funds or k in renamed or (k in others and (others[k]["hedged"] or others[k].get("clash"))) or not fresh(f["asOf"], today):
+            continue
+        funds[k] = f
+        kept += 1
+        for code in f["w"]:
+            if code not in names and previous["companies"].get(code):
+                names[code].append(previous["companies"][code])
+    funds = {k: f for k, f in funds.items() if fresh(f["asOf"], today)}
     used = {c for f in funds.values() for c in f["w"]}
-    book = {"v": 1, "funds": sorted(funds.values(), key=lambda f: f["name"].lower()), "companies": {c: company(names[c]) or c for c in sorted(used)}}
+    book = {"v": 1, "funds": sorted(funds.values(), key=lambda f: f["name"].lower()), "companies": {c: company(names[c]) or c for c in sorted(used)},
+            "others": sorted(({"name": o["name"], "hedged": o["hedged"]} for k, o in others.items() if k not in funds), key=lambda o: o["name"].lower())}
     return book, {"tally": {h: dict(c) for h, c in tally.items()}, "dropped": dropped, "kept": kept}
 
 

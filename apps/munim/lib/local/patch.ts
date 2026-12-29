@@ -43,7 +43,7 @@ const benchSeries = (): Promise<Series> => (bench ??= fetch('/api/benchmarks').t
 let book: Promise<FundBook | null> | null = null;
 const fundBook = (): Promise<FundBook | null> => (book ??= fetch('/api/holdings').then((r) => r.json()).then((j) => { if (!Array.isArray(j?.book?.funds)) throw new Error('no list'); return j.book as FundBook; })).catch(() => { book = null; return null; });
 type Cas = NonNullable<Awaited<ReturnType<typeof loadCas>>>;
-const myXray = async (c: Cas) => { const b = fromBook(c.holdings, await fundBook()); return xrayFrom(c, b.weights, 'fund houses', b.names, b.dates); };
+const myXray = async (c: Cas) => { const b = fromBook(c.holdings, await fundBook()); return xrayFrom(c, b.find, 'fund houses', b.names, b.dates); };
 /** Your growth chart (D-156), worked out on this phone from your CAS: its points, or why it can't be drawn yet. */
 export function growthMine(c: Awaited<ReturnType<typeof loadCas>>, series: Series): View {
   if (!c) return { NIFTY: null };

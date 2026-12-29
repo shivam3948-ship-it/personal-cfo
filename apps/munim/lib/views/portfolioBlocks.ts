@@ -3,6 +3,7 @@
 import { planInName, type Holding } from '@core/portfolio/cas';
 import { portfolioView, fundGrowth, investingHabits, sipVsOneTime, sameCategory } from '@core/portfolio/engine';
 import { type LastSale, xrayInsights, overlap, fdComparison } from '@core/portfolio/insights';
+import type { FundLookup } from '@core/portfolio/fundBook';
 import { namesFunds, type AdviceMode } from '../advice';
 
 export interface Portfolio { asOf: string; holdings: Holding[]; /** the latest sale in the CAS, funds no longer held included */ lastSale?: LastSale }
@@ -28,7 +29,7 @@ export function pfFrom(p: Portfolio) {
 
 /** X-ray blocks. `weights` are fund holdings for the overlap card: made up for the sample, the fund houses' own files for yours
  *  (D-184). `names` turns share codes into company names; `dates` are the portfolios' dates. */
-export function xrayFrom(p: Portfolio, weights: Weights, weightsLabel: string, names: Record<string, string> = {}, dates: string[] = []) {
+export function xrayFrom(p: Portfolio, weights: Weights | FundLookup, weightsLabel: string, names: Record<string, string> = {}, dates: string[] = []) {
   const x = xrayInsights(p.holdings, p.asOf, p.lastSale);
   const o = overlap(p.holdings, weights, names);
   const fd = fdComparison(p.holdings, p.asOf);
