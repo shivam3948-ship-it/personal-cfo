@@ -194,9 +194,10 @@ export default function AskLive({ local = false, hi: hiProp }: { local?: boolean
     fetch('/api/ask', { cache: 'no-store' }).then((r) => r.json()).then((j) => j.disclaimer && setDisc({ ...j.disclaimer, test: !!j.testMode })).catch(() => {}); }, [local]);
   const hiLast = [...msgs].reverse().find((m) => m.role === 'assistant' && /[\u0900-\u097F]/.test(m.content));
   useEffect(() => { fetch('/api/stt', { cache: 'no-store', signal: AbortSignal.timeout(3000) }).then((r) => r.json()).then((j) => { if (!j.configured && browserSttAvailable()) setSttMode('browser'); }).catch(() => {}).finally(() => setVoiceKnown((n) => n + 1)); }, []);
-  // the newest words stay in view; an answer with a card opens at its question, so the total isn't scrolled past (D-137)
+  // the newest words stay in view until the question reaches the top; then it stays there, so an answer is read from its start
+  // (D-137 for cards, D-189 for every answer). In a spoken conversation the newest words are followed instead.
   useEffect(() => {
-    const q = !busy && msgs.at(-1)?.card ? [...document.querySelectorAll('[data-q]')].at(-1) : null;
+    const q = (!busy && msgs.at(-1)?.card) || !talkRef.current ? [...document.querySelectorAll('[data-q]')].at(-1) : null;
     if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); else end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [msgs, busy]);
 

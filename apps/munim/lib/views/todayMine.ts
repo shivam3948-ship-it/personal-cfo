@@ -91,13 +91,13 @@ export function subCardFrom(lk: Leak[], toConfirm: ReturnType<typeof subscriptio
 
 export function buildTodayMine(ds: Dataset, today?: string): TodayMine {
   const asOf = asOfDate(ds);
-  if (!ds.txns.length) return { mine: true, verdictSub: 'From your mutual fund statement', verdictSubHi: 'आपके म्यूचुअल फ़ंड स्टेटमेंट से', dateLine: '', dateLineHi: '', inv: false, bill: null, fix: null, sub: null, // a CAS but no bank or card statement yet
+  if (!ds.txns.length) return { mine: true, bankKnown: latestBankBalance(ds) !== null, verdictSub: 'From your mutual fund statement', verdictSubHi: 'आपके म्यूचुअल फ़ंड स्टेटमेंट से', dateLine: '', dateLineHi: '', inv: false, bill: null, fix: null, sub: null, // a CAS but no bank or card statement yet
     day: { none: true, date: asOf, label: '', labelHi: '', spent: 0, usual: null, top: [], unsorted: 0 } };
   // the most recent day with spending, sorted or not (a day with only an SIP or a transfer says nothing about spending). Unsorted
   // UPI to people and small shops is most of a first-time saver's spending, so it counts (D-076, 29 Oct)
   const spendB = (t: { category?: string }) => { const b = bucketOf(t.category ?? 'Other', 'debit'); return b === 'everyday' || b === 'uncat'; };
   const evDays = ds.txns.filter((t) => t.dir === 'debit' && spendB(t)).map((t) => t.date).sort();
-  if (!evDays.length) return { mine: true, verdictSub: 'From your statements', verdictSubHi: 'आपके स्टेटमेंट से', dateLine: '', dateLineHi: '', inv: false, bill: null, fix: null, sub: null, // only SIPs or transfers: no spending day to show
+  if (!evDays.length) return { mine: true, bankKnown: latestBankBalance(ds) !== null, verdictSub: 'From your statements', verdictSubHi: 'आपके स्टेटमेंट से', dateLine: '', dateLineHi: '', inv: false, bill: null, fix: null, sub: null, // only SIPs or transfers: no spending day to show
     day: { none: true, date: asOf, label: '', labelHi: '', spent: 0, usual: null, top: [], unsorted: 0 } };
   const day = evDays.at(-1)!;
   const onDay = ds.txns.filter((t) => t.date === day && t.dir === 'debit');

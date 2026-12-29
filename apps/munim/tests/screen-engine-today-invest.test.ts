@@ -57,7 +57,7 @@ describe('Today: the last-day card equals the engine', async () => {
     const today = buildToday(ds, { kind: 'user', memberLabel: 'Me', displayName: 'Asha' });
     if (!today.EMG.target) { // no full month of essentials yet: never "ready", never "₹0 of ₹0"
       const first = text(renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', data: { ...today, NAME: 'Asha', TD: td }, __state: { cur: 'save' } })));
-      expect(first).not.toContain('Emergency fund ready'); expect(first).not.toMatch(/of ₹0 /); expect(first).toContain('Target shows after a full month of spends');
+      expect(first).not.toContain('Emergency fund ready'); expect(first).not.toMatch(/of ₹0 /); expect(first).toContain(td.bankKnown ? 'Target shows after a full month of spends' : 'Add a bank statement to see what you have saved.');
     }
     if (name === 'only unsorted that day') { expect(t).toContain('None of it sorted yet.'); expect(t).not.toContain('Nothing everyday that day'); }
   });

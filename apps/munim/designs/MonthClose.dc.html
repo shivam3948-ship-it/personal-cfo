@@ -111,7 +111,7 @@ button{font:inherit;color:inherit}
 
       <sc-if value="{{is.worth}}" hint-placeholder-val="{{ false }}">
         <div style="display: grid; gap: 10px">
-          <b class="serif" style="font-size: 34px; line-height: 1.05">₹14,20,048</b>
+          <b class="serif" style="font-size: 34px; line-height: 1.05">₹14,20,049</b>
           <span style="font-size: 15px; color: var(--ink2)">{{c.k19}}</span>
           <button type="button" onClick="{{toggleMath}}" aria-expanded="{{mathOpen}}" style="justify-self: start; min-height: 44px; border: 0; background: transparent; padding: 0; font-size: 14px; font-weight: 600; color: var(--link); cursor: pointer">{{mathLabel}}</button>
           <sc-if value="{{mathOpen}}" hint-placeholder-val="{{ false }}">
@@ -238,8 +238,8 @@ class Component extends DCLogic {
       progressLabel: hi ? '5 में से कदम ' + Math.min(s.step + 1, 5) : 'Step ' + Math.min(s.step + 1, 5) + ' of 5', stepNo: Math.min(s.step + 1, 5),
       // investments + bank, loans left out because what is owed can't be seen (D-186): the same figures as Today's net worth card
       mathOpen: s.math, mathLabel: s.math ? T('Hide the math', 'हिसाब छिपाएँ') : T('Show the math', 'हिसाब देखें'), toggleMath: function () { self.setState({ math: !s.math }); },
-      mathRows: [{ l: T('Investments', 'निवेश'), v: '₹12,78,285', weight: 400 }, { l: T('Bank', 'बैंक'), v: '₹1,41,764', weight: 400 }, { l: T('Loans (not checked yet)', 'लोन (अभी जाँचे नहीं)'), v: T('Not counted', 'नहीं गिने'), weight: 400 }, { l: T('Net worth', 'नेट वर्थ'), v: '₹14,20,048', weight: 600 }],
-      mathNote: T('Each figure is rounded to the rupee, so the total can differ by ₹1.', 'हर आँकड़ा पूरे रुपये में है, इसलिए जोड़ में ₹1 का फ़र्क़ आ सकता है।'),
+      mathRows: [{ l: T('Investments', 'निवेश'), v: '₹12,78,285', weight: 400 }, { l: T('Bank', 'बैंक'), v: '₹1,41,764', weight: 400 }, { l: T('Loans (not checked yet)', 'लोन (अभी जाँचे नहीं)'), v: T('Not counted', 'नहीं गिने'), weight: 400 }, { l: T('Net worth', 'नेट वर्थ'), v: '₹14,20,049', weight: 600 }],
+      mathNote: T('Each figure is rounded to the rupee.', 'हर आँकड़ा पूरे रुपये में है।'),
       noGoals: !goalCount, hasGoals: goalCount > 0,
       goalTitle: !goalCount ? T('No goal yet', 'अभी कोई लक्ष्य नहीं') : hi ? goalCount + ' लक्ष्य सेव हैं' : goalCount === 1 ? '1 goal saved' : goalCount + ' goals saved',
       goalLine: !goalCount ? T('Tell Munim what you’re saving for, how much and by when, like “Set a goal of ₹50,000 for a trip by 31 March”.', 'मुनीम को बताएँ कि किस चीज़ के लिए, कितना और कब तक बचाना है, जैसे “ट्रिप के लिए ₹50,000 का लक्ष्य बनाओ, 31 मार्च तक”।') : T('Invest shows what to put aside for it each month.', 'इसके लिए हर महीने कितना अलग रखना है, यह निवेश पेज पर दिखता है।'),

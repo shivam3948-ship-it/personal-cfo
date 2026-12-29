@@ -313,3 +313,6 @@ The sample family has no credit score, loan balance or cover gap, because no one
 
 ## Health is a need, not a leak (D-188, 29 Dec)
 Medicines and doctors get their own row, so the biggest unavoidable surprise in a month isn't hidden inside "Shops & businesses". Munim shows it and never suggests cutting it. Principle: *match between the system and the real world* (Nielsen's usability heuristic 2, named): people say "medicines", not "shops". "A need, not a leak" is our label. The cost: one more category in a list that is already long, so it appears only when there is some.
+
+## True on any day, for anyone (D-189, 29 Dec)
+A screen can be right on the day it is drawn and wrong two weeks later: a bill "due" on a date that has gone, a "yesterday" that isn't, a loss described as a gain with a minus sign, or ₹0 for a bank nobody added. Home now words each of these from the data and the phone's date, and Ask opens an answer at its first line. Principles: *match between system and the real world* and *visibility of system status* (Nielsen's usability heuristics 2 and 1, named). "True on any day" is our label. The cost: for most of each month the sample Home shows no card bill. Not tested with savers.

@@ -24,7 +24,7 @@ beforeAll(async () => { base = await loadDemo(); });
 afterAll(() => { process.env.MUNIM_SAMPLE_SHIFT = pin; });
 const at = (k: number) => { process.env.MUNIM_SAMPLE_SHIFT = String(k); return shiftSample(base, k); };
 const render = (C: unknown, view: keyof typeof VIEWS | null, ds: Dataset, lang: string, extra = {}) =>
-  text(renderToStaticMarkup(createElement(C as never, { theme: 'light', state: 'ready', variant: lang === 'hi' ? 'bharat' : 'standard', ...(view ? { data: (VIEWS[view] as (d: Dataset, s: never) => unknown)(ds, S) } : {}), ...extra })));
+  text(renderToStaticMarkup(createElement(C as never, { theme: 'light', state: 'ready', today: '2026-10-15', variant: lang === 'hi' ? 'bharat' : 'standard', ...(view ? { data: (VIEWS[view] as (d: Dataset, s: never) => unknown)(ds, S) } : {}), ...extra })));
 
 describe('screens, moved four months (July–October become November–February)', () => {
   for (const [name, C, view] of SCREENS) for (const lang of ['en', 'hi']) it(`${name} (${lang}) names no month the documents were written in`, () => {

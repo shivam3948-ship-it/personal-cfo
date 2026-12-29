@@ -22,9 +22,10 @@ export function buildHome(ds: Dataset, s: Pick<Session, 'kind' | 'memberLabel' |
   const hasAny = !!pv || !!bank || loans.length > 0;
 
   const inv = pv?.value ?? 0; const bal = bank?.balance ?? 0; const total = inv + bal - owed;
+  const whole = (p: number) => Math.round(p / 100) * 100, shown = whole(inv) + whole(bal) - whole(owed); // the total on screen adds up from the rounded parts beside it, to the rupee (D-189)
   const bankFile = ds.txns.filter((t) => t.account.startsWith('bank:') && t.balance !== undefined).sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.sourceFile;
   const netWorth = hasAny ? {
-    total: fig(inr(total), total, {
+    total: fig(inr(shown), total, {
       formula: 'Investments + Bank − Loans outstanding',
       parts: [{ label: 'Investments', text: inr(inv) }, { label: 'Bank', text: inr(bal) }, { label: 'Loans outstanding', text: `−${inr(owed)}` }],
       sources: [ds.portfolio?.source, bankFile, ...loans.map((x) => x.l.file)].filter((x): x is string => !!x),

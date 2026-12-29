@@ -12,7 +12,7 @@ describe('Home view model', () => {
     expect(v.greeting).toBe('Namaste, Rohan');
     const nw = v.netWorth!;
     expect(nw.total.paise).toBe(nw.investments.paise! + nw.bank.paise! + nw.loans.paise!);
-    expect(nw.total.text).toBe('₹14,20,048');
+    expect(nw.total.text).toBe('₹14,20,049');
     expect(nw.loans.paise! + 0).toBe(0); // no loan paper, so no balance: Home says loans aren't counted (D-186)
     expect(nw.total.math!.sources.length).toBeGreaterThanOrEqual(2);
   });

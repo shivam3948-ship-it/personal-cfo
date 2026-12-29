@@ -39,7 +39,7 @@ describe('Month close: the links work', () => {
     expect(shut).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Show the math/); expect(open).toContain('Hide the math');
     const m = (VIEWS.today(ds, { kind: 'sample', adviceMode: 'demo', displayName: 'Rohan' } as never) as { M0: Record<string, string> }).M0;
     for (const k of ['inv', 'bank', 'total']) expect(words(open), k).toContain(m[k]);
-    const n = (s: string) => Number(s.replace(/[^\d]/g, '')); expect(Math.abs(n(m.inv) + n(m.bank) - n(m.total))).toBeLessThanOrEqual(1);
+    const n = (s: string) => Number(s.replace(/[^\d]/g, '')); expect(n(m.inv) + n(m.bank)).toBe(n(m.total)); // to the rupee (D-189)
     expect(m.loans).toBe('₹0'); expect(words(open)).toMatch(/Loans \(not checked yet\)/); expect(words(open)).not.toMatch(/₹0(?![\d,])/); // never "₹0" of loans when EMIs are seen (D-186)
   });
   it('the credit score is not checked yet, with nothing to open, in both languages (D-186)', () => {
