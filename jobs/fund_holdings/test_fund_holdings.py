@@ -207,6 +207,11 @@ class Refresh(unittest.TestCase):
         got = {"banyan": self.OK, "teak": self.LATE}
         self.assertEqual([(c, len(s)) for c, s in (self.go(got, self.NEW + self.OLD, self.NEW, "--save"), self.go(got, self.NEW + self.OLD, self.NEW, "--save", "--final"))], [(0, 1), (1, 1)])
 
+    def test_a_house_done_by_hand_is_no_alarm(self):
+        hand = [{"name": f"HDFC Fund {i}", "asOf": "2026-11-30", "w": {}} for i in range(2)]
+        code, saved = self.go({"banyan": self.OK}, self.NEW + hand, self.NEW, "--save", "--final")
+        self.assertEqual((code, len(saved)), (0, 1))
+
     def test_nothing_is_saved_when_funds_go_missing_or_there_are_no_files(self):
         self.assertEqual(self.go({"banyan": self.OK}, self.NEW[:5], self.NEW, "--save"), (1, []))
         self.assertEqual(self.go({"banyan": self.LATE}, self.NEW, self.NEW, "--save"), (1, []))

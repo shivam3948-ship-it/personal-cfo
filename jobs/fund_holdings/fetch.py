@@ -80,11 +80,6 @@ def icici(end):
     return first_open(f"{base}/{end.year}/{folder}/Monthly-Portfolio-Disclosure-{mon}-{end.year}.zip" for folder in dict.fromkeys([mon[:3], mon, mon[:4]]))
 
 
-def hdfc(end):
-    page = "https://www.hdfcfund.com/statutory-disclosure/portfolio/monthly-portfolio"
-    return pick(links(text(page), page), r"files\.hdfcfund\.com", r"/Monthly ", dated(end))
-
-
 def nippon(end):
     page = "https://mf.nipponindiaim.com/investor-service/downloads/factsheet-portfolio-and-other-disclosures"
     return pick(links(text(page), page), r"NIMF-MONTHLY-PORTFOLIO", dated(end))[:1]
@@ -130,7 +125,11 @@ def ppfas(end):
     return pick(links(text(page), page), r"/PP[A-Z]+_PPFAS_Monthly_Portfolio_Report_", dated(end))
 
 
-HOUSES = {f.__name__: f for f in (sbi, icici, hdfc, nippon, kotak, dsp, motilal, quant, canara, ppfas)}
+HOUSES = {f.__name__: f for f in (sbi, icici, nippon, kotak, dsp, motilal, quant, canara, ppfas)}
+
+
+# HDFC's site refuses automated visits, so nothing here fetches it. Its funds keep the last list added by hand until that is too old.
+BY_HAND = {"HDFC"}
 
 
 def first_open(urls):

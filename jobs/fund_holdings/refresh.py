@@ -36,7 +36,7 @@ def behind(book, end):
 
 def problems(got, book, end):
     out = [f"{h}: {r['problem']}" for h, r in got.items() if r["problem"]]
-    return out + [f"{h}: {o} of {n} funds are still on an older month" for h, (o, n) in behind(book, end).items() if o > 0.2 * n]
+    return out + [f"{h}: {o} of {n} funds are still on an older month" for h, (o, n) in behind(book, end).items() if o > 0.2 * n and h not in fetch.BY_HAND]
 
 
 def live(site):
@@ -81,7 +81,8 @@ def main():
     lines = [f"Fund list for {end:%B %Y}: {len(book['funds'])} funds with shares, {report['kept']} of them kept from the last list ({len(prev['funds']) if prev else 0} funds)."]
     lines += [f"- {h}: {r['files']} files, {report['tally'].get(h, {}).get('read', 0)} funds read, {report['tally'].get(h, {}).get('left out', 0)} left out" for h, r in got.items()]
     late = problems(got, book, end)
-    lines += ["", "Needs a look:"] + [f"- {p}" for p in late] if late else ["", "Every fund house is up to date."]
+    lines += ["", "Needs a look:"] + [f"- {p}" for p in late] if late else ["", "Every fund house the job reads is up to date."]
+    lines += [f"By hand: {o} of {n} {h} funds are on an older month, because its site refuses automated visits." for h, (o, n) in behind(book, end).items() if h in fetch.BY_HAND]
     missing = bool(prev) and len(book["funds"]) < 0.8 * len(prev["funds"])
     empty = not any(r["files"] for r in got.values())
     if missing or empty:
