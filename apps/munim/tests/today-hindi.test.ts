@@ -153,7 +153,7 @@ describe('Today in Hindi', async () => {
       for (const k of Object.keys(want)) expect(got[k], k).toBe(want[k]);
     }
     const t = readable(got['new/pending/emergency']);
-    for (const line of ['Rohan, your money’s okay', 'Auto-save ₹50 a day', 'Coming soon', 'Reserve my autopay', 'Net worth', 'Card bill ₹36,343', 'due 24 Oct', 'Today', 'Home', 'Ask Munim'])
+    for (const line of ['Rohan, your money’s okay', 'Auto-save ₹50 a day', 'Coming soon', 'Reserve my autopay', 'Net worth', 'Card bill ₹36,343', 'due\u00a0in\u00a09\u00a0days', 'Today', 'Home', 'Ask Munim'])
       expect(t).toContain(line);
     for (const gone of ['Thursday, 15 Oct', 'Bills covered', 'Still using it?', 'Your bank statement can', 'Streak']) expect(t).not.toContain(gone); // half the words (D-147); auto-save first (D-181)
     const ask = readable(run({ name: '', props: {}, steps: [on('fix')] }, 'standard', sample));

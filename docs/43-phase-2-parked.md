@@ -27,7 +27,7 @@ Evidence column key:
 | More file formats on the phone: bank CSV, JSON, bank emails, Excel | Users whose bank gives a CSV or email, not a PDF, can still add their data | Indirect (owner, 29 Oct: "allow CSVs and other formats if feasible") | The upload box takes PDFs and text files. Readers for CSV, JSON and email exist in the engine but run only on the server for the sample family. Excel (.xls/.xlsx) has no reader yet | Each format, on the phone: (1) passes the same checks as PDFs (totals or balance walk reconcile, or it is shown and not saved); (2) no slower: reading a typical month stays under about 2 s on a mid-range Android phone (a bar to confirm when measured); (3) no AI fallback for unknown formats on the phone path: that would send document text to a server |
 | Automatic SMS reading (Android app, Expo, docs/18) | No manual paste: transactions arrive by themselves | Indirect (Jar, Bachatt and others read SMS) | A web app can't read SMS. Needs a native app, Play Store SMS-permission review and a privacy review | The habit loop needs daily data and a native app is planned (pasting SMS was removed, D-079) |
 | Account Aggregator | One consented link instead of uploads | Indirect (the "coming soon" CTA records intent, D-005) | Needs an AA partner (FIU onboarding) and puts data on a server | Intent counts from the event store justify a partner conversation |
-| Card statements from more banks | Users of other cards can upload | Direct (a user hits "can't read this one yet", once data flows) | Savings statements from any bank are read when they prove themselves (D-151). Cards print no running balance to check against, so each needs its own reader, about half a day; HDFC, ICICI and Axis cards are read today | The event store shows which unsupported cards people actually try |
+| Card statements from more banks | Users of other cards can upload | None yet; the event store will show it | Savings statements from any bank are read when they prove themselves (D-151). Cards print no running balance to check against, so each needs its own reader, about half a day; HDFC, ICICI and Axis cards are read today | The event store shows which unsupported cards people actually try |
 
 ## Reading credit reports, insurance policies and loan papers
 Added 29 Dec 2026 at the owner's request, when the sample family was changed to show only what a real user can get. The order is a suggestion, not a decision.
@@ -73,7 +73,7 @@ Added 29 Dec 2026 at the owner's request, when the sample family was changed to 
 | One "who is this?" card for the biggest unknown payee | Turns "Paid to people" into rent, maid, a friend, family, in one optional tap that sorts every past and future payment to them | Direct: owner's SBI statements, 29 Oct (Paid to people is still a large part of the money out after D-078) | Needs saved user fixes that the engine applies (today a fix in All transactions lives only on that screen) | Usage shows people open Spends; or the next build after the first external share |
 | Make the category fix in All transactions real | A correction should stick, change every total and make a rule | Direct: it resets on reload and changes no total (found 29 Oct) | Same piece of work as the card above | With the card above |
 | Shared directory of shop UPI handles | A shop one user sorted is sorted for everyone | None yet | Needs a server and consent; handles of small shops can be personal numbers | The server database starts (Platform below) |
-| Account-holder name match for self transfers | Money to your own other account isn't spending | Indirect (owner's statement: the name sits elsewhere in the PDF header) | The SBI header layout differs between statements; needs a careful reader | Next statement-reader change |
+| ~~Account-holder name match for self transfers~~ | Built 29 Dec (D-188): the full name as the statement prints it, or a UPI ID already proven yours. A name the bank cuts short is not matched | | | |
 
 ## Portfolio X-ray (owner, 2 Nov: "it should tell about fund overlap and any other analysis available from such reports")
 | Item | User need it serves | Evidence | Why parked | Comes back when |
@@ -94,7 +94,7 @@ Added 29 Dec 2026 at the owner's request, when the sample family was changed to 
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
 | Sign-in, server database, family accounts | Data survives a phone change; a parent's portfolio managed by a child | Indirect (family proxy segment, docs/13) | The owner's call: Phase 2, start only when he says (28 Oct). D-OPEN-6 is undecided | The owner starts Phase 2 |
-| Supabase ↔ GitHub schema deploys | Schema changes apply themselves | None yet (one migration so far) | One table set; the migration filename doesn't fit the auto-deploy naming | The server database above starts changing often |
+| Supabase ↔ GitHub schema deploys | Schema changes apply themselves | None yet (three migrations so far) | Few changes; the migration filename doesn't fit the auto-deploy naming | The server database above starts changing often |
 
 ## Voice speed (latency sprint, D-073)
 Measured 29 Oct: Munim takes 12.6–15.3 s from end of speech to first sound; Saathi takes 7.0–7.6 s.
@@ -102,8 +102,8 @@ Measured 29 Oct: Munim takes 12.6–15.3 s from end of speech to first sound; Sa
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
 | ~~Prompt caching~~ | Built: the instructions and the conversation so far are cached (`cachedSystem` in `apps/munim/lib/agent/claude.ts`) | | | |
-| ~~One-call answers~~ | Built 8 Nov as prefetch (D-095), switched off until the site eval passes with it on (MUNIM_PREFETCH=test, then on) | | | |
-| Faster model for voice turns | Cut 1–3 s | None yet (not measured) | Quality risk; needs the full live eval | After one-call answers, if still over 8 s |
+| ~~One-call answers~~ | Built 8 Nov as prefetch (D-095), on for everyone since 15 Nov | | | |
+| Faster model for voice turns (tried, not used) | Cut 1–3 s | Direct: Haiku 4.5 saved about 1 s but failed the grounded and advice gates, 65/86 against 83/86 (D-105, 15 Nov) | Quality; each try needs the paid live eval | A newer fast model is worth testing |
 | ~~Streaming speech-to-text and text-to-speech~~ | Built (D-100, D-131), on a small server outside Vercel (`services/voice`) | | | |
 | Shorter spoken answers (disclaimer on screen only) | Less to listen to | Direct: the Saathi comparison (tone) | Compliance review needed | With the latency work above |
 
@@ -113,14 +113,14 @@ Measured 29 Oct: Munim takes 12.6–15.3 s from end of speech to first sound; Sa
 | Weekly test-set refresh from real 👎 answers | Evals that track what real users hit | Waits on data (the event store went live 29 Oct) | No real users yet | 20+ real answers with feedback |
 | AI check: "top up a held fund" recall | Catch "put the bonus into your ELSS" phrasings | Direct: missed 3/3 held-out cases (29 Oct) | Passes its gates; the word patterns and Claude's own rules also apply | Next prompt change to the AI check |
 | Unknown insurer's plan with no cover words | Catch a product pick from memory | Direct (reviewer finding) | The AI check, live in production, is the layer for it | An eval or live answer shows one getting through |
-| Grow the held-out guard sets to about 60 sentences | Gates that aren't same-author and small | Direct (reviewer caveat) | Freeze | Before the next AI check change |
+| Grow the held-out guard sets to about 60 sentences | Gates that aren't same-author and small | Direct (reviewer caveat) | Freeze; 39 sentences today | Before the next AI check change |
 | Score every real voice turn automatically (owner, 15 Nov: parked for phase 2) | Munim's evals run on fixed questions; real conversations fail in ways those don't cover. An AI judge scores each logged turn (redacted, as the log already is) on the dimensions voice-agent eval tools use (Tuner's library, seen 15 Nov): routed / missed intent, grounded (amount accuracy, tool response mismatch), honest (answer with no tool), advice (prohibited content, role adherence), injection and manipulation resistance, plus the gaps today's evals don't score: tool arguments, dead air and turn-taking (from the log's timings, barge stats and status lines, D-104), conciseness, repetition, politeness, and emergencies (fraud on UPI, a missed EMI, job loss: the right helpline or next step). Failures show on /owner and become new eval cases | Direct, small: the owner's own turns (D-089) show slow and missed-interrupt turns the fixed set never caught (D-100); no real users yet | Freeze (D-074); only the owner's turns exist, so the fixed evals still cover more | Real users' consented turns are flowing, or the owner's log passes about 100 turns. Cost: about a day, plus an AI call per turn (small; measure before switching on); privacy: only redacted text, only for logs that already exist, never anyone who didn't opt in |
 
 ## Product features already marked phase 2
 | Item | User need it serves | Evidence | Why parked | Comes back when |
 |---|---|---|---|---|
-| Heads-up spending alerts (D-039) | Warn before overspending | None yet | Replaced by "save what you skip" | Usage shows Spends is opened weekly |
-| Goals, FIRE calculator, family (coming-soon buttons, D-063) | Plan beyond the next step | Intent taps recorded | Coming soon by design | Intent counts justify one of them |
+| Heads-up spending alerts (D-039) | Warn before overspending | None yet | Was replaced by "save what you skip", which has since been removed (D-183), so nothing covers it now | Usage shows Spends is opened weekly |
+| FIRE calculator, family (coming-soon buttons, D-063). ~~Goals~~: saved in Ask, shown on Invest (D-121, D-141) | Plan beyond the next step | Intent taps recorded | Coming soon by design | Intent counts justify one of them |
 | Variable check-in card pool; streak rules | Keep the daily check-in fresh | None yet | Deferred 19 Oct | Retention data from the habit loop |
 | ~~Credit tab~~ | Built 8 Nov (D-094): what you owe, due next, cards, loans, EMIs seen, score when a report exists. Reading the papers is the section below | | | |
 | Real autopay rail (docs/37) | Daily saving actually happens | Indirect | Needs a partner, an RBI e-mandate and a destination product | A partner (Bachatt-like) exists |
