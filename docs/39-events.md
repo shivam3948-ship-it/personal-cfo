@@ -9,7 +9,7 @@ The tables below are the design. What ships today is a smaller set: `apps/munim/
 |---|---|---|
 | `answer` | `id, engine, model, prompt, tools, steps, ms, grounded, checked, unverified, lang, data (sample/mine), where (server/phone/phone+relay), fallback, repaired` | Every Ask answer, both paths. Never the question or answer. |
 | `feedback` | `id, vote (up/down), reason? (wrong_number/not_answered/hard_to_follow), data` | Thumbs under each answer. A down vote can be followed by a second event with the reason: take the latest per `id`. |
-| `upload_failed` | `why, file (pdf/text), pages, locked, bank, format, passed, failed, tried, dates, via (auto/report)` | Why a statement couldn't be read, in fixed words (D-124). `via: report` came from "Report this problem", under a one-time id: count it as a failure, not a person. |
+| `upload_failed` | `why, file (pdf/text), pages, locked, bank, format, passed, failed, tried, dates, via (auto/report)` | Why a file couldn't be read, in fixed words (D-124). `not_statement`: clearly another document, so no bank or layout is named (D-190); `not_supported`: a statement Munim doesn't read, or it can't tell. `via: report` came from "Report this problem", under a one-time id: count it as a failure, not a person. |
 | `checkin_done` | `data` | All of today's cards answered. Can repeat after a reload: count once per person per day (D-125). |
 | `app_error` | `kind (error/promise)` | At most one per page load; never the message (D-125). |
 | `screen_viewed` | `screen, data (mine/sample/none)` | `none`: no money on the screen yet (D-125; replaced `mine`). |

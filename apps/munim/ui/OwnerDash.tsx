@@ -24,7 +24,7 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 const BANK: Record<string, string> = { hdfc: 'HDFC', sbi: 'SBI', canara: 'Canara', federal: 'Federal Bank', axis: 'Axis', icici: 'ICICI', cas: 'Mutual funds (CAS)', not_listed: 'A bank Munim doesn’t read', unknown: 'Bank not known', any: 'Other banks, read by their columns', munim: 'Munim sample file' };
 export const WHY_FAILED: Record<FailWhy, string> = {
-  layout: 'Layout not recognised', not_supported: 'Bank not supported yet', scan: 'Photo of a page, no text', empty: 'Empty file', unreadable: 'File didn’t open', password: 'Password not entered', totals: 'Balances don’t add up',
+  layout: 'Layout not recognised', not_statement: 'Not a statement', not_supported: 'Not supported, or couldn’t tell', scan: 'Photo of a page, no text', empty: 'Empty file', unreadable: 'File didn’t open', password: 'Password not entered', totals: 'Balances don’t add up',
   cas_summary: 'CAS: summary, not detailed', cas_partial: 'CAS: history incomplete', cas_no_funds: 'CAS: no funds found', not_recorded: 'Reason not recorded (before 23 Dec)',
 };
 const FEATURE: Record<string, string> = { autopay: 'Autopay for daily saving', save_once: 'Save once', topup: 'Top up savings', save_now: 'Save now', bill_pay: 'Pay bills', card_extra: 'Pay extra on a card', goals: 'Goals', fire: 'Retire-early calculator', insurance: 'Insurance', family: 'Family view' };

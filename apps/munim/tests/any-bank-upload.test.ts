@@ -1,5 +1,6 @@
 // A savings PDF from a bank Munim has no reader for (anyBank.ts), through the same door as every other upload.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { statementPdf, truth, type Opts } from '../../../packages/core/tests/synth/anyBankPdf';
 import { propsFor } from '@/lib/telemetryCore';
 
@@ -20,5 +21,12 @@ describe('any-bank upload', () => {
     const r = await upload({ garbleAmount: [0] }); expect(r.type).toBe('unknown'); expect(db.size).toBe(0);
     expect(r.fail).toMatchObject({ why: 'not_supported', bank: 'not_listed' }); expect(r.fail!.tried).toContain('all_read');
     expect(propsFor('upload_failed', { ...r.fail })).toEqual(r.fail); expect(JSON.stringify(r.fail)).not.toMatch(/\d{4,}|UPI|Gramin/);
+  });
+  it('a PDF that is clearly another document is called that, and no bank or layout is recorded (D-190)', async () => {
+    const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica), page = doc.addPage([595, 842]);
+    ['Notes for the weekend trip', 'We will meet at the station and take the early train to the hills.', 'Carry a jacket, as it is cold in the evening, and keep your water bottle with you.', 'The guide said that all of the trails are open, but it may rain on Sunday.'].forEach((t, i) => page.drawText(t, { x: 40, y: 780 - i * 20, size: 11, font }));
+    const { readAny } = await import('@/lib/local/readAny'), r = await readAny(new File([await doc.save() as BlobPart], 'Example.pdf'));
+    expect(r).toEqual({ type: 'unknown', fail: { why: 'not_statement', file: 'pdf', pages: 1, locked: false } }); expect(db.size).toBe(0);
+    expect(propsFor('upload_failed', { ...r.fail })).toEqual(r.fail);
   });
 });

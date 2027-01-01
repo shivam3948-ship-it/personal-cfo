@@ -3,6 +3,7 @@
 import { pdfLines } from '@core/ingest/pdfLines';
 import { readBank, detectFormat, layoutReport, type BankRead } from '@core/ingest/banks';
 import { readAnyBank } from '@core/ingest/anyBank';
+import { notStatement } from '@core/ingest/notStatement';
 import type { AnyTest, Bank, DateStyle } from '@core/ingest/layoutWords';
 import type { UPLOAD_WHY } from '../eventNames';
 import { parseCas } from '@core/portfolio/cas';
@@ -46,6 +47,7 @@ export async function readAny(file: File, password?: string): Promise<AnyRead> {
   // no reader knows this layout: go by the table's own headings, and use it only if it proves itself
   const any = pdf ? readAnyBank(pdf.rows, file.name.replace(/[^\w.-]/g, '_')) : null;
   if (any?.ok) { await save(any.read); return { type: 'bank', read: any.read, ok: true, saved: true }; }
+  if (notStatement(lines)) return { type: 'unknown', fail: { why: 'not_statement', ...about } }; // clearly another document: no bank or layout to name (D-190)
   const tried: AnyTest[] | null = pdf ? any?.failed ?? ['table'] : null;
   const l = layoutReport(lines);
   return { type: 'unknown', fail: { why: l.bank ? 'layout' : 'not_supported', ...about, bank: l.bank ?? 'not_listed', ...(l.format ? { format: l.format, passed: l.passed.join(','), failed: l.failed.join(',') } : {}), ...(tried ? { tried: tried.join(',') } : {}), dates: l.dates } };
