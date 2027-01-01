@@ -5,7 +5,8 @@ import type { Session } from '../session';
 import { inr } from '@core/money';
 import { moneyPathRupees } from './moneyPath';
 import { creditPicture } from '@core/finance/credit';
-import { cashflowCheck } from '@core/finance/picture';
+import { daysBetween } from '@core/dates';
+import { asOfDate, cashflowCheck } from '@core/finance/picture';
 import { portfolioView } from '@core/portfolio/engine';
 import { buildHome } from './home';
 import { subCard, type TodayMine } from './todayMine';
@@ -19,7 +20,7 @@ export function buildToday(ds: Dataset, s: Pick<Session, 'kind' | 'memberLabel' 
   return {
     M0: {
       card: inr(card?.amount ?? 0), // the card's own bill, not the largest payment due: EMIs count as dues too (D-186)
-      cardDue: card?.date ?? '',                               // the sample's bill row hides after this date (D-189)
+      cardDays: card ? daysBetween(asOfDate(ds), card.date) : 0, // the sample's bill row counts from the family's own day, so it is never past due (D-191)
       total: nw?.total.text ?? null,                           // nothing added that makes up a net worth: a dash, not ₹0 (D-189)
       inv: nw?.investments.text ?? '₹0', bank: nw?.bank.text ?? '₹0', loans: nw?.loans.text ?? '₹0',
       emis: creditPicture(ds).seenEmis.length,                 // loans seen only as EMIs: their balance isn't in net worth, and the card says so (D-186)

@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { loadDemo } from '@core/demo';
+import { shiftSample } from '@core/sampleClock';
 import { emptyDataset, type Dataset } from '@core/types';
 import { buildToday } from '@/lib/views/today';
 import { buildTodayMine } from '@/lib/views/todayMine';
@@ -15,19 +16,19 @@ vi.mock('@/ui/dc', async (orig) => {
 
 const s = await loadDemo(), user = { kind: 'user' as const, memberLabel: 'Me', displayName: 'Asha' }, V = ['standard', 'bharat'] as const;
 const text = (h: string) => h.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-const show = (data: object, props: object = {}, state: object = {}) => text(renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', today: '2026-10-15', data, __state: state, ...props } as never)));
+const show = (data: object, props: object = {}, state: object = {}) => text(renderToStaticMarkup(createElement(Today as never, { theme: 'light', state: 'ready', data, __state: state, ...props } as never)));
 const sample = buildToday(s, { kind: 'sample', memberLabel: 'Me', displayName: 'Rohan' });
 const holdings = s.portfolio!.holdings;
 const mine = (ds: Dataset) => ({ ...buildToday(ds, user), TD: { ...buildTodayMine(ds, '2026-10-15'), inv: !!ds.portfolio } });
 const casOnly = { ...emptyDataset('c'), portfolio: { ...s.portfolio!, holdings } } as Dataset;
 
 describe('Home tells the truth on any day (D-189)', () => {
-  it('the sample card bill shows up to its due date, then goes, as your own does', () => {
-    expect(sample.M0.cardDue).toBe('2026-10-24');
-    for (const variant of V) {
-      const due = variant === 'standard' ? 'due 24 Oct' : '24 अक्टूबर तक';
-      expect(show(sample, { variant, today: '2026-10-24' })).toContain(due); expect(show(sample, { variant, today: '2026-10-25' })).not.toContain(due);
-    }
+  it('the sample always shows its card bill, due in days from the family’s own day, and no date that can pass (D-191)', () => {
+    expect(sample.M0.cardDays).toBe(9);
+    for (let k = 0; k < 24; k++) expect(buildToday(shiftSample(s, k), { kind: 'sample', memberLabel: 'Me', displayName: 'Rohan' }).M0, String(k)).toMatchObject({ card: '₹36,343', cardDays: 9 });
+    expect(show(sample)).toContain('Card bill ₹36,343 · due in 9 days Covered ✓'); expect(show(sample)).not.toContain('due 24 Oct');
+    expect(show(sample, { variant: 'bharat' })).toContain('₹36,343 · 9 दिन में भरना है'); expect(show(sample, { variant: 'bharat' })).not.toContain('24 अक्टूबर तक');
+    const html = show(mine(s)); expect(html).toContain('due 24 Oct'); expect(html).not.toContain('due in 9 days'); // your own bill keeps its date
   });
   it('the sample’s day is named by its date (it also spends on the 15th), never "yesterday"', () => {
     expect(show(sample, {}, { cur: 'yday' })).toContain('Your spending on 14 Oct');
