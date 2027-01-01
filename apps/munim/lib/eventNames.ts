@@ -45,8 +45,9 @@ export type EventName = keyof typeof EVENTS;
 export type PropKind = 'num' | 'bool' | 'token' | readonly string[] | { anyOf: readonly string[] };
 const DATA = ['mine', 'sample', 'none'] as const;
 export const FORMATS = ['hdfc_savings', 'sbi_savings', 'canara_savings', 'federal_savings', 'hdfc_card', 'axis_card', 'icici_card'] as const;
-/** Why an upload failed (D-124). layout: a bank Munim reads, printed in a way it doesn't know · totals: read, but didn't add up. */
-export const UPLOAD_WHY = ['not_supported', 'layout', 'totals', 'scan', 'empty', 'password', 'unreadable', 'cas_summary', 'cas_partial', 'cas_no_funds'] as const;
+/** Why an upload failed (D-124). layout: a bank Munim reads, printed in a way it doesn't know · totals: read, but didn't add up
+ *  · not_statement: clearly another document (D-190) · not_supported: a statement Munim doesn't read, or it can't tell. */
+export const UPLOAD_WHY = ['not_statement', 'not_supported', 'layout', 'totals', 'scan', 'empty', 'password', 'unreadable', 'cas_summary', 'cas_partial', 'cas_no_funds'] as const;
 export const TOTAL_TESTS = ['walk', 'counts', 'totals', 'closing', 'equation', 'debits', 'credits', 'dates', 'in_period', 'order', 'no_rows'] as const;
 const CTX = ['xray', 'invest', 'spends', 'credit', 'today'] as const;
 const FEATURES = ['autopay', 'save_once', 'topup', 'save_now', 'bill_pay', 'card_extra', 'goals', 'fire', 'insurance', 'family'] as const; // goals: older taps only, the button works since D-141

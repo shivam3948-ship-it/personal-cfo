@@ -28,7 +28,8 @@ export function caseOf(f: UploadFail): Case {
     case 'empty': return { head: ['This file is empty', 'यह फ़ाइल ख़ाली है'], body: ['It may not have downloaded fully. Try downloading it again.', 'शायद यह पूरी डाउनलोड नहीं हुई। इसे फिर से डाउनलोड करें।'] };
     case 'unreadable': return { head: ['This file didn’t open', 'यह फ़ाइल नहीं खुली'], body: ['It may be damaged or cut short. Try downloading it again.', 'शायद फ़ाइल ख़राब है या अधूरी है। इसे फिर से डाउनलोड करें।'] };
     case 'cas_no_funds': return { head: ['Munim couldn’t find any funds in it', 'मुनीम को इसमें कोई फ़ंड नहीं मिला'], body: ['This doesn’t look like a detailed CAS from CAMS or KFintech.', 'यह CAMS या KFintech का डिटेल्ड CAS नहीं लगता।'] };
-    default: return { head: ['Munim doesn’t read this one yet', 'मुनीम इसे अभी नहीं पढ़ता'], body: READS };
+    case 'not_statement': return { head: ['This isn’t a bank statement or CAS', 'यह बैंक स्टेटमेंट या CAS नहीं है'], body: ['It looks like a different document. Choose a bank or card statement PDF, or your mutual fund CAS.', 'यह कोई और दस्तावेज़ लगता है। बैंक या कार्ड स्टेटमेंट की PDF चुनें, या अपने म्यूचुअल फ़ंड का CAS।'] };
+    default: return { head: ['Munim can’t read this file', 'मुनीम यह फ़ाइल नहीं पढ़ सकता'], body: [`It may not be a statement, or it’s one Munim doesn’t know yet. ${READS[0]}`, `शायद यह स्टेटमेंट नहीं है, या ऐसा है जिसे मुनीम अभी नहीं जानता। ${READS[1]}`] };
   }
 }
 /** The recorded words, as the person reads them. */
@@ -71,14 +72,14 @@ export function Recorded({ fails, hi, off, shows }: { fails: UploadFail[]; hi: b
 
 export function FailedUpload({ fail, hi, onRetry, S }: { fail: UploadFail; hi: boolean; onRetry: () => void; S: Record<string, React.CSSProperties> }) {
   const [off, setOff] = useState(false); useEffect(() => { setOff(usageOff()); }, []);
-  const c = caseOf(fail), i = hi ? 1 : 0;
-  const note: Word = off ? ['Usage counts are off on this phone, so nothing was recorded. You can still report it.', 'इस फ़ोन पर इस्तेमाल की गिनती बंद है, इसलिए कुछ दर्ज नहीं हुआ। आप चाहें तो बता सकते हैं।'] : ['Munim notes why, so we can fix it.', 'मुनीम इसकी वजह दर्ज करता है, ताकि हम इसे ठीक कर सकें।'];
+  const c = caseOf(fail), i = hi ? 1 : 0, other = fail.why === 'not_statement';
+  const note: Word = off ? ['Usage counts are off on this phone, so nothing was recorded. You can still report it.', 'इस फ़ोन पर इस्तेमाल की गिनती बंद है, इसलिए कुछ दर्ज नहीं हुआ। आप चाहें तो बता सकते हैं।'] : other ? ['Munim notes why, never the file.', 'मुनीम सिर्फ़ वजह दर्ज करता है, फ़ाइल कभी नहीं।'] : ['Munim notes why, so we can fix it.', 'मुनीम इसकी वजह दर्ज करता है, ताकि हम इसे ठीक कर सकें।'];
   return (
     <section role="alert" style={S.card}>
-      <span style={S.warnTag}>{hi ? 'अभी नहीं पढ़ सकते' : 'Can’t read this yet'}</span>
+      <span style={S.warnTag}>{other ? (hi ? 'दूसरी फ़ाइल चाहिए' : 'Wrong file') : hi ? 'अभी नहीं पढ़ सकते' : 'Can’t read this yet'}</span>
       <b className="serif" style={{ fontSize: 22, lineHeight: 1.25 }}>{c.head[i]}</b>
       <span style={S.sub}>{c.body[i]} {note[i]}</span>
-      <Recorded fails={[fail]} hi={hi} off={off} />
+      <Recorded fails={[fail]} hi={hi} off={off} shows={other} />
       <button type="button" onClick={onRetry} style={S.primary}>{hi ? 'दूसरी फ़ाइल आज़माएँ' : 'Try another file'}</button>
       {off && <ReportButton fails={[fail]} hi={hi} style={S.primary} />}
       <button type="button" onClick={() => trySample('/')} style={S.link}>{hi ? 'सैंपल डेटा से देखें' : 'Look around with sample data'}</button>
